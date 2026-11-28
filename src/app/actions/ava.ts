@@ -55,13 +55,59 @@ function seededShuffle<T>(array: T[], seedStr: string): T[] {
 
 export type FaseAvaliacao = "incendio" | "primeiros_socorros";
 
-/** Achata as questões de verificação filtrando pela fase (incendio x primeiros_socorros) e sorteia no máximo `limit` questões (padrão 10). */
-export async function buscarQuestoesAvaliacao(
-  trainingId: string,
-  studentId?: string,
-  fase: FaseAvaliacao = "incendio",
-  limit = 10
-) {
+interface LinhaBancoQuestoes {
+  tema: string;
+  ordem: number;
+  variacao: number;
+  pergunta: string;
+  opcoes: { texto: string; correta: boolean }[];
+}
+
+/**
+ * Monta a prova da fase a partir do banco de questões (public.banco_questoes):
+ * UMA variação sorteada por tema — temas da fase + temas "ambas" (abordagem
+ * inicial) —, na ordem dos temas, com as alternativas embaralhadas. O sorteio
+ * usa o aluno + fase como semente, então o mesmo aluno sempre recebe a mesma
+ * prova (e a correção no servidor bate com o que ele viu), mas alunos
+ * diferentes recebem variações diferentes.
+ * Devolve null quando o banco não tem questões para a fase (cai no modelo antigo).
+ */
+async function montarProvaDoBanco(fase: FaseAvaliacao, studentId: string | undefined, limit: number): Promise<QuestaoAvaliacao[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("banco_questoes")
+    .select("tema,ordem,variacao,pergunta,opcoes")
+    .eq("ativo", true)
+    .in("fase", [fase, "ambas"])
+    .order("ordem", { ascending: true })
+    .order("variacao", { ascending: true });
+
+  // Tabela ainda não criada ou vazia: usa as questões dos roteiros dos subtemas.
+  if (error || !data || data.length === 0) return null;
+
+  const porTema = new Map<string, LinhaBancoQuestoes[]>();
+  for (const linha of data as LinhaBancoQuestoes[]) {
+    const lista = porTema.get(linha.tema) ?? [];
+    lista.push(linha);
+    porTema.set(linha.tema, lista);
+  }
+
+  const semente = `${studentId ?? "anonimo"}_${fase}`;
+  const prova: QuestaoAvaliacao[] = [];
+  for (const [tema, variacoes] of porTema) {
+    const [escolhida] = seededShuffle(variacoes, `${semente}_${tema}`);
+    prova.push({
+      subtemaNome: tema,
+      pergunta: escolhida.pergunta,
+      opcoes: seededShuffle(escolhida.opcoes, `${semente}_${tema}_opcoes`),
+    });
+  }
+
+  return prova.slice(0, limit);
+}
+
+/** Questões das roteiros dos subtemas do curso (modelo antigo, usado quando o banco de questões está vazio). */
+async function montarProvaDosSubtemas(trainingId: string, studentId: string | undefined, fase: FaseAvaliacao, limit: number) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("training_subthemes")
@@ -101,14 +147,36 @@ export async function buscarQuestoesAvaliacao(
   let questoes = banco;
   if (questoes.length > limit) {
     const seed = studentId ? `${studentId}_${fase}` : undefined;
-    if (seed) {
-      questoes = seededShuffle(banco, seed).slice(0, limit);
-    } else {
-      questoes = banco.slice(0, limit);
-    }
+    questoes = seed ? seededShuffle(banco, seed).slice(0, limit) : banco.slice(0, limit);
   }
 
   return { data: questoes };
+}
+
+/** Prova completa (com o gabarito) — só para uso no servidor, na correção. */
+async function montarProva(trainingId: string, studentId: string | undefined, fase: FaseAvaliacao, limit: number) {
+  const doBanco = await montarProvaDoBanco(fase, studentId, limit);
+  if (doBanco) return { data: doBanco };
+  return montarProvaDosSubtemas(trainingId, studentId, fase, limit);
+}
+
+/**
+ * Questões da prova para o aluno responder (padrão 10). O gabarito NÃO vai para
+ * o navegador: todas as alternativas saem com correta = false e a correção é
+ * feita no servidor, em enviarAvaliacao.
+ */
+export async function buscarQuestoesAvaliacao(
+  trainingId: string,
+  studentId?: string,
+  fase: FaseAvaliacao = "incendio",
+  limit = 10
+) {
+  const res = await montarProva(trainingId, studentId, fase, limit);
+  const semGabarito = res.data.map((q) => ({
+    ...q,
+    opcoes: q.opcoes.map((o) => ({ texto: o.texto, correta: false })),
+  }));
+  return "error" in res && res.error ? { error: res.error, data: semGabarito } : { data: semGabarito };
 }
 
 /** Busca os resultados de todas as fases já respondidas pelo aluno nesta turma. */
@@ -153,8 +221,9 @@ export async function enviarAvaliacao(
   respostas: number[],
   fase: FaseAvaliacao = "incendio"
 ) {
-  const { data: questoes, error: errQuestoes } = await buscarQuestoesAvaliacao(trainingId, studentId, fase, 10);
-  if (errQuestoes) return { error: errQuestoes };
+  const provaRes = await montarProva(trainingId, studentId, fase, 10);
+  if ("error" in provaRes && provaRes.error) return { error: provaRes.error };
+  const questoes = provaRes.data;
 
   let acertos = 0;
   questoes.forEach((q, i) => {
