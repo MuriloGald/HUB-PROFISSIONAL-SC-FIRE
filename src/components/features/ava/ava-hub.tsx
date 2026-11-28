@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { BookOpen, CheckCircle2, ClipboardList, Flame, Loader2, MapPin, MessageSquareText, TriangleAlert } from "lucide-react";
-import { autoCadastrarAluno, buscarAlunoPorCpf, registrarPresenca } from "@/app/actions/turmas";
+import { autoCadastrarAluno, buscarAlunoPorCpf, registrarPresenca, situacaoAlunoNaTurma } from "@/app/actions/turmas";
 import { buscarTurmaParaAva } from "@/app/actions/ava";
 import { ApostilaViewer } from "./apostila-viewer";
 import { AvaliacaoPanel } from "./avaliacao-panel";
@@ -41,7 +41,20 @@ export function AvaHub({ token }: { token: string }) {
   const [email, setEmail] = useState("");
   const [telefone, setTelefone] = useState("");
 
-  const [presencaStatus, setPresencaStatus] = useState<"idle" | "enviando" | "sucesso" | "erro">("idle");
+  // "encerrada" = turma concluída e o aluno não tem presença registrada.
+  const [presencaStatus, setPresencaStatus] = useState<"idle" | "enviando" | "sucesso" | "erro" | "encerrada">("idle");
+  const encerrada = turma?.status === "concluida";
+
+  /** Aula aberta: registra a presença. Aula encerrada: só consulta se o aluno já tinha presença. */
+  function sincronizarPresenca(t: TurmaAva, studentId: string) {
+    if (t.status === "concluida") {
+      situacaoAlunoNaTurma(t.id, studentId).then((r) => setPresencaStatus(r.presente ? "sucesso" : "encerrada"));
+      return;
+    }
+    registrarPresenca({ classId: t.id, studentId, latitude: null, longitude: null }).then((r) => {
+      if (!r.error) setPresencaStatus("sucesso");
+    });
+  }
 
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
@@ -56,8 +69,9 @@ export function AvaHub({ token }: { token: string }) {
         return;
       }
       const t = res.data as TurmaAva;
-      if (t.status !== "em_andamento") {
-        setErro(t.status === "agendada" ? "Esta aula ainda não começou. Aguarde o instrutor iniciar." : "Esta aula já foi encerrada.");
+      // Turma concluída continua acessível: conteúdo para todos; prova e pesquisa para quem teve presença.
+      if (t.status !== "em_andamento" && t.status !== "concluida") {
+        setErro(t.status === "agendada" ? "Esta aula ainda não começou. Aguarde o instrutor iniciar." : "Esta turma não está disponível.");
         setEtapa("invalido");
         return;
       }
@@ -69,9 +83,7 @@ export function AvaHub({ token }: { token: string }) {
           const info = JSON.parse(salvo);
           setAluno(info);
           setEtapa("hub");
-          registrarPresenca({ classId: t.id, studentId: info.id, latitude: null, longitude: null }).then((r) => {
-            if (!r.error) setPresencaStatus("sucesso");
-          });
+          sincronizarPresenca(t, info.id);
           return;
         } catch {
           // ignora e segue pro fluxo de identificacao
@@ -87,11 +99,7 @@ export function AvaHub({ token }: { token: string }) {
     window.localStorage.setItem(chaveAluno(token), JSON.stringify(info));
     setAluno(info);
     setEtapa("hub");
-    if (turma) {
-      registrarPresenca({ classId: turma.id, studentId: id, latitude: null, longitude: null }).then((r) => {
-        if (!r.error) setPresencaStatus("sucesso");
-      });
-    }
+    if (turma) sincronizarPresenca(turma, id);
   }
 
   async function handleBuscarCpf() {
@@ -234,6 +242,13 @@ export function AvaHub({ token }: { token: string }) {
         <span className="text-xs text-muted-foreground flex-shrink-0">{aluno?.nome.split(" ")[0]}</span>
       </header>
 
+      {encerrada && (
+        <div className="mb-3 flex-shrink-0 rounded-xl border border-amber-300/60 bg-amber-50 px-3 py-2 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+          Aula encerrada. O conteúdo continua disponível
+          {presencaStatus === "sucesso" ? ", e você ainda pode fazer a avaliação e a pesquisa." : "."}
+        </div>
+      )}
+
       <div className="flex gap-2 pb-3 flex-shrink-0">
         {menu.map((m) => (
           <button
@@ -254,7 +269,7 @@ export function AvaHub({ token }: { token: string }) {
 
         {view === "presenca" && (
           <div className="rounded-2xl bg-card border border-border p-6 flex flex-col items-center gap-3 text-center">
-            {presencaStatus === "idle" && (
+            {presencaStatus === "idle" && !encerrada && (
               <>
                 <MapPin className="w-10 h-10 text-red-500" />
                 <p className="text-sm text-foreground/80">Toque no botão abaixo para confirmar sua presença nesta aula.</p>
@@ -275,6 +290,12 @@ export function AvaHub({ token }: { token: string }) {
                 <h3 className="text-base font-bold text-foreground">Presença confirmada!</h3>
               </>
             )}
+            {presencaStatus === "encerrada" && (
+              <>
+                <TriangleAlert className="w-10 h-10 text-amber-500" />
+                <p className="text-sm text-foreground/80">Esta aula já foi encerrada e não há presença registrada para você. O conteúdo continua disponível.</p>
+              </>
+            )}
             {presencaStatus === "erro" && (
               <>
                 <TriangleAlert className="w-10 h-10 text-red-500" />
@@ -287,9 +308,22 @@ export function AvaHub({ token }: { token: string }) {
           </div>
         )}
 
-        {view === "avaliacao" && turma && aluno && <AvaliacaoPanel classId={turma.id} studentId={aluno.id} trainingId={turma.trainingId} />}
+        {(view === "avaliacao" || view === "pesquisa") && encerrada && presencaStatus === "encerrada" && (
+          <div className="rounded-2xl bg-card border border-border p-6 flex flex-col items-center gap-3 text-center">
+            <TriangleAlert className="w-10 h-10 text-amber-500" />
+            <p className="text-sm text-foreground/80">
+              A aula já foi encerrada. Só quem teve presença registrada pode responder a {view === "avaliacao" ? "avaliação" : "pesquisa"}. Fale com o instrutor.
+            </p>
+          </div>
+        )}
 
-        {view === "pesquisa" && turma && aluno && <PesquisaPanel classId={turma.id} studentId={aluno.id} />}
+        {view === "avaliacao" && turma && aluno && !(encerrada && presencaStatus === "encerrada") && (
+          <AvaliacaoPanel classId={turma.id} studentId={aluno.id} trainingId={turma.trainingId} />
+        )}
+
+        {view === "pesquisa" && turma && aluno && !(encerrada && presencaStatus === "encerrada") && (
+          <PesquisaPanel classId={turma.id} studentId={aluno.id} />
+        )}
       </div>
     </div>
   );

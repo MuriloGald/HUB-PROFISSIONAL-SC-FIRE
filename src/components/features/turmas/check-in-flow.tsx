@@ -44,6 +44,11 @@ export function CheckInFlow({ token }: { token: string }) {
         return;
       }
       const t = res.data as unknown as TurmaInfo;
+      // Turma encerrada: o check-in fecha, mas o conteúdo continua no AVA.
+      if (t.status === "concluida") {
+        window.location.replace(`/aluno/ava?token=${encodeURIComponent(token)}`);
+        return;
+      }
       if (t.status !== "em_andamento") {
         setErro(t.status === "agendada" ? "Esta aula ainda não começou. Aguarde o instrutor iniciar." : "Esta aula já foi encerrada.");
         setEtapa("invalido");

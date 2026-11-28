@@ -173,6 +173,44 @@ export async function iniciarTurma(classId: string) {
 }
 
 /** Marca a turma como concluída e grava o horário de término. */
+/**
+ * Reabre uma turma concluída (volta para "em andamento"): libera de novo o
+ * check-in por QR code. O relatório pode ser emitido de novo depois.
+ */
+export async function reabrirTurma(classId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("classes").update({ status: "em_andamento", finished_at: null }).eq("id", classId);
+  if (error) return { error: error.message };
+
+  revalidatePath("/apresentacao");
+  revalidatePath("/treinamentos/turmas");
+  return { success: true };
+}
+
+/**
+ * Situação do aluno na turma, para o AVA: se a aula está aberta e se ele tem
+ * presença registrada. Com a turma concluída, o conteúdo continua aberto a
+ * todos, mas a prova e a pesquisa ficam só para quem teve presença.
+ */
+export async function situacaoAlunoNaTurma(classId: string, studentId: string) {
+  const supabase = await createClient();
+  const [turmaRes, presencaRes] = await Promise.all([
+    supabase.from("classes").select("status").eq("id", classId).single(),
+    supabase.from("attendances").select("id", { count: "exact", head: true }).eq("class_id", classId).eq("student_id", studentId),
+  ]);
+  const status = (turmaRes.data as { status: string } | null)?.status ?? "";
+  return { aulaAberta: status === "em_andamento", concluida: status === "concluida", presente: (presencaRes.count ?? 0) > 0 };
+}
+
+/** Pode enviar prova/pesquisa: aula em andamento, ou turma concluída e aluno com presença registrada. */
+export async function alunoPodeResponder(classId: string, studentId: string): Promise<string | null> {
+  const { aulaAberta, concluida, presente } = await situacaoAlunoNaTurma(classId, studentId);
+  if (aulaAberta) return null;
+  if (concluida && presente) return null;
+  if (concluida) return "A aula já foi encerrada. Só quem teve presença registrada pode responder.";
+  return "Esta aula ainda não começou.";
+}
+
 export async function finalizarTurma(classId: string) {
   const supabase = await createClient();
   const { error } = await supabase.from("classes").update({ status: "concluida", finished_at: new Date().toISOString() }).eq("id", classId);
@@ -418,6 +456,13 @@ export interface RegistrarPresencaInput {
 /** Registra a presença do aluno na turma — tolera check-in duplicado (aluno escaneou de novo). */
 export async function registrarPresenca(input: RegistrarPresencaInput) {
   const supabase = await createClient();
+  // Presença só enquanto a aula está em andamento — depois de encerrada, o
+  // aluno ainda acessa o conteúdo pelo AVA, mas não ganha presença.
+  const { data: turma } = await supabase.from("classes").select("status").eq("id", input.classId).single();
+  if ((turma as { status: string } | null)?.status !== "em_andamento") {
+    return { error: "A aula já foi encerrada; a presença não pode mais ser registrada." };
+  }
+
   const { error } = await supabase.from("attendances").insert({
     class_id: input.classId,
     student_id: input.studentId,

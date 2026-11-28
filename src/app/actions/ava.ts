@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { alunoPodeResponder } from "./turmas";
 import type { ConteudoAula } from "@/lib/treinador/types";
 import type { AvaliacaoResultado, QuestaoAvaliacao, TurmaAva } from "@/lib/ava/types";
 
@@ -221,6 +222,9 @@ export async function enviarAvaliacao(
   respostas: number[],
   fase: FaseAvaliacao = "incendio"
 ) {
+  const bloqueio = await alunoPodeResponder(classId, studentId);
+  if (bloqueio) return { error: bloqueio };
+
   const provaRes = await montarProva(trainingId, studentId, fase, 10);
   if ("error" in provaRes && provaRes.error) return { error: provaRes.error };
   const questoes = provaRes.data;
@@ -284,6 +288,9 @@ export async function buscarPesquisaDoAluno(classId: string, studentId: string) 
 
 /** Grava a pesquisa de satisfação do aluno para esta turma. */
 export async function enviarPesquisaSatisfacao(classId: string, studentId: string, notas: number[], comentario: string) {
+  const bloqueio = await alunoPodeResponder(classId, studentId);
+  if (bloqueio) return { error: bloqueio };
+
   const supabase = await createClient();
   const { error } = await supabase.from("pesquisas_satisfacao").insert({
     class_id: classId,
