@@ -13,7 +13,7 @@ type Etapa = "carregando" | "invalido" | "cpf" | "cadastro" | "identificando" | 
 type View = "apostila" | "presenca" | "avaliacao" | "pesquisa";
 
 const inputClass =
-  "w-full px-4 py-3 text-sm text-white bg-white/[0.05] border border-white/[0.1] rounded-xl focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all placeholder:text-gray-600";
+  "w-full px-4 py-3 text-sm text-foreground bg-muted border border-border rounded-xl focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all placeholder:text-muted-foreground/60";
 
 function formatarCpf(v: string): string {
   const d = v.replace(/\D/g, "").slice(0, 11);
@@ -153,7 +153,7 @@ export function AvaHub({ token }: { token: string }) {
     return (
       <div className="flex flex-col items-center gap-3 py-16">
         <Loader2 className="w-6 h-6 text-red-500 animate-spin" />
-        <p className="text-xs text-gray-400">Carregando...</p>
+        <p className="text-xs text-muted-foreground">Carregando...</p>
       </div>
     );
   }
@@ -162,7 +162,7 @@ export function AvaHub({ token }: { token: string }) {
     return (
       <div className="flex flex-col items-center gap-3 py-16 text-center px-6">
         <TriangleAlert className="w-10 h-10 text-amber-500" />
-        <p className="text-sm text-gray-300">{erro || "QR Code inválido."}</p>
+        <p className="text-sm text-foreground/80">{erro || "QR Code inválido."}</p>
       </div>
     );
   }
@@ -172,21 +172,21 @@ export function AvaHub({ token }: { token: string }) {
       <div className="w-full max-w-sm mx-auto py-10 px-4">
         <div className="flex items-center justify-center gap-2 mb-6">
           <Flame className="w-6 h-6 text-red-500" />
-          <span className="text-sm font-bold text-white tracking-wide">Ambiente Virtual de Aprendizagem</span>
+          <span className="text-sm font-bold text-foreground tracking-wide">Ambiente Virtual de Aprendizagem</span>
         </div>
 
-        <div className="bg-white/[0.03] border border-white/[0.08] rounded-2xl p-6">
-          <div className="mb-5 pb-5 border-b border-white/[0.08]">
-            <p className="text-xs text-gray-500">{turma?.clienteNome}</p>
-            <h2 className="text-base font-bold text-white">{turma?.trainingName}</h2>
+        <div className="bg-card border border-border rounded-2xl p-6">
+          <div className="mb-5 pb-5 border-b border-border">
+            <p className="text-xs text-muted-foreground">{turma?.clienteNome}</p>
+            <h2 className="text-base font-bold text-foreground">{turma?.trainingName}</h2>
           </div>
 
           {etapa === "cpf" && (
             <div className="space-y-4">
-              <p className="text-xs text-gray-400">Informe seu CPF para acessar o ambiente do curso:</p>
+              <p className="text-xs text-muted-foreground">Informe seu CPF para acessar o ambiente do curso:</p>
               <input className={inputClass} value={cpf} onChange={(e) => setCpf(formatarCpf(e.target.value))} placeholder="000.000.000-00" inputMode="numeric" />
-              {erro && <p className="text-xs text-red-400">{erro}</p>}
-              <button onClick={handleBuscarCpf} className="w-full py-3 bg-red-600 hover:bg-red-500 text-white text-sm font-bold rounded-xl transition-colors">
+              {erro && <p className="text-xs text-red-600 dark:text-red-400">{erro}</p>}
+              <button onClick={handleBuscarCpf} className="w-full py-3 bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-105 shadow-sm shadow-orange-500/25 text-white text-sm font-bold rounded-xl transition-colors">
                 Entrar
               </button>
             </div>
@@ -194,12 +194,12 @@ export function AvaHub({ token }: { token: string }) {
 
           {etapa === "cadastro" && (
             <div className="space-y-3">
-              <p className="text-xs text-gray-400 mb-2">Primeira vez aqui — complete seu cadastro:</p>
+              <p className="text-xs text-muted-foreground mb-2">Primeira vez aqui — complete seu cadastro:</p>
               <input className={inputClass} value={nome} onChange={(e) => setNome(e.target.value)} placeholder="Nome completo" />
               <input className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail (opcional)" />
               <input className={inputClass} value={telefone} onChange={(e) => setTelefone(e.target.value)} placeholder="Telefone (opcional)" />
-              {erro && <p className="text-xs text-red-400">{erro}</p>}
-              <button onClick={handleCadastrar} className="w-full py-3 bg-red-600 hover:bg-red-500 text-white text-sm font-bold rounded-xl transition-colors">
+              {erro && <p className="text-xs text-red-600 dark:text-red-400">{erro}</p>}
+              <button onClick={handleCadastrar} className="w-full py-3 bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-105 shadow-sm shadow-orange-500/25 text-white text-sm font-bold rounded-xl transition-colors">
                 Cadastrar e Entrar
               </button>
             </div>
@@ -208,7 +208,7 @@ export function AvaHub({ token }: { token: string }) {
           {etapa === "identificando" && (
             <div className="flex flex-col items-center gap-3 py-8">
               <Loader2 className="w-6 h-6 text-red-500 animate-spin" />
-              <p className="text-xs text-gray-400">Entrando...</p>
+              <p className="text-xs text-muted-foreground">Entrando...</p>
             </div>
           )}
         </div>
@@ -228,10 +228,10 @@ export function AvaHub({ token }: { token: string }) {
     <div className="w-full max-w-3xl mx-auto flex flex-col h-dvh px-4 py-4">
       <header className="flex items-center justify-between gap-3 pb-3 flex-shrink-0">
         <div className="min-w-0">
-          <p className="text-[10px] text-gray-500 uppercase tracking-wider truncate">{turma?.clienteNome}</p>
-          <h1 className="text-sm font-bold text-white truncate">{turma?.trainingName}</h1>
+          <p className="text-[10px] text-muted-foreground uppercase tracking-wider truncate">{turma?.clienteNome}</p>
+          <h1 className="text-sm font-bold text-foreground truncate">{turma?.trainingName}</h1>
         </div>
-        <span className="text-xs text-gray-400 flex-shrink-0">{aluno?.nome.split(" ")[0]}</span>
+        <span className="text-xs text-muted-foreground flex-shrink-0">{aluno?.nome.split(" ")[0]}</span>
       </header>
 
       <div className="flex gap-2 pb-3 flex-shrink-0">
@@ -240,7 +240,7 @@ export function AvaHub({ token }: { token: string }) {
             key={m.id}
             onClick={() => setView(m.id)}
             className={`flex-1 flex flex-col items-center gap-1 py-2.5 rounded-xl border text-[10px] font-semibold transition-all ${
-              view === m.id ? "bg-red-500/10 border-red-500 text-white" : "border-white/[0.08] text-gray-400 hover:bg-white/[0.03]"
+              view === m.id ? "bg-red-500/10 border-red-500 text-foreground" : "border-border text-muted-foreground hover:bg-muted"
             }`}
           >
             <m.icon className="w-4 h-4" />
@@ -253,12 +253,12 @@ export function AvaHub({ token }: { token: string }) {
         {view === "apostila" && <ApostilaViewer />}
 
         {view === "presenca" && (
-          <div className="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-6 flex flex-col items-center gap-3 text-center">
+          <div className="rounded-2xl bg-card border border-border p-6 flex flex-col items-center gap-3 text-center">
             {presencaStatus === "idle" && (
               <>
                 <MapPin className="w-10 h-10 text-red-500" />
-                <p className="text-sm text-gray-300">Toque no botão abaixo para confirmar sua presença nesta aula.</p>
-                <button onClick={marcarPresenca} className="w-full py-3 bg-red-600 hover:bg-red-500 text-white text-sm font-bold rounded-xl transition-colors">
+                <p className="text-sm text-foreground/80">Toque no botão abaixo para confirmar sua presença nesta aula.</p>
+                <button onClick={marcarPresenca} className="w-full py-3 bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-105 shadow-sm shadow-orange-500/25 text-white text-sm font-bold rounded-xl transition-colors">
                   Marcar Presença
                 </button>
               </>
@@ -266,20 +266,20 @@ export function AvaHub({ token }: { token: string }) {
             {presencaStatus === "enviando" && (
               <>
                 <Loader2 className="w-8 h-8 text-red-500 animate-spin" />
-                <p className="text-xs text-gray-400">Registrando presença...</p>
+                <p className="text-xs text-muted-foreground">Registrando presença...</p>
               </>
             )}
             {presencaStatus === "sucesso" && (
               <>
-                <CheckCircle2 className="w-12 h-12 text-emerald-400" />
-                <h3 className="text-base font-bold text-white">Presença confirmada!</h3>
+                <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400" />
+                <h3 className="text-base font-bold text-foreground">Presença confirmada!</h3>
               </>
             )}
             {presencaStatus === "erro" && (
               <>
                 <TriangleAlert className="w-10 h-10 text-red-500" />
-                <p className="text-sm text-gray-300">Não consegui registrar sua presença. Tente novamente.</p>
-                <button onClick={marcarPresenca} className="w-full py-3 bg-red-600 hover:bg-red-500 text-white text-sm font-bold rounded-xl transition-colors">
+                <p className="text-sm text-foreground/80">Não consegui registrar sua presença. Tente novamente.</p>
+                <button onClick={marcarPresenca} className="w-full py-3 bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-105 shadow-sm shadow-orange-500/25 text-white text-sm font-bold rounded-xl transition-colors">
                   Tentar novamente
                 </button>
               </>

@@ -27,11 +27,11 @@ export function ListaEditavel({ itens, onChange, placeholder }: ListaEditavelPro
     <div className="space-y-2">
       {itens.map((item, i) => (
         <div key={i} className="flex items-center gap-2">
-          <span className="flex-1 px-3 py-2 text-sm text-gray-200 bg-black/20 border border-white/[0.08] rounded-lg">{item}</span>
+          <span className="flex-1 px-3 py-2 text-sm text-foreground bg-card border border-border rounded-lg">{item}</span>
           <button
             type="button"
             onClick={() => remover(i)}
-            className="w-8 h-8 flex items-center justify-center rounded-lg border border-white/[0.08] hover:border-red-500/50 hover:bg-red-500/10 text-gray-400 hover:text-red-400 transition-all flex-shrink-0"
+            className="w-8 h-8 flex items-center justify-center rounded-lg border border-border hover:border-red-500/50 hover:bg-red-500/10 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-all flex-shrink-0"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -48,7 +48,7 @@ export function ListaEditavel({ itens, onChange, placeholder }: ListaEditavelPro
             }
           }}
           placeholder={placeholder}
-          className="flex-1 px-3 py-2 text-sm text-white bg-black/20 border border-white/[0.08] rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all"
+          className="flex-1 px-3 py-2 text-sm text-foreground bg-card border border-border rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all"
         />
         <button
           type="button"

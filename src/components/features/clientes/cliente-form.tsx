@@ -4,14 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Search, Loader2, AlertTriangle } from "lucide-react";
 import { salvarCliente } from "@/app/actions/clientes";
-import { formatCEP, formatCNPJ, formatCPF, formatPhone } from "@/lib/laudos/formatters";
-import { validarCNPJ, validarCPF } from "@/lib/laudos/validators";
+import { formatCEP, formatCNPJ, formatCPF, formatPhone } from "@/lib/shared/formatters";
+import { validarCNPJ, validarCPF } from "@/lib/shared/validators";
 import type { Cliente, ClienteTipo } from "@/lib/supabase/types";
 
 const inputClass =
-  "w-full px-3 py-2 text-sm text-white bg-black/20 border border-white/[0.08] rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all";
-const labelClass = "text-[10px] font-bold text-gray-400 uppercase tracking-wider";
-const avisoClass = "text-xs text-amber-400";
+  "w-full px-3 py-2 text-sm text-foreground bg-card border border-border rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all";
+const labelClass = "text-[10px] font-bold text-muted-foreground uppercase tracking-wider";
+const avisoClass = "text-xs text-amber-700 dark:text-amber-400";
 
 const TIPOS: { value: ClienteTipo; label: string }[] = [
   { value: "condominio", label: "Condomínio" },
@@ -163,11 +163,11 @@ export function ClienteForm({ cliente, redirectTo }: ClienteFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl bg-white/[0.02] border border-white/[0.08] p-6 space-y-6">
-      {erroGeral && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{erroGeral}</div>}
+    <form onSubmit={handleSubmit} className="rounded-2xl bg-card border border-border p-6 space-y-6">
+      {erroGeral && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-sm">{erroGeral}</div>}
 
       {pendingWarnings && (
-        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm space-y-2">
+        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-sm space-y-2">
           <p className="font-semibold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4" /> Encontrei estes pontos — confira antes de continuar:
           </p>
@@ -176,7 +176,7 @@ export function ClienteForm({ cliente, redirectTo }: ClienteFormProps) {
               <li key={i}>{msg}</li>
             ))}
           </ul>
-          <p className="text-gray-400">Clique em &quot;Salvar Mesmo Assim&quot; se quiser continuar do jeito que está.</p>
+          <p className="text-muted-foreground">Clique em &quot;Salvar Mesmo Assim&quot; se quiser continuar do jeito que está.</p>
         </div>
       )}
 
@@ -203,7 +203,7 @@ export function ClienteForm({ cliente, redirectTo }: ClienteFormProps) {
           <label className={labelClass}>Categoria</label>
           <select className={inputClass} value={tipo} onChange={(e) => setTipo(e.target.value as ClienteTipo)}>
             {TIPOS.map((t) => (
-              <option key={t.value} value={t.value} className="bg-[#111625]">
+              <option key={t.value} value={t.value} className="bg-card">
                 {t.label}
               </option>
             ))}
@@ -230,7 +230,7 @@ export function ClienteForm({ cliente, redirectTo }: ClienteFormProps) {
         </div>
       </div>
 
-      <h3 className="text-sm font-bold text-white border-l-2 border-red-500 pl-2 pt-2">Endereço</h3>
+      <h3 className="text-sm font-bold text-foreground border-l-2 border-red-500 pl-2 pt-2">Endereço</h3>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
@@ -241,13 +241,13 @@ export function ClienteForm({ cliente, redirectTo }: ClienteFormProps) {
               type="button"
               onClick={buscarCep}
               disabled={buscandoCep}
-              className="px-3 rounded-lg border border-white/[0.08] hover:border-red-500/50 hover:bg-white/[0.04] text-white text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap"
+              className="px-3 rounded-lg border border-border hover:border-red-500/50 hover:bg-muted text-foreground text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap"
             >
               {buscandoCep ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
               Buscar
             </button>
           </div>
-          {cepInfo && <span className="text-xs text-gray-400">{cepInfo}</span>}
+          {cepInfo && <span className="text-xs text-muted-foreground">{cepInfo}</span>}
           {pendingWarnings?.cep && <span className={avisoClass}>{pendingWarnings.cep}</span>}
         </div>
         <div className="space-y-1.5">
@@ -288,8 +288,8 @@ export function ClienteForm({ cliente, redirectTo }: ClienteFormProps) {
         <input className={inputClass} value={complemento} onChange={(e) => setComplemento(e.target.value)} />
       </div>
 
-      <h3 className="text-sm font-bold text-white border-l-2 border-red-500 pl-2 pt-2">Dados do Imóvel/Edificação (opcional)</h3>
-      <p className="text-xs text-gray-500 -mt-4">Só preencha se este cliente for uma edificação usada em SAVE 23, Habite-se ou Brigada.</p>
+      <h3 className="text-sm font-bold text-foreground border-l-2 border-red-500 pl-2 pt-2">Dados do Imóvel/Edificação (opcional)</h3>
+      <p className="text-xs text-muted-foreground -mt-4">Opcional: dados da edificação do cliente.</p>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="space-y-1.5">
@@ -309,8 +309,8 @@ export function ClienteForm({ cliente, redirectTo }: ClienteFormProps) {
                 onClick={() => setPreexistente(opt.value)}
                 className={`px-3 py-2 text-xs font-semibold rounded-lg border transition-all ${
                   preexistente === opt.value
-                    ? "bg-red-500/10 border-red-500/50 text-red-400"
-                    : "border-white/[0.08] text-gray-400 hover:border-white/20"
+                    ? "bg-red-500/10 border-red-500/50 text-red-600 dark:text-red-400"
+                    : "border-border text-muted-foreground hover:border-foreground/20"
                 }`}
               >
                 {opt.label}
@@ -344,17 +344,17 @@ export function ClienteForm({ cliente, redirectTo }: ClienteFormProps) {
         <button
           type="button"
           onClick={() => router.push("/clientes")}
-          className="px-4 py-2 border border-white/[0.08] hover:border-red-500/50 hover:bg-white/[0.04] text-white hover:text-red-500 text-xs font-semibold rounded-lg transition-all"
+          className="px-4 py-2 border border-border hover:border-red-500/50 hover:bg-muted text-foreground hover:text-red-500 text-xs font-semibold rounded-lg transition-all"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={salvando}
-          className={`px-4 py-2 text-white text-xs font-semibold rounded-lg shadow-lg transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center gap-2 hover:scale-[1.02] ${
+          className={`px-4 py-2 text-white text-xs font-semibold rounded-full shadow-lg transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center gap-2 hover:scale-[1.02] ${
             pendingWarnings
               ? "bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 shadow-amber-500/10 hover:shadow-amber-500/20"
-              : "bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 shadow-red-500/10 hover:shadow-red-500/20"
+              : "bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 shadow-orange-500/20 hover:shadow-orange-500/30"
           }`}
         >
           {salvando && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

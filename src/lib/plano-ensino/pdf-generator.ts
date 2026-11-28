@@ -112,11 +112,35 @@ function posicionarParaTabela(doc: DocWithAutoTable, y: number, alturaEstimada: 
   return y;
 }
 
+/** Endereço do cliente numa linha só: "Rua X, 123, Compl. — Bairro — Cidade/UF — CEP 00000-000". */
+function enderecoCliente(c: NonNullable<PlanoEnsinoWizardState["cliente"]>): string {
+  const rua = [c.logradouro, c.numero, c.complemento].filter(Boolean).join(", ");
+  const cidadeUf = [c.cidade, c.estado].filter(Boolean).join("/");
+  return [rua, c.bairro, cidadeUf, c.cep ? `CEP ${c.cep}` : ""].filter(Boolean).join(" — ");
+}
+
+function linhasCliente(state: PlanoEnsinoWizardState) {
+  const c = state.cliente;
+  if (!c) return [];
+  const contato = [c.telefone, c.email].filter(Boolean).join(" · ");
+  return [
+    [{ label: "Contratante", valor: c.razao_social || "" }],
+    [
+      { label: c.cpf && !c.cnpj ? "CPF" : "CNPJ", valor: c.cnpj || c.cpf || "" },
+      { label: "Responsável", valor: c.nome_responsavel || "" },
+    ],
+    [{ label: "Endereço", valor: enderecoCliente(c) }],
+    ...(contato ? [[{ label: "Contato", valor: contato }]] : []),
+  ];
+}
+
 function drawIdentificacao(doc: DocWithAutoTable, y: number, state: PlanoEnsinoWizardState): number {
-  const posicaoInicial = posicionarParaTabela(doc, y, 10 + 4 * 8);
+  const clienteRows = linhasCliente(state);
+  const posicaoInicial = posicionarParaTabela(doc, y, 10 + (4 + clienteRows.length) * 8);
   const startY = drawSecaoTitulo(doc, posicaoInicial, "1. IDENTIFICAÇÃO");
 
   const finalY = desenharTabelaRotulos(doc, startY + 3, [
+    ...clienteRows,
     [{ label: "Curso/Matéria", valor: state.training?.name || "" }],
     [
       { label: "Carga Horária", valor: state.training?.total_hours != null ? `${state.training.total_hours}h` : "" },

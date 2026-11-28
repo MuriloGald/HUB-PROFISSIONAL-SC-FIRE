@@ -6,8 +6,8 @@ import { atualizarPapelUsuario, criarUsuario, excluirUsuario, type Usuario } fro
 import type { AppRole } from "@/lib/auth/roles";
 
 const inputClass =
-  "w-full px-3 py-2 text-sm text-white bg-black/20 border border-white/[0.08] rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all";
-const labelClass = "text-[10px] font-bold text-gray-400 uppercase tracking-wider";
+  "w-full px-3 py-2 text-sm text-foreground bg-card border border-border rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all";
+const labelClass = "text-[10px] font-bold text-muted-foreground uppercase tracking-wider";
 
 const ROLE_LABEL: Record<AppRole, string> = {
   diretor: "Diretor",
@@ -16,9 +16,9 @@ const ROLE_LABEL: Record<AppRole, string> = {
 };
 
 const ROLE_BADGE: Record<AppRole, string> = {
-  diretor: "bg-red-500/15 text-red-300",
-  administrador: "bg-blue-500/15 text-blue-300",
-  professor: "bg-emerald-500/15 text-emerald-300",
+  diretor: "bg-red-500/15 text-red-600 dark:text-red-300",
+  administrador: "bg-blue-500/15 text-blue-600 dark:text-blue-300",
+  professor: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-300",
 };
 
 export function UsuariosTable({ usuariosIniciais }: { usuariosIniciais: Usuario[] }) {
@@ -55,15 +55,15 @@ export function UsuariosTable({ usuariosIniciais }: { usuariosIniciais: Usuario[
       <div className="flex justify-end">
         <button
           onClick={() => setModalAberto(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white text-sm font-semibold rounded-lg shadow-lg shadow-red-500/10 transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2.5 bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white text-sm font-semibold rounded-full shadow-lg shadow-orange-500/20 transition-all"
         >
           <Plus className="w-4 h-4" /> Novo usuário
         </button>
       </div>
 
-      <div className="rounded-xl border border-white/[0.08] overflow-hidden">
+      <div className="rounded-xl border border-border overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-white/[0.03] text-left text-[10px] font-bold text-gray-500 uppercase tracking-wider">
+          <thead className="bg-card text-left text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
             <tr>
               <th className="px-4 py-3">Nome</th>
               <th className="px-4 py-3">E-mail</th>
@@ -71,11 +71,11 @@ export function UsuariosTable({ usuariosIniciais }: { usuariosIniciais: Usuario[
               <th className="px-4 py-3" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-white/[0.06]">
+          <tbody className="divide-y divide-border">
             {usuarios.map((u) => (
               <tr key={u.id}>
-                <td className="px-4 py-3 text-white font-medium">{u.full_name || "—"}</td>
-                <td className="px-4 py-3 text-gray-400">{u.email}</td>
+                <td className="px-4 py-3 text-foreground font-medium">{u.full_name || "—"}</td>
+                <td className="px-4 py-3 text-muted-foreground">{u.email}</td>
                 <td className="px-4 py-3">
                   <select
                     value={u.role}
@@ -84,7 +84,7 @@ export function UsuariosTable({ usuariosIniciais }: { usuariosIniciais: Usuario[
                     className={`px-2 py-1 text-xs font-semibold rounded-md border-0 ${ROLE_BADGE[u.role]}`}
                   >
                     {(Object.keys(ROLE_LABEL) as AppRole[]).map((r) => (
-                      <option key={r} value={r} className="bg-[#111625] text-white">
+                      <option key={r} value={r} className="bg-card text-foreground">
                         {ROLE_LABEL[r]}
                       </option>
                     ))}
@@ -94,7 +94,7 @@ export function UsuariosTable({ usuariosIniciais }: { usuariosIniciais: Usuario[
                   <button
                     onClick={() => excluir(u)}
                     disabled={pending}
-                    className="text-gray-500 hover:text-red-400 transition-colors"
+                    className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors"
                     title="Excluir usuário"
                   >
                     <Trash2 className="w-4 h-4" />
@@ -104,7 +104,7 @@ export function UsuariosTable({ usuariosIniciais }: { usuariosIniciais: Usuario[
             ))}
             {usuarios.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-gray-500">
+                <td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">
                   Nenhum usuário cadastrado ainda.
                 </td>
               </tr>
@@ -145,12 +145,12 @@ function NovoUsuarioModal({ onClose, onCriado }: { onClose: () => void; onCriado
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-      <div className="w-full max-w-md bg-[#0c0d12] border border-white/[0.08] rounded-2xl p-6 space-y-4">
+      <div className="w-full max-w-md bg-card border border-border rounded-2xl p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-lg font-bold text-white flex items-center gap-2">
-            <UserCog className="w-5 h-5 text-red-400" /> Novo usuário
+          <h3 className="text-lg font-bold text-foreground flex items-center gap-2">
+            <UserCog className="w-5 h-5 text-red-600 dark:text-red-400" /> Novo usuário
           </h3>
-          <button onClick={onClose} className="p-1.5 rounded-md text-gray-400 hover:text-white hover:bg-white/[0.06]">
+          <button onClick={onClose} className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted">
             <X className="w-4 h-4" />
           </button>
         </div>
@@ -167,7 +167,7 @@ function NovoUsuarioModal({ onClose, onCriado }: { onClose: () => void; onCriado
           <label className={labelClass}>Papel</label>
           <select value={role} onChange={(e) => setRole(e.target.value as AppRole)} className={inputClass}>
             {(Object.keys(ROLE_LABEL) as AppRole[]).map((r) => (
-              <option key={r} value={r} className="bg-[#111625]">
+              <option key={r} value={r} className="bg-card">
                 {ROLE_LABEL[r]}
               </option>
             ))}
@@ -182,12 +182,12 @@ function NovoUsuarioModal({ onClose, onCriado }: { onClose: () => void; onCriado
             onChange={(e) => setSenha(e.target.value)}
             placeholder="mínimo 6 caracteres"
           />
-          <p className="text-[10px] text-gray-600 mt-1">
+          <p className="text-[10px] text-muted-foreground/70 mt-1">
             Repasse essa senha à pessoa. Ela pode trocá-la depois em &quot;Esqueci minha senha&quot;.
           </p>
         </div>
 
-        {erro && <p className="text-xs text-red-400">{erro}</p>}
+        {erro && <p className="text-xs text-red-600 dark:text-red-400">{erro}</p>}
 
         <button
           onClick={criar}

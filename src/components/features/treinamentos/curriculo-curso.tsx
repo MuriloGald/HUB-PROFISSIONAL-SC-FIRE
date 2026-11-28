@@ -102,19 +102,19 @@ export function CurriculoCurso({ trainingId, subtemasDoCurso, disponiveisParaAdi
   }
 
   const inputClass =
-    "px-2.5 py-1.5 bg-white/[0.03] border border-white/[0.08] rounded-md text-xs text-white focus:outline-none focus:border-red-500/50 transition-colors";
+    "px-2.5 py-1.5 bg-card border border-border rounded-md text-xs text-foreground focus:outline-none focus:border-red-500/50 transition-colors";
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-white/[0.08] overflow-hidden">
+      <div className="rounded-xl border border-border overflow-hidden">
         <table className="w-full text-sm">
-          <thead className="bg-white/[0.04]">
+          <thead className="bg-muted">
             <tr>
-              <th className="text-left px-4 py-2.5 font-semibold text-gray-300 w-12">#</th>
-              <th className="text-left px-4 py-2.5 font-semibold text-gray-300">Aula</th>
-              <th className="text-left px-4 py-2.5 font-semibold text-gray-300">Módulo</th>
-              <th className="text-left px-4 py-2.5 font-semibold text-gray-300 w-40">Duração</th>
-              <th className="text-center px-4 py-2.5 font-semibold text-gray-300 w-16">Ações</th>
+              <th className="text-left px-4 py-2.5 font-semibold text-foreground/80 w-12">#</th>
+              <th className="text-left px-4 py-2.5 font-semibold text-foreground/80">Aula</th>
+              <th className="text-left px-4 py-2.5 font-semibold text-foreground/80">Módulo</th>
+              <th className="text-left px-4 py-2.5 font-semibold text-foreground/80 w-40">Duração</th>
+              <th className="text-center px-4 py-2.5 font-semibold text-foreground/80 w-16">Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -122,21 +122,21 @@ export function CurriculoCurso({ trainingId, subtemasDoCurso, disponiveisParaAdi
               const editando = horasEditando[s.id] !== undefined;
               const editandoPosicao = posicaoEditando[s.id] !== undefined;
               return (
-                <tr key={s.id} className="border-t border-white/[0.06] hover:bg-white/[0.02]">
-                  <td className="px-4 py-2.5 text-gray-500">
+                <tr key={s.id} className="border-t border-border hover:bg-muted">
+                  <td className="px-4 py-2.5 text-muted-foreground">
                     <div className="flex items-center gap-1">
                       <div className="flex flex-col -my-1">
                         <button
                           onClick={() => mover(s.id, "up")}
                           disabled={pending || idx === 0}
-                          className="text-gray-500 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                          className="text-muted-foreground hover:text-foreground disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                         >
                           <ChevronUp className="w-3.5 h-3.5" />
                         </button>
                         <button
                           onClick={() => mover(s.id, "down")}
                           disabled={pending || idx === subtemasDoCurso.length - 1}
-                          className="text-gray-500 hover:text-white disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
+                          className="text-muted-foreground hover:text-foreground disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
                         >
                           <ChevronDown className="w-3.5 h-3.5" />
                         </button>
@@ -149,14 +149,14 @@ export function CurriculoCurso({ trainingId, subtemasDoCurso, disponiveisParaAdi
                         onKeyDown={(e) => e.key === "Enter" && salvarPosicao(s.id)}
                       />
                       {editandoPosicao && (
-                        <button onClick={() => salvarPosicao(s.id)} disabled={pending} className="p-1 rounded-md hover:bg-emerald-500/10 text-emerald-400">
+                        <button onClick={() => salvarPosicao(s.id)} disabled={pending} className="p-1 rounded-md hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                           <Check className="w-3.5 h-3.5" />
                         </button>
                       )}
                     </div>
                   </td>
-                  <td className="px-4 py-2.5 text-white font-medium">{s.name}</td>
-                  <td className="px-4 py-2.5 text-gray-400">{s.category}</td>
+                  <td className="px-4 py-2.5 text-foreground font-medium">{s.name}</td>
+                  <td className="px-4 py-2.5 text-muted-foreground">{s.category}</td>
                   <td className="px-4 py-2.5">
                     <div className="flex items-center gap-1.5">
                       <input
@@ -164,9 +164,9 @@ export function CurriculoCurso({ trainingId, subtemasDoCurso, disponiveisParaAdi
                         value={editando ? horasEditando[s.id] : String(s.hours)}
                         onChange={(e) => setHorasEditando((prev) => ({ ...prev, [s.id]: e.target.value }))}
                       />
-                      <span className="text-xs text-gray-500">h</span>
+                      <span className="text-xs text-muted-foreground">h</span>
                       {editando && (
-                        <button onClick={() => salvarDuracao(s.id)} disabled={pending} className="p-1 rounded-md hover:bg-emerald-500/10 text-emerald-400">
+                        <button onClick={() => salvarDuracao(s.id)} disabled={pending} className="p-1 rounded-md hover:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
                           <Check className="w-3.5 h-3.5" />
                         </button>
                       )}
@@ -176,7 +176,7 @@ export function CurriculoCurso({ trainingId, subtemasDoCurso, disponiveisParaAdi
                     <button
                       onClick={() => remover(s.id, s.name)}
                       disabled={pending}
-                      className="p-1.5 rounded-md hover:bg-red-500/10 text-gray-400 hover:text-red-400 transition-colors disabled:opacity-50"
+                      className="p-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -186,7 +186,7 @@ export function CurriculoCurso({ trainingId, subtemasDoCurso, disponiveisParaAdi
             })}
             {subtemasDoCurso.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-gray-500 text-sm">
+                <td colSpan={5} className="px-4 py-6 text-center text-muted-foreground text-sm">
                   Nenhum subtema vinculado a este curso ainda.
                 </td>
               </tr>
@@ -194,11 +194,11 @@ export function CurriculoCurso({ trainingId, subtemasDoCurso, disponiveisParaAdi
           </tbody>
           {subtemasDoCurso.length > 0 && (
             <tfoot>
-              <tr className="border-t border-white/[0.08] bg-white/[0.02]">
-                <td colSpan={3} className="px-4 py-2 text-xs text-gray-500 text-right">
+              <tr className="border-t border-border bg-card">
+                <td colSpan={3} className="px-4 py-2 text-xs text-muted-foreground text-right">
                   Total
                 </td>
-                <td colSpan={2} className="px-4 py-2 text-xs font-semibold text-white">
+                <td colSpan={2} className="px-4 py-2 text-xs font-semibold text-foreground">
                   {totalHoras}h
                 </td>
               </tr>
@@ -207,9 +207,9 @@ export function CurriculoCurso({ trainingId, subtemasDoCurso, disponiveisParaAdi
         </table>
       </div>
 
-      <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.08] flex flex-wrap items-end gap-3">
+      <div className="p-4 rounded-xl bg-card border border-border flex flex-wrap items-end gap-3">
         <div className="flex-1 min-w-[220px]">
-          <label className="block text-xs font-semibold text-gray-400 mb-1.5">Adicionar subtema existente</label>
+          <label className="block text-xs font-semibold text-muted-foreground mb-1.5">Adicionar subtema existente</label>
           <select className={`${inputClass} w-full`} value={subtemaParaAdicionar} onChange={(e) => setSubtemaParaAdicionar(e.target.value)}>
             <option value="">Selecione...</option>
             {disponiveisParaAdicionar.map((s) => (
@@ -220,19 +220,19 @@ export function CurriculoCurso({ trainingId, subtemasDoCurso, disponiveisParaAdi
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-gray-400 mb-1.5">Posição</label>
+          <label className="block text-xs font-semibold text-muted-foreground mb-1.5">Posição</label>
           <input className={`${inputClass} w-20`} value={sortOrderNovo} onChange={(e) => setSortOrderNovo(e.target.value)} />
         </div>
         <button
           onClick={adicionar}
           disabled={pending || !subtemaParaAdicionar}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-600 hover:bg-red-500 disabled:opacity-40 text-white text-xs font-semibold rounded-md transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-105 shadow-sm shadow-orange-500/25 disabled:opacity-40 text-white text-xs font-semibold rounded-md transition-colors"
         >
           <PlusCircle className="w-3.5 h-3.5" /> Adicionar
         </button>
         <Link
           href={`/treinamentos/subtemas/novo?curso=${trainingId}`}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-white/[0.1] hover:bg-white/[0.04] text-gray-300 text-xs font-semibold rounded-md transition-colors"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-border hover:bg-muted text-foreground/80 text-xs font-semibold rounded-md transition-colors"
         >
           <PlusCircle className="w-3.5 h-3.5" /> Criar novo subtema
         </Link>

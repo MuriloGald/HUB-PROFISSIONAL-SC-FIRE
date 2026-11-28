@@ -8,26 +8,14 @@ import type { AppRole } from "@/lib/auth/roles";
  */
 const PROTECTED_SEGMENTS = [
   "/admin",
-  "/instrutor",
   "/apresentacao",
-  "/brigada",
   "/clientes",
-  "/comercial",
-  "/configuracoes",
-  "/crm",
-  "/estudos",
-  "/habitese",
-  "/laudos",
-  "/orcamentos",
+  "/identidade-visual",
   "/plano-ensino",
   "/profissionais",
-  "/relatorios",
   "/treinador",
   "/treinamentos",
 ];
-
-/** Prefixos do CRM que só o diretor configura (agente IA, WhatsApp). */
-const CRM_DIRETOR_ONLY = ["/crm/agente-ia", "/crm/whatsapp"];
 
 /**
  * Middleware de autenticação SC FIRE.
@@ -105,11 +93,6 @@ export async function updateSession(request: NextRequest) {
       if (pathname.startsWith("/admin")) {
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.pathname = "/";
-        return NextResponse.redirect(redirectUrl);
-      }
-      if (CRM_DIRETOR_ONLY.some((seg) => pathname.startsWith(seg))) {
-        const redirectUrl = request.nextUrl.clone();
-        redirectUrl.pathname = "/crm";
         return NextResponse.redirect(redirectUrl);
       }
     }

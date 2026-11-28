@@ -10,8 +10,8 @@ export default async function NovoClientePage({
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white font-display">Cadastrar Cliente</h1>
-        <p className="text-sm text-gray-400 mt-1">Preencha os dados do responsável legal ou empresa — fica disponível para todos os módulos de documento.</p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground font-display">Cadastrar Cliente</h1>
+        <p className="text-sm text-muted-foreground mt-1">Preencha os dados da empresa ou do responsável legal. O cliente fica disponível nas turmas e no plano de ensino.</p>
       </div>
       <ClienteForm redirectTo={redirectTo} />
     </div>

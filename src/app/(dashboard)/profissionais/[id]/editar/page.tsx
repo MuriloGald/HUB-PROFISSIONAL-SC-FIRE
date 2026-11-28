@@ -11,8 +11,8 @@ export default async function EditarProfissionalPage({ params }: { params: Promi
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white font-display">Editar Profissional</h1>
-        <p className="text-sm text-gray-400 mt-1">Atualize os dados do Responsável Técnico.</p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground font-display">Editar Profissional</h1>
+        <p className="text-sm text-muted-foreground mt-1">Atualize os dados do Responsável Técnico.</p>
       </div>
       <ProfissionalForm profissional={profissional} />
     </div>

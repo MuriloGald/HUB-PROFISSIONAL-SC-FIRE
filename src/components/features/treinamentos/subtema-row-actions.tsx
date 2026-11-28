@@ -27,17 +27,17 @@ export function SubtemaRowActions({ id, name }: { id: string; name: string }) {
       <Link
         href={`/treinamentos/subtemas/${id}/roteiro`}
         title="Roteiro de aula"
-        className="p-1.5 rounded-md hover:bg-white/[0.06] text-gray-400 hover:text-white transition-colors"
+        className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
       >
         <ScrollText className="w-3.5 h-3.5" />
       </Link>
-      <Link href={`/treinamentos/subtemas/${id}/editar`} title="Editar dados" className="p-1.5 rounded-md hover:bg-white/[0.06] text-gray-400 hover:text-white transition-colors">
+      <Link href={`/treinamentos/subtemas/${id}/editar`} title="Editar dados" className="p-1.5 rounded-md hover:bg-muted text-muted-foreground hover:text-foreground transition-colors">
         <Pencil className="w-3.5 h-3.5" />
       </Link>
       <button
         onClick={handleExcluir}
         disabled={pending}
-        className="p-1.5 rounded-md hover:bg-red-500/10 text-gray-400 hover:text-red-400 transition-colors disabled:opacity-50"
+        className="p-1.5 rounded-md hover:bg-red-500/10 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50"
       >
         <Trash2 className="w-3.5 h-3.5" />
       </button>

@@ -4,7 +4,7 @@ export default async function AvaPage({ searchParams }: { searchParams: Promise<
   const { token } = await searchParams;
 
   return (
-    <div className="min-h-dvh bg-black">
+    <div className="min-h-dvh bg-background">
       <AvaHub token={token ?? ""} />
     </div>
   );

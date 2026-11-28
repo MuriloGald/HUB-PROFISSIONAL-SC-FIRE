@@ -64,7 +64,7 @@ export async function salvarPlanoEnsino(state: PlanoEnsinoWizardState) {
   delete dados.laudoId;
 
   const payload = {
-    cliente_id: null,
+    cliente_id: state.cliente_id ?? null,
     tipo_documento: "PlanoEnsino" as const,
     status: "concluido" as const,
     dados,

@@ -200,7 +200,7 @@ export function CockpitInstrutor({ curso, aulas, turma }: CockpitInstrutorProps)
             <button
               onClick={encerrar}
               disabled={finalizando}
-              className="h-9 px-4 rounded-lg bg-destructive text-white hover:bg-destructive/90 transition-colors text-xs font-bold shadow-md shadow-destructive/10 disabled:opacity-50"
+              className="h-9 px-4 rounded-lg bg-destructive text-foreground hover:bg-destructive/90 transition-colors text-xs font-bold shadow-md shadow-destructive/10 disabled:opacity-50"
             >
               {finalizando ? "Finalizando..." : "Finalizar Aula"}
             </button>
@@ -285,7 +285,7 @@ export function CockpitInstrutor({ curso, aulas, turma }: CockpitInstrutorProps)
         )}
 
         {/* Main viewport */}
-        <main className="flex-1 flex flex-col overflow-hidden bg-[#07080b] p-6 relative">
+        <main className="flex-1 flex flex-col overflow-hidden bg-card p-6 relative">
           <div className="flex-1 rounded-2xl overflow-hidden bg-card border border-border shadow-2xl relative">
             {embedUrl ? (
               <>
@@ -308,7 +308,7 @@ export function CockpitInstrutor({ curso, aulas, turma }: CockpitInstrutorProps)
                   >
                     <Maximize className="w-10 h-10 text-primary" />
                     <span className="text-sm font-bold">Próximo subtema pronto</span>
-                    <span className="text-xs text-white/70">Clique para apresentar em tela cheia</span>
+                    <span className="text-xs text-foreground/70">Clique para apresentar em tela cheia</span>
                   </button>
                 )}
               </>
@@ -355,7 +355,7 @@ export function CockpitInstrutor({ curso, aulas, turma }: CockpitInstrutorProps)
                 <button
                   onClick={encerrar}
                   disabled={finalizando}
-                  className="h-10 px-4 rounded-lg bg-destructive text-white text-xs font-bold shadow-md shadow-destructive/20 hover:shadow-lg hover:bg-destructive/90 transition-all flex items-center gap-1.5 disabled:opacity-50"
+                  className="h-10 px-4 rounded-lg bg-destructive text-foreground text-xs font-bold shadow-md shadow-destructive/20 hover:shadow-lg hover:bg-destructive/90 transition-all flex items-center gap-1.5 disabled:opacity-50"
                 >
                   <Check className="w-4 h-4" /> {turma ? "Finalizar Aula" : "Encerrar Apresentação"}
                 </button>

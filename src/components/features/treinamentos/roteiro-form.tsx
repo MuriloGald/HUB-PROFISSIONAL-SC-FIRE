@@ -8,10 +8,10 @@ import { ListaEditavel } from "@/components/features/plano-ensino/wizard/lista-e
 import type { ConteudoAula, OpcaoQuestao, QuestaoVerificacao } from "@/lib/treinador/types";
 
 const inputClass =
-  "w-full px-3 py-2.5 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-red-500/50 transition-colors";
-const labelClass = "block text-xs font-semibold text-gray-400 mb-1.5";
-const sectionClass = "space-y-4 p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08]";
-const sectionTitleClass = "text-sm font-bold text-white flex items-center gap-2";
+  "w-full px-3 py-2.5 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-red-500/50 transition-colors";
+const labelClass = "block text-xs font-semibold text-muted-foreground mb-1.5";
+const sectionClass = "space-y-4 p-5 rounded-2xl bg-card border border-border";
+const sectionTitleClass = "text-sm font-bold text-foreground flex items-center gap-2";
 
 function questaoVazia(): QuestaoVerificacao {
   return {
@@ -186,7 +186,7 @@ export function RoteiroForm({ subtemaId, subtemaNome, conteudoExistente }: Rotei
 
         <div className="space-y-4 pt-2">
           {c.verificacao.questoes.map((q, qi) => (
-            <div key={qi} className="p-4 rounded-xl bg-black/20 border border-white/[0.06] space-y-2">
+            <div key={qi} className="p-4 rounded-xl bg-card border border-border space-y-2">
               <div className="flex items-center gap-2">
                 <input
                   className={`${inputClass} flex-1`}
@@ -194,7 +194,7 @@ export function RoteiroForm({ subtemaId, subtemaNome, conteudoExistente }: Rotei
                   onChange={(e) => atualizarQuestao(qi, { pergunta: e.target.value })}
                   placeholder={`Questão ${qi + 1}`}
                 />
-                <button onClick={() => removerQuestao(qi)} className="text-gray-500 hover:text-red-400 flex-shrink-0">
+                <button onClick={() => removerQuestao(qi)} className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400 flex-shrink-0">
                   <Trash2 className="w-4 h-4" />
                 </button>
               </div>
@@ -204,7 +204,7 @@ export function RoteiroForm({ subtemaId, subtemaNome, conteudoExistente }: Rotei
                     onClick={() => marcarCorreta(qi, oi)}
                     title="Marcar como correta"
                     className={`w-6 h-6 flex-shrink-0 rounded-full flex items-center justify-center border transition-colors ${
-                      o.correta ? "bg-emerald-500/20 border-emerald-500 text-emerald-400" : "border-white/[0.15] text-transparent hover:border-white/[0.3]"
+                      o.correta ? "bg-emerald-500/20 border-emerald-500 text-emerald-600 dark:text-emerald-400" : "border-border text-transparent hover:border-foreground/20"
                     }`}
                   >
                     <Check className="w-3.5 h-3.5" />
@@ -221,7 +221,7 @@ export function RoteiroForm({ subtemaId, subtemaNome, conteudoExistente }: Rotei
           ))}
           <button
             onClick={adicionarQuestao}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-dashed border-white/[0.15] hover:border-red-500/50 hover:bg-white/[0.04] text-gray-300 hover:text-red-400 text-xs font-semibold rounded-lg transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-dashed border-border hover:border-red-500/50 hover:bg-muted text-foreground/80 hover:text-red-600 dark:hover:text-red-400 text-xs font-semibold rounded-lg transition-all"
           >
             <Plus className="w-3.5 h-3.5" /> Adicionar Questão
           </button>
@@ -254,12 +254,12 @@ export function RoteiroForm({ subtemaId, subtemaNome, conteudoExistente }: Rotei
         </div>
       </div>
 
-      {erro && <p className="text-sm text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
 
       <button
         onClick={salvar}
         disabled={pending}
-        className="w-full px-4 py-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors"
+        className="w-full px-4 py-2.5 bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-105 shadow-sm shadow-orange-500/25 disabled:opacity-50 text-white text-sm font-semibold rounded-full transition-colors"
       >
         {pending ? "Salvando..." : `Salvar Roteiro — ${subtemaNome}`}
       </button>

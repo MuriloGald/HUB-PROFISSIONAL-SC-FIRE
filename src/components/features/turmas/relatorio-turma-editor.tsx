@@ -90,9 +90,9 @@ function diferencas(form: Form, base: Form): { edicao: RelatorioTurmaEdicao; err
 }
 
 const INPUT =
-  "w-full px-3 py-2 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-red-500/50 transition-colors";
-const LABEL = "block text-xs font-semibold text-gray-400 mb-1.5";
-const SECAO = "text-xs font-bold uppercase tracking-wider text-red-400 mb-3";
+  "w-full px-3 py-2 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-red-500/50 transition-colors";
+const LABEL = "block text-xs font-semibold text-muted-foreground mb-1.5";
+const SECAO = "text-xs font-bold uppercase tracking-wider text-red-600 dark:text-red-400 mb-3";
 
 export function RelatorioTurmaEditor({ classId, onFechar, onSalvo }: { classId: string; onFechar: () => void; onSalvo: () => void }) {
   const [base, setBase] = useState<Form | null>(null);
@@ -152,22 +152,22 @@ export function RelatorioTurmaEditor({ classId, onFechar, onSalvo }: { classId: 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm" onClick={() => !salvando && onFechar()}>
       <div
-        className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-neutral-950 border border-white/[0.1] shadow-2xl"
+        className="w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl bg-neutral-950 border border-border shadow-2xl"
         onClick={(ev) => ev.stopPropagation()}
       >
-        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-white/[0.08]">
+        <div className="flex items-center justify-between gap-3 px-6 py-4 border-b border-border">
           <div>
-            <h2 className="text-lg font-bold text-white">Editar Relatório da Turma</h2>
-            <p className="text-xs text-gray-500">As alterações valem para o PDF, .docx e Google Docs.</p>
+            <h2 className="text-lg font-bold text-foreground">Editar Relatório da Turma</h2>
+            <p className="text-xs text-muted-foreground">As alterações valem para o PDF, .docx e Google Docs.</p>
           </div>
-          <button onClick={onFechar} disabled={salvando} className="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.06]" aria-label="Fechar">
+          <button onClick={onFechar} disabled={salvando} className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted" aria-label="Fechar">
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {!form || !base ? (
-          <div className="flex items-center justify-center gap-2 py-16 text-sm text-gray-400">
-            {erro ? <span className="text-red-400">{erro}</span> : <><Loader2 className="w-4 h-4 animate-spin" /> Carregando...</>}
+          <div className="flex items-center justify-center gap-2 py-16 text-sm text-muted-foreground">
+            {erro ? <span className="text-red-600 dark:text-red-400">{erro}</span> : <><Loader2 className="w-4 h-4 animate-spin" /> Carregando...</>}
           </div>
         ) : (
           <>
@@ -220,7 +220,7 @@ export function RelatorioTurmaEditor({ classId, onFechar, onSalvo }: { classId: 
                     <input inputMode="decimal" className={INPUT} value={form.mediaGeralPercent} onChange={(e) => set("mediaGeralPercent", e.target.value)} />
                   </div>
                 </div>
-                <p className="text-[11px] text-gray-500 mt-2">
+                <p className="text-[11px] text-muted-foreground mt-2">
                   Calculado: {base.totalPresentes} presentes · Incêndio {base.incendioPercent}% · Socorros {base.socorrosPercent}% · Média {base.mediaGeralPercent}%
                 </p>
               </section>
@@ -228,7 +228,7 @@ export function RelatorioTurmaEditor({ classId, onFechar, onSalvo }: { classId: 
               <section>
                 <h3 className={SECAO}>4. Comentários dos alunos</h3>
                 <div className="space-y-2">
-                  {form.comentarios.length === 0 && <p className="text-xs text-gray-500 italic">Nenhum comentário.</p>}
+                  {form.comentarios.length === 0 && <p className="text-xs text-muted-foreground italic">Nenhum comentário.</p>}
                   {form.comentarios.map((c, i) => (
                     <div key={i} className="flex gap-2">
                       <textarea
@@ -240,7 +240,7 @@ export function RelatorioTurmaEditor({ classId, onFechar, onSalvo }: { classId: 
                       <button
                         type="button"
                         onClick={() => set("comentarios", form.comentarios.filter((_, j) => j !== i))}
-                        className="self-start p-2 rounded-lg text-gray-500 hover:text-red-400 hover:bg-white/[0.06]"
+                        className="self-start p-2 rounded-lg text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-muted"
                         title="Remover comentário"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -250,7 +250,7 @@ export function RelatorioTurmaEditor({ classId, onFechar, onSalvo }: { classId: 
                   <button
                     type="button"
                     onClick={() => set("comentarios", [...form.comentarios, ""])}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-red-400"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-red-600 dark:hover:text-red-400"
                   >
                     <Plus className="w-3.5 h-3.5" /> Adicionar comentário
                   </button>
@@ -269,27 +269,27 @@ export function RelatorioTurmaEditor({ classId, onFechar, onSalvo }: { classId: 
               </section>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-white/[0.08]">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-t border-border">
               <div>
                 {temEdicao && (
                   <button
                     onClick={handleRestaurar}
                     disabled={salvando}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-400 hover:text-amber-400 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 disabled:opacity-50"
                   >
                     <RotateCcw className="w-3.5 h-3.5" /> Restaurar dados originais
                   </button>
                 )}
               </div>
               <div className="flex items-center gap-3">
-                {erro && <span className="text-xs text-red-400">{erro}</span>}
-                <button onClick={onFechar} disabled={salvando} className="px-4 py-2 text-sm font-semibold text-gray-400 hover:text-white disabled:opacity-50">
+                {erro && <span className="text-xs text-red-600 dark:text-red-400">{erro}</span>}
+                <button onClick={onFechar} disabled={salvando} className="px-4 py-2 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-50">
                   Cancelar
                 </button>
                 <button
                   onClick={handleSalvar}
                   disabled={salvando}
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors"
+                  className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-105 shadow-sm shadow-orange-500/25 disabled:opacity-50 text-white text-sm font-semibold rounded-full transition-colors"
                 >
                   {salvando && <Loader2 className="w-4 h-4 animate-spin" />}
                   {salvando ? "Salvando..." : "Salvar"}

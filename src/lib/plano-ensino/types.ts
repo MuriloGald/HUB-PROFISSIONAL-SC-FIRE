@@ -1,7 +1,9 @@
+import type { ClienteSnapshot } from "@/lib/clientes/types";
+
 /**
  * Snapshot do curso (public.trainings) embutido no plano de ensino no momento
  * da geracao — preserva os dados exibidos no PDF mesmo que o cadastro do curso
- * mude depois. Mesma logica de ClienteEventoSnapshot em lib/laudos/types.ts.
+ * mude depois. Mesma logica do ClienteSnapshot (lib/clientes/types.ts).
  */
 export interface TrainingSnapshot {
   id: string;
@@ -24,6 +26,10 @@ export interface PlanoEnsinoWizardState {
   step?: number;
   laudoId?: string;
   codigo?: string;
+
+  /** Cliente contratante (base unica de clientes) — dados congelados no momento da geracao. */
+  cliente_id?: string;
+  cliente?: ClienteSnapshot;
 
   training_id?: string;
   training?: TrainingSnapshot;

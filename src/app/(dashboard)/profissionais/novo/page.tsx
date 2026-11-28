@@ -10,8 +10,8 @@ export default async function NovoProfissionalPage({
   return (
     <div className="space-y-6 max-w-3xl mx-auto">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white font-display">Cadastrar Profissional</h1>
-        <p className="text-sm text-gray-400 mt-1">Preencha os dados do Responsável Técnico (CREA/CFT) — fica disponível para todos os módulos de documento.</p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground font-display">Cadastrar Profissional</h1>
+        <p className="text-sm text-muted-foreground mt-1">Preencha os dados do Responsável Técnico ou instrutor (CREA/CFT).</p>
       </div>
       <ProfissionalForm redirectTo={redirectTo} />
     </div>

@@ -1,7 +1,7 @@
 /**
- * Mascaras de formatacao para os formularios do modulo de Laudos de Eventos.
- * Porte de js/utils/formatters.js do app legado Laudos_de_eventos_SCFire,
- * adaptado para uso em inputs controlados (onChange) em vez de manipulacao de DOM.
+ * Máscaras de formatação (CPF, CNPJ, CEP, telefone, data) usadas nos formulários
+ * de clientes e profissionais e nas planilhas/relatórios. Funcionam em inputs
+ * controlados (onChange).
  */
 
 export function formatCPF(value: string): string {

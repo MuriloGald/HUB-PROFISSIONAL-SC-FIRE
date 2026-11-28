@@ -25,16 +25,16 @@ export default async function AulaTreinadorPage({
   return (
     <div className="space-y-8 max-w-3xl">
       <div>
-        <Link href={`/treinador/${trainingId}`} className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-white transition-colors mb-3">
+        <Link href={`/treinador/${trainingId}`} className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors mb-3">
           <ArrowLeft className="w-3.5 h-3.5" /> {curso?.name ?? "Voltar ao curso"}
         </Link>
-        <h1 className="text-2xl font-bold tracking-tight text-white font-display">{aula.name}</h1>
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-gray-500 mt-2">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground font-display">{aula.name}</h1>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground mt-2">
           <span className="inline-flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5" /> {c.duracao}
           </span>
           <span>{c.modulo}</span>
-          <span className="text-gray-600">{c.norma}</span>
+          <span className="text-muted-foreground/70">{c.norma}</span>
         </div>
       </div>
 
@@ -42,16 +42,16 @@ export default async function AulaTreinadorPage({
       <BlocoEtapa icon={Lightbulb} titulo={c.explicacao.titulo} corpo={c.explicacao.corpo_md} />
       <BlocoEtapa icon={Video} titulo={c.recurso.titulo} corpo={c.recurso.corpo_md} />
 
-      <section className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
+      <section className="p-5 rounded-2xl bg-card border border-border">
         <div className="flex items-center gap-2 mb-1">
-          <ClipboardCheck className="w-4 h-4 text-red-400" />
-          <h2 className="text-sm font-bold text-white">{c.verificacao.titulo}</h2>
+          <ClipboardCheck className="w-4 h-4 text-red-600 dark:text-red-400" />
+          <h2 className="text-sm font-bold text-foreground">{c.verificacao.titulo}</h2>
         </div>
-        <p className="text-xs text-gray-500 mb-4">{c.verificacao.evidencia}</p>
+        <p className="text-xs text-muted-foreground mb-4">{c.verificacao.evidencia}</p>
         <div className="space-y-5">
           {c.verificacao.questoes.map((q, i) => (
             <div key={i}>
-              <p className="text-sm font-semibold text-white mb-2">
+              <p className="text-sm font-semibold text-foreground mb-2">
                 {i + 1}. {q.pergunta}
               </p>
               <div className="space-y-1.5">
@@ -59,7 +59,7 @@ export default async function AulaTreinadorPage({
                   <div
                     key={j}
                     className={`flex items-start gap-2 text-xs px-3 py-2 rounded-lg border ${
-                      o.correta ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "bg-white/[0.02] border-white/[0.06] text-gray-400"
+                      o.correta ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-300" : "bg-card border-border text-muted-foreground"
                     }`}
                   >
                     {o.correta ? <Check className="w-3.5 h-3.5 flex-shrink-0 mt-0.5" /> : <X className="w-3.5 h-3.5 flex-shrink-0 mt-0.5 opacity-30" />}
@@ -74,25 +74,25 @@ export default async function AulaTreinadorPage({
 
       <section className="p-5 rounded-2xl bg-gradient-to-br from-red-950/30 to-transparent border border-red-500/20">
         <div className="flex items-center gap-2 mb-3">
-          <Flag className="w-4 h-4 text-red-400" />
-          <h2 className="text-sm font-bold text-white">{c.fechamento.titulo}</h2>
+          <Flag className="w-4 h-4 text-red-600 dark:text-red-400" />
+          <h2 className="text-sm font-bold text-foreground">{c.fechamento.titulo}</h2>
         </div>
         <ol className="space-y-2 mb-4">
           {c.fechamento.pontos_chave.map((p, i) => (
-            <li key={i} className="text-sm text-gray-200 flex gap-2">
-              <span className="text-red-400 font-bold">{i + 1}.</span>
+            <li key={i} className="text-sm text-foreground flex gap-2">
+              <span className="text-red-600 dark:text-red-400 font-bold">{i + 1}.</span>
               <span>{p}</span>
             </li>
           ))}
         </ol>
-        {c.fechamento.ponte && <p className="text-xs text-gray-400 italic border-t border-white/[0.06] pt-3">{c.fechamento.ponte}</p>}
+        {c.fechamento.ponte && <p className="text-xs text-muted-foreground italic border-t border-border pt-3">{c.fechamento.ponte}</p>}
       </section>
 
       <div className="flex items-center justify-between pt-2 pb-8">
         {anterior ? (
           <Link
             href={`/treinador/${trainingId}/${anterior.id}`}
-            className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
             <ArrowLeft className="w-3.5 h-3.5" /> {anterior.name}
           </Link>
@@ -103,7 +103,7 @@ export default async function AulaTreinadorPage({
           <Link
             href={proxima.temConteudo ? `/treinador/${trainingId}/${proxima.id}` : "#"}
             className={`inline-flex items-center gap-1.5 text-xs transition-colors ${
-              proxima.temConteudo ? "text-gray-400 hover:text-white" : "text-gray-700 cursor-not-allowed"
+              proxima.temConteudo ? "text-muted-foreground hover:text-foreground" : "text-gray-700 cursor-not-allowed"
             }`}
           >
             {proxima.name} <ArrowRight className="w-3.5 h-3.5" />
@@ -116,10 +116,10 @@ export default async function AulaTreinadorPage({
 
 function BlocoEtapa({ icon: Icon, titulo, corpo }: { icon: React.ElementType; titulo: string; corpo: string }) {
   return (
-    <section className="p-5 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
+    <section className="p-5 rounded-2xl bg-card border border-border">
       <div className="flex items-center gap-2 mb-3">
-        <Icon className="w-4 h-4 text-red-400" />
-        <h2 className="text-sm font-bold text-white">{titulo}</h2>
+        <Icon className="w-4 h-4 text-red-600 dark:text-red-400" />
+        <h2 className="text-sm font-bold text-foreground">{titulo}</h2>
       </div>
       <ConteudoMarkdown>{corpo}</ConteudoMarkdown>
     </section>

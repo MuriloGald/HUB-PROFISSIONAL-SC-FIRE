@@ -44,42 +44,46 @@ export function StepRevisao({ state, onBack, onClearDraft }: StepRevisaoProps) {
   }
 
   return (
-    <div className="rounded-2xl bg-white/[0.02] border border-white/[0.08] p-6 space-y-6">
+    <div className="rounded-2xl bg-card border border-border p-6 space-y-6">
       <div className="text-center space-y-2">
-        <CheckCircle2 className="w-12 h-12 text-emerald-400 mx-auto" />
-        <h3 className="text-lg font-bold text-white">Pronto para Gerar o Plano de Ensino!</h3>
-        <p className="text-sm text-gray-400">Revise os dados abaixo antes de gerar o documento PDF.</p>
+        <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400 mx-auto" />
+        <h3 className="text-lg font-bold text-foreground">Pronto para Gerar o Plano de Ensino!</h3>
+        <p className="text-sm text-muted-foreground">Revise os dados abaixo antes de gerar o documento PDF.</p>
       </div>
 
-      {erro && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{erro}</div>}
+      {erro && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-sm">{erro}</div>}
 
-      <div className="rounded-xl bg-black/20 border border-white/[0.08] p-5 space-y-4">
-        <h4 className="text-sm font-bold text-red-400 border-b border-white/[0.08] pb-2">Resumo</h4>
-        <div className="text-sm text-gray-300 space-y-1">
+      <div className="rounded-xl bg-card border border-border p-5 space-y-4">
+        <h4 className="text-sm font-bold text-red-600 dark:text-red-400 border-b border-border pb-2">Resumo</h4>
+        <div className="text-sm text-foreground/80 space-y-1">
           <p>
-            <strong className="text-white">Curso:</strong> {state.training?.name} ({state.training?.total_hours}h)
+            <strong className="text-foreground">Cliente:</strong>{" "}
+            {state.cliente ? `${state.cliente.razao_social}${state.cliente.cnpj || state.cliente.cpf ? ` (${state.cliente.cnpj || state.cliente.cpf})` : ""}` : "Sem cliente vinculado"}
           </p>
           <p>
-            <strong className="text-white">Turma/Período:</strong> {state.turma_periodo || "N/A"}
+            <strong className="text-foreground">Curso:</strong> {state.training?.name} ({state.training?.total_hours}h)
           </p>
           <p>
-            <strong className="text-white">Instrutor Responsável:</strong> {state.instrutor_responsavel || "N/A"}
+            <strong className="text-foreground">Turma/Período:</strong> {state.turma_periodo || "N/A"}
+          </p>
+          <p>
+            <strong className="text-foreground">Instrutor Responsável:</strong> {state.instrutor_responsavel || "N/A"}
           </p>
         </div>
 
-        <h4 className="text-sm font-bold text-red-400 border-b border-white/[0.08] pb-2 pt-2">Conteúdo Programático</h4>
-        <div className="max-h-60 overflow-y-auto rounded-lg border border-white/[0.06] divide-y divide-white/[0.04]">
-          {(state.conteudo_programatico ?? []).length === 0 && <p className="text-xs text-gray-500 px-3 py-2">Nenhum tópico definido.</p>}
+        <h4 className="text-sm font-bold text-red-600 dark:text-red-400 border-b border-border pb-2 pt-2">Conteúdo Programático</h4>
+        <div className="max-h-60 overflow-y-auto rounded-lg border border-border divide-y divide-border">
+          {(state.conteudo_programatico ?? []).length === 0 && <p className="text-xs text-muted-foreground px-3 py-2">Nenhum tópico definido.</p>}
           {agruparPorDia(state.conteudo_programatico ?? [], state.datas_dias).map(({ dia, itens, cargaDia, data }) => (
             <div key={dia}>
-              <div className="flex items-center justify-between gap-4 px-3 py-1.5 bg-white/[0.03]">
-                <span className="text-[10px] font-bold text-red-400 uppercase tracking-wider">{rotuloDia(dia, data)}</span>
-                <span className="text-[10px] font-bold text-gray-400">{cargaDia}h</span>
+              <div className="flex items-center justify-between gap-4 px-3 py-1.5 bg-card">
+                <span className="text-[10px] font-bold text-red-600 dark:text-red-400 uppercase tracking-wider">{rotuloDia(dia, data)}</span>
+                <span className="text-[10px] font-bold text-muted-foreground">{cargaDia}h</span>
               </div>
               {itens.map((item, i) => (
-                <div key={`${item.subtheme_id}-${i}`} className="flex items-center justify-between gap-4 px-3 py-2 border-t border-white/[0.04]">
-                  <span className="text-xs text-gray-400 flex-1">{item.nome}</span>
-                  <span className="text-xs font-semibold text-white text-right">{item.horas}h</span>
+                <div key={`${item.subtheme_id}-${i}`} className="flex items-center justify-between gap-4 px-3 py-2 border-t border-border">
+                  <span className="text-xs text-muted-foreground flex-1">{item.nome}</span>
+                  <span className="text-xs font-semibold text-foreground text-right">{item.horas}h</span>
                 </div>
               ))}
             </div>
@@ -91,7 +95,7 @@ export function StepRevisao({ state, onBack, onClearDraft }: StepRevisaoProps) {
         <button
           type="button"
           onClick={onBack}
-          className="px-4 py-2 border border-white/[0.08] hover:border-red-500/50 hover:bg-white/[0.04] text-white hover:text-red-500 text-xs font-semibold rounded-lg transition-all flex items-center gap-2"
+          className="px-4 py-2 border border-border hover:border-red-500/50 hover:bg-muted text-foreground hover:text-red-500 text-xs font-semibold rounded-lg transition-all flex items-center gap-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Voltar e Editar
         </button>

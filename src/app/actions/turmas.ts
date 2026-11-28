@@ -5,12 +5,14 @@ import { createClient } from "@/lib/supabase/server";
 import { buscarCurso } from "./subtemas";
 import { listarSubtemasDoCurso, salvarPlanoEnsino } from "./plano-ensino";
 import { buscarCliente } from "./clientes";
-import { formatarDataDia } from "@/lib/plano-ensino/formatters";
+import { formatarDataBR } from "@/lib/shared/date-format";
 import { PERGUNTAS_PESQUISA_SATISFACAO } from "@/lib/ava/types";
 import type { PlanoEnsinoWizardState } from "@/lib/plano-ensino/types";
 import type { PresencaRegistrada, Student, Turma, TurmaComDetalhes } from "@/lib/turmas/types";
 import type { RelatorioTurmaData, RelatorioTurmaEdicao } from "@/lib/turmas/relatorio-types";
 import { aplicarEdicaoRelatorio } from "@/lib/turmas/relatorio-edicao";
+import { clienteParaSnapshot } from "@/lib/clientes/snapshot";
+import type { ClienteSnapshot } from "@/lib/clientes/types";
 
 /** Lista turmas agendadas ou em andamento, com nome do curso e do cliente — pro seletor de "Turma Cadastrada". */
 export async function listarTurmas() {
@@ -100,13 +102,19 @@ async function gerarPlanoEnsinoDaTurma(input: NovaTurmaInput): Promise<string | 
   const curso = cursoRes.data;
 
   let clienteNome: string | undefined;
+  let cliente: ClienteSnapshot | undefined;
   if (input.clienteId) {
     const clienteRes = await buscarCliente(input.clienteId);
-    if (!("error" in clienteRes)) clienteNome = clienteRes.data.razao_social ?? clienteRes.data.nome;
+    if (!("error" in clienteRes) && clienteRes.data) {
+      clienteNome = clienteRes.data.razao_social ?? clienteRes.data.nome;
+      cliente = clienteParaSnapshot(clienteRes.data);
+    }
   }
-  const turmaPeriodo = [clienteNome, input.scheduledAt ? formatarDataDia(input.scheduledAt) : null].filter(Boolean).join(" - ");
+  const turmaPeriodo = [clienteNome, input.scheduledAt ? formatarDataBR(input.scheduledAt) : null].filter(Boolean).join(" - ");
 
   const state: PlanoEnsinoWizardState = {
+    cliente_id: cliente ? input.clienteId : undefined,
+    cliente,
     training_id: curso.id,
     training: { id: curso.id, name: curso.name, total_hours: curso.total_hours },
     turma_periodo: turmaPeriodo || undefined,
@@ -120,7 +128,7 @@ async function gerarPlanoEnsinoDaTurma(input: NovaTurmaInput): Promise<string | 
     bibliografia_basica: curso.bibliografia_basica,
     bibliografia_complementar: curso.bibliografia_complementar,
     conteudo_programatico: conteudoRes.data,
-    datas_dias: input.scheduledAt ? { 1: input.scheduledAt } : undefined,
+    datas_dias: input.scheduledAt ? { 1: input.scheduledAt.slice(0, 10) } : undefined,
   };
 
   const result = await salvarPlanoEnsino(state);
@@ -309,6 +317,42 @@ export async function listarPresencas(classId: string) {
 
   if (error) return { error: error.message, data: [] as PresencaRegistrada[] };
   return { data: (data ?? []) as unknown as PresencaRegistrada[] };
+}
+
+export interface AlunoMalaDireta {
+  nome: string;
+  cpf: string;
+  email: string | null;
+  telefone: string | null;
+}
+
+/**
+ * Alunos presentes na turma (um por aluno, mesmo que tenha feito check-in mais
+ * de uma vez), em ordem alfabética — base da planilha de mala direta dos certificados.
+ */
+export async function listarAlunosMalaDireta(classId: string): Promise<{ data: AlunoMalaDireta[]; turma: string } | { error: string }> {
+  const supabase = await createClient();
+  const [presencasRes, turmaRes] = await Promise.all([
+    supabase.from("attendances").select("student:students(id,full_name,cpf,email,phone)").eq("class_id", classId),
+    supabase.from("classes").select("scheduled_at,finished_at,training:trainings(name)").eq("id", classId).single(),
+  ]);
+
+  if (presencasRes.error) return { error: presencasRes.error.message };
+
+  type Linha = { student: { id: string; full_name: string; cpf: string; email: string | null; phone: string | null } | null };
+  const porAluno = new Map<string, AlunoMalaDireta>();
+  for (const row of (presencasRes.data ?? []) as unknown as Linha[]) {
+    const s = row.student;
+    if (!s || porAluno.has(s.id)) continue;
+    porAluno.set(s.id, { nome: s.full_name?.trim() ?? "", cpf: s.cpf ?? "", email: s.email?.trim() || null, telefone: s.phone?.trim() || null });
+  }
+  const data = [...porAluno.values()].sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" }));
+
+  const t = turmaRes.data as unknown as { scheduled_at: string | null; finished_at: string | null; training: { name: string } | null } | null;
+  const dataTurma = t?.scheduled_at || t?.finished_at;
+  const turma = [t?.training?.name, dataTurma ? formatarDataBR(dataTurma) : null].filter(Boolean).join(" - ");
+
+  return { data, turma };
 }
 
 // ── Fluxo público de check-in do aluno (sem autenticação no Hub) ──

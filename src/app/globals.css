@@ -1,101 +1,103 @@
 @import "tailwindcss";
 
+/* O tema escuro é ligado pela classe .dark no <html> (next-themes). */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* ═══════════════════════════════════════════════════
-   SC FIRE — Design System
-   Premium Dark Mode / Fire Safety Palette
+   SC FIRE Hub — Design System
+   Base clara no padrão FireFiller: fundo zinco, cartões brancos,
+   marca em degradê vermelho → laranja. Tema escuro quente opcional.
    ═══════════════════════════════════════════════════ */
 
-/* ── Light Mode Tokens ── */
+/* ── Tema claro (padrão) ── */
 :root {
   --background: 0 0% 98%;
-  --foreground: 0 0% 8%;
+  --foreground: 222 47% 11%;
 
   --card: 0 0% 100%;
-  --card-foreground: 0 0% 8%;
+  --card-foreground: 222 47% 11%;
 
-  --surface: 0 0% 96%;
-  --surface-foreground: 0 0% 20%;
+  --surface: 240 5% 96%;
+  --surface-foreground: 215 25% 27%;
 
-  --primary: 4 85% 48%;
+  --primary: 0 72% 51%;
   --primary-foreground: 0 0% 100%;
+  --primary-hover: 0 74% 45%;
 
-  --primary-hover: 4 85% 42%;
+  --secondary: 240 5% 94%;
+  --secondary-foreground: 215 25% 27%;
 
-  --secondary: 0 0% 92%;
-  --secondary-foreground: 0 0% 20%;
-
-  --accent: 24 95% 53%;
+  --accent: 25 95% 53%;
   --accent-foreground: 0 0% 100%;
 
-  --muted: 0 0% 90%;
-  --muted-foreground: 0 0% 45%;
+  --muted: 240 5% 95%;
+  --muted-foreground: 215 16% 45%;
 
-  --destructive: 0 84% 60%;
+  --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
 
-  --success: 142 71% 45%;
+  --success: 160 84% 36%;
   --success-foreground: 0 0% 100%;
 
   --warning: 38 92% 50%;
-  --warning-foreground: 0 0% 8%;
+  --warning-foreground: 222 47% 11%;
 
-  --border: 0 0% 88%;
-  --input: 0 0% 88%;
-  --ring: 4 85% 48%;
+  --border: 240 6% 90%;
+  --input: 240 6% 88%;
+  --ring: 25 95% 53%;
 
-  --sidebar-bg: 0 0% 97%;
-  --sidebar-foreground: 0 0% 25%;
-  --sidebar-border: 0 0% 90%;
-  --sidebar-active: 4 85% 48%;
+  --sidebar-bg: 0 0% 100%;
+  --sidebar-foreground: 215 25% 27%;
+  --sidebar-border: 240 6% 91%;
+  --sidebar-active: 0 72% 51%;
 
-  --radius: 0.75rem;
+  --radius: 1rem;
 }
 
-/* ── Dark Mode Tokens ── */
+/* ── Tema escuro (quente, puxado para o carvão) ── */
 .dark {
-  --background: 0 0% 5%;
-  --foreground: 0 0% 93%;
+  --background: 20 14% 4%;
+  --foreground: 30 15% 94%;
 
-  --card: 0 0% 8%;
-  --card-foreground: 0 0% 93%;
+  --card: 20 10% 7%;
+  --card-foreground: 30 15% 94%;
 
-  --surface: 0 0% 10%;
-  --surface-foreground: 0 0% 80%;
+  --surface: 20 8% 10%;
+  --surface-foreground: 30 8% 80%;
 
-  --primary: 4 85% 55%;
+  --primary: 0 78% 57%;
   --primary-foreground: 0 0% 100%;
+  --primary-hover: 0 80% 63%;
 
-  --primary-hover: 4 85% 62%;
+  --secondary: 20 8% 13%;
+  --secondary-foreground: 30 8% 80%;
 
-  --secondary: 0 0% 14%;
-  --secondary-foreground: 0 0% 80%;
-
-  --accent: 24 95% 58%;
+  --accent: 25 95% 57%;
   --accent-foreground: 0 0% 100%;
 
-  --muted: 0 0% 15%;
-  --muted-foreground: 0 0% 55%;
+  --muted: 20 8% 12%;
+  --muted-foreground: 25 6% 62%;
 
-  --destructive: 0 63% 50%;
+  --destructive: 0 70% 55%;
   --destructive-foreground: 0 0% 100%;
 
-  --success: 142 71% 45%;
+  --success: 158 64% 48%;
   --success-foreground: 0 0% 100%;
 
-  --warning: 38 92% 50%;
-  --warning-foreground: 0 0% 8%;
+  --warning: 38 92% 55%;
+  --warning-foreground: 20 14% 4%;
 
-  --border: 0 0% 16%;
-  --input: 0 0% 16%;
-  --ring: 4 85% 55%;
+  --border: 20 8% 16%;
+  --input: 20 8% 18%;
+  --ring: 25 95% 57%;
 
-  --sidebar-bg: 0 0% 6%;
-  --sidebar-foreground: 0 0% 75%;
-  --sidebar-border: 0 0% 14%;
-  --sidebar-active: 4 85% 55%;
+  --sidebar-bg: 20 12% 6%;
+  --sidebar-foreground: 30 8% 78%;
+  --sidebar-border: 20 8% 13%;
+  --sidebar-active: 0 78% 57%;
 }
 
-/* ── Tailwind v4 Theme Registration ── */
+/* ── Registro no Tailwind v4 ── */
 @theme inline {
   --color-background: hsl(var(--background));
   --color-foreground: hsl(var(--foreground));
@@ -137,40 +139,40 @@
   --color-sidebar-border: hsl(var(--sidebar-border));
   --color-sidebar-active: hsl(var(--sidebar-active));
 
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 8px);
 
-  --radius-sm: calc(var(--radius) - 0.25rem);
-  --radius-md: var(--radius);
-  --radius-lg: calc(var(--radius) + 0.25rem);
-  --radius-xl: calc(var(--radius) + 0.5rem);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
-  --animate-fade-in: fade-in 0.5s ease-out;
+  --animate-fade-in: fade-in 0.4s ease-out;
   --animate-slide-up: slide-up 0.5s ease-out;
   --animate-slide-in-left: slide-in-left 0.4s ease-out;
   --animate-pulse-glow: pulse-glow 3s ease-in-out infinite;
   --animate-float: float 6s ease-in-out infinite;
 }
 
-/* ── Animations ── */
+/* ── Animações ── */
 @keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(20px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes slide-in-left {
-  from { opacity: 0; transform: translateX(-20px); }
+  from { opacity: 0; transform: translateX(-16px); }
   to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 20px hsl(4 85% 48% / 0.15); }
-  50% { box-shadow: 0 0 40px hsl(4 85% 48% / 0.35); }
+  0%, 100% { box-shadow: 0 0 20px hsl(25 95% 53% / 0.15); }
+  50% { box-shadow: 0 0 40px hsl(25 95% 53% / 0.35); }
 }
 
 @keyframes float {
@@ -178,7 +180,15 @@
   50% { transform: translateY(-10px); }
 }
 
-/* ── Base Styles ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Base ── */
 * {
   border-color: hsl(var(--border));
 }
@@ -186,15 +196,27 @@
 body {
   background: hsl(var(--background));
   color: hsl(var(--foreground));
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── Scrollbar (Dark Premium) ── */
+::selection {
+  background: hsl(25 95% 53% / 0.25);
+}
+
+/* Campos de formulário: fundo de cartão e anel laranja no foco */
+input, select, textarea {
+  color-scheme: light;
+}
+.dark input, .dark select, .dark textarea {
+  color-scheme: dark;
+}
+
+/* ── Barra de rolagem ── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -202,47 +224,53 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted));
+  background: hsl(var(--border));
   border-radius: 999px;
+  border: 2px solid hsl(var(--background));
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground));
+  background: hsl(var(--muted-foreground) / 0.5);
 }
 
-/* ── Glass Effect Utility ── */
+/* ── Vidro (cabeçalhos fixos) ── */
 .glass {
-  background: hsl(var(--card) / 0.6);
+  background: hsl(var(--card) / 0.7);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
-  border: 1px solid hsl(var(--border) / 0.5);
-}
-
-.glass-strong {
-  background: hsl(var(--card) / 0.8);
-  backdrop-filter: blur(24px) saturate(200%);
-  -webkit-backdrop-filter: blur(24px) saturate(200%);
   border: 1px solid hsl(var(--border) / 0.6);
 }
 
-/* ── Fire Gradient Backgrounds ── */
+.glass-strong {
+  background: hsl(var(--card) / 0.85);
+  backdrop-filter: blur(24px) saturate(200%);
+  -webkit-backdrop-filter: blur(24px) saturate(200%);
+  border: 1px solid hsl(var(--border) / 0.7);
+}
+
+/* ── Degradês da marca ── */
 .bg-fire-gradient {
-  background: linear-gradient(135deg, hsl(4 85% 48% / 0.1), hsl(24 95% 53% / 0.05), transparent);
+  background: linear-gradient(135deg, hsl(0 72% 51% / 0.08), hsl(25 95% 53% / 0.06), transparent);
 }
 
 .bg-fire-gradient-strong {
-  background: linear-gradient(135deg, hsl(4 85% 48%), hsl(24 95% 53%), hsl(38 92% 50%));
+  background: linear-gradient(135deg, hsl(0 72% 51%), hsl(25 95% 53%));
 }
 
-/* ── Focus Ring Utility ── */
+.text-fire-gradient {
+  background: linear-gradient(90deg, hsl(0 72% 51%), hsl(25 95% 53%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── Anel de foco ── */
 .focus-ring {
   outline: none;
 }
 .focus-ring:focus-visible {
   box-shadow: 0 0 0 2px hsl(var(--background)), 0 0 0 4px hsl(var(--ring));
 }
-
-
 
 /* ═══════════════════════════════════════════════════
    ESTILOS COMPLETOS INTEGRADOS DO PROJETO BNI (ESCOPO SEGURO)

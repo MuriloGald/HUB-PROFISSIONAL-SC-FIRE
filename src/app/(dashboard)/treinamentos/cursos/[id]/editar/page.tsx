@@ -11,8 +11,8 @@ export default async function EditarCursoPage({ params }: { params: Promise<{ id
   return (
     <div className="space-y-8 max-w-2xl">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white font-display">Editar Curso</h1>
-        <p className="text-sm text-gray-400 mt-1">{curso.name}</p>
+        <h1 className="text-3xl font-extrabold tracking-tight text-foreground font-display">Editar Curso</h1>
+        <p className="text-sm text-muted-foreground mt-1">{curso.name}</p>
       </div>
 
       <CursoForm cursoExistente={curso} />

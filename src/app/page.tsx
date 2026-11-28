@@ -15,17 +15,18 @@ export default async function RootPage() {
 
   const supabase = await createClient();
 
-  // Fetch statistics in parallel with error fallbacks
-  const [clientesRes, condominiosRes, laudosRes] = await Promise.all([
+  const [turmasRes, ativasRes, alunosRes, clientesRes] = await Promise.all([
+    supabase.from("classes").select("*", { count: "exact", head: true }),
+    supabase.from("classes").select("*", { count: "exact", head: true }).in("status", ["agendada", "em_andamento"]),
+    supabase.from("students").select("*", { count: "exact", head: true }),
     supabase.from("clientes").select("*", { count: "exact", head: true }),
-    supabase.from("clientes").select("*", { count: "exact", head: true }).eq("tipo", "condominio"),
-    supabase.from("laudos").select("*", { count: "exact", head: true }),
   ]);
 
   const stats = {
+    turmas: turmasRes.count || 0,
+    turmasAtivas: ativasRes.count || 0,
+    alunos: alunosRes.count || 0,
     clientes: clientesRes.count || 0,
-    condominios: condominiosRes.count || 0,
-    laudos: laudosRes.count || 0,
   };
 
   return <HubLanding stats={stats} profile={profile} />;

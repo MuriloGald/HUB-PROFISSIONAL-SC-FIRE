@@ -27,33 +27,33 @@ export function ProfissionalPicker({
   const [selecionado, setSelecionado] = useState(profissionalIdInicial ?? "");
 
   return (
-    <div className="rounded-2xl bg-white/[0.02] border border-white/[0.08] p-6 space-y-6">
-      <h3 className="text-lg font-bold text-white">{titulo}</h3>
+    <div className="rounded-2xl bg-card border border-border p-6 space-y-6">
+      <h3 className="text-lg font-bold text-foreground">{titulo}</h3>
 
       <div className="space-y-1.5">
-        <label className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Profissional cadastrado</label>
+        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Profissional cadastrado</label>
         <select
           value={selecionado}
           onChange={(e) => setSelecionado(e.target.value)}
-          className="w-full px-3 py-2 text-sm text-white bg-black/20 border border-white/[0.08] rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all"
+          className="w-full px-3 py-2 text-sm text-foreground bg-card border border-border rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all"
         >
-          <option value="" className="bg-[#111625]">
+          <option value="" className="bg-card">
             -- Selecione --
           </option>
           {profissionais.map((p) => (
-            <option key={p.id} value={p.id} className="bg-[#111625]">
+            <option key={p.id} value={p.id} className="bg-card">
               {p.nome} ({rotuloIdentificacaoProfissional(p)})
             </option>
           ))}
         </select>
       </div>
 
-      <div className="text-center text-xs text-gray-500">ou</div>
+      <div className="text-center text-xs text-muted-foreground">ou</div>
 
       <div className="text-center">
         <Link
           href={`/profissionais/novo?redirectTo=${encodeURIComponent(redirectToNovoProfissional)}`}
-          className="inline-flex items-center gap-2 px-4 py-2 border border-white/[0.08] hover:border-red-500/50 hover:bg-white/[0.04] text-white hover:text-red-400 text-xs font-semibold rounded-lg transition-all"
+          className="inline-flex items-center gap-2 px-4 py-2 border border-border hover:border-red-500/50 hover:bg-muted text-foreground hover:text-red-600 dark:hover:text-red-400 text-xs font-semibold rounded-lg transition-all"
         >
           <Plus className="w-3.5 h-3.5" /> Cadastrar Novo Profissional
         </Link>
@@ -66,7 +66,7 @@ export function ProfissionalPicker({
             const profissional = profissionais.find((p) => p.id === selecionado);
             if (profissional) onNext(selecionado, profissionalParaSnapshot(profissional));
           }}
-          className="px-4 py-2 bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white text-xs font-semibold rounded-lg shadow-lg shadow-red-500/10 hover:shadow-red-500/20 hover:scale-[1.02] transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2"
+          className="px-4 py-2 bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white text-xs font-semibold rounded-full shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 hover:scale-[1.02] transition-all disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2"
         >
           Avançar <ArrowRight className="w-3.5 h-3.5" />
         </button>

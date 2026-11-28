@@ -3,15 +3,17 @@
 import Link from "next/link";
 import {
   Flame,
-  TrendingUp,
   GraduationCap,
-  FileText,
+  NotebookPen,
   Users,
   Building2,
   LogOut,
-  Server,
   Plus,
-  UserCog
+  ShieldCheck,
+  CalendarClock,
+  UserRound,
+  ArrowRight,
+  Presentation,
 } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -19,9 +21,10 @@ import type { CurrentProfile } from "@/lib/auth/roles";
 
 interface HubLandingProps {
   stats: {
+    turmas: number;
+    turmasAtivas: number;
+    alunos: number;
     clientes: number;
-    condominios: number;
-    laudos: number;
   };
   profile: CurrentProfile;
 }
@@ -31,38 +34,41 @@ const ROLE_LABEL = { diretor: "Diretor", administrador: "Administrador", profess
 export function HubLanding({ stats, profile }: HubLandingProps) {
   const modules = [
     {
-      title: "CRM & Vendas",
-      description: "Gestão de leads, propostas B2B, funil comercial e as telas de Agente IA / WhatsApp integradas ao módulo.",
-      icon: TrendingUp,
-      href: "/crm",
-      color: "from-blue-600 to-blue-400",
-      status: "Operacional"
-    },
-    {
-      title: "Área de Treinamentos",
-      description: "Ambiente de treinamento, turmas em andamento, subtemas e cursos presenciais.",
+      title: "Treinamentos",
+      description: "Cursos, subtemas, turmas com check-in por QR code, avaliação e pesquisa de satisfação no AVA.",
       icon: GraduationCap,
       href: "/treinamentos",
-      color: "from-green-600 to-emerald-400",
-      status: "Operacional"
+      cta: "Abrir o AVA",
     },
     {
-      title: "Gerador de Documentos",
-      description: "Eventos (IN 24), Brigada (PIBI/PAE), Habite-se e Vistoria SAVE (IN 23) — cálculo e emissão de laudos.",
-      icon: FileText,
-      href: "/laudos",
-      color: "from-purple-600 to-indigo-400",
-      status: "Operacional"
-    }
+      title: "Plano de Ensino",
+      description: "Monte o plano de cada curso com os dados do cliente contratante e emita o PDF.",
+      icon: NotebookPen,
+      href: "/plano-ensino",
+      cta: "Ver planos",
+    },
+    {
+      title: "Relatórios de Turma",
+      description: "Ao concluir a turma, emita o relatório em PDF e a planilha de mala direta para os certificados.",
+      icon: Presentation,
+      href: "/treinamentos/turmas",
+      cta: "Ir para turmas",
+    },
+  ];
+
+  const statCards = [
+    { label: "Turmas", value: stats.turmas, icon: CalendarClock },
+    { label: "Agendadas ou em andamento", value: stats.turmasAtivas, icon: Flame },
+    { label: "Alunos cadastrados", value: stats.alunos, icon: UserRound },
+    { label: "Clientes", value: stats.clientes, icon: Building2 },
   ];
 
   const quickActions = [
-    { label: "Novo cliente", href: "/clientes/novo", icon: Plus },
-    { label: "Emitir laudo", href: "/laudos/eventos/novo", icon: Plus },
     { label: "Nova turma", href: "/treinamentos/turmas/nova", icon: Plus },
-    ...(profile.role === "diretor"
-      ? [{ label: "Gerenciar usuários", href: "/admin/usuarios", icon: UserCog }]
-      : []),
+    { label: "Novo plano de ensino", href: "/plano-ensino/novo", icon: Plus },
+    { label: "Novo cliente", href: "/clientes/novo", icon: Plus },
+    { label: "Profissionais", href: "/profissionais", icon: Users },
+    ...(profile.role === "diretor" ? [{ label: "Usuários", href: "/admin/usuarios", icon: ShieldCheck }] : []),
   ];
 
   const displayName = profile.full_name || profile.email;
@@ -72,144 +78,108 @@ export function HubLanding({ stats, profile }: HubLandingProps) {
   const today = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
 
   return (
-    <div className="min-h-dvh bg-background flex flex-col p-6 relative overflow-hidden text-foreground">
-      {/* Background radial glows */}
-      <div className="absolute top-0 right-0 w-[450px] h-[450px] bg-primary/5 rounded-full blur-[100px] pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-[450px] h-[450px] bg-accent/5 rounded-full blur-[100px] pointer-events-none" />
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-background text-foreground">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 -top-32 h-[460px] bg-[radial-gradient(ellipse_at_top,rgba(251,146,60,0.18),transparent_65%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(234,88,12,0.18),transparent_65%)]"
+      />
 
-      {/* Top Navbar */}
-      <header className="w-full max-w-6xl mx-auto flex items-center justify-between border-b border-border pb-4 mb-10 z-10">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center shadow-lg shadow-red-500/20">
-            <Flame className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-foreground">SC FIRE</h1>
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Central Operacional</span>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4 sm:gap-6">
-          {/* Connection status */}
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-border text-xs">
-            <Server className="w-3.5 h-3.5 text-success" />
-            <span className="text-muted-foreground font-medium">Supabase</span>
-            <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
+      {/* Barra superior */}
+      <header className="glass sticky top-0 z-20 border-x-0 border-t-0">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-orange-500 shadow-sm shadow-orange-500/30">
+              <Flame className="h-5 w-5 text-white" />
+            </span>
+            <span className="leading-tight">
+              <span className="block text-[15px] font-extrabold tracking-tight">SC FIRE Hub</span>
+              <span className="block text-[11px] font-medium text-muted-foreground">Central de Instrução</span>
+            </span>
           </div>
 
-          <ThemeToggle />
-
-          {/* User profile & logout */}
           <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <div className="hidden text-right md:block">
+              <div className="text-xs font-semibold leading-tight">{displayName}</div>
+              <div className="text-[11px] leading-tight text-muted-foreground">{roleLabel}</div>
+            </div>
             <div
-              className="w-8 h-8 rounded-full bg-gradient-to-tr from-red-600 to-orange-500 flex items-center justify-center text-white text-xs font-bold shadow-sm flex-shrink-0"
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-orange-500 text-xs font-bold text-white shadow-sm shadow-orange-500/30"
               title={`${displayName} (${roleLabel})`}
             >
               {initial}
             </div>
-            <div className="text-right hidden md:block">
-              <div className="text-xs font-semibold text-foreground">{displayName}</div>
-              <div className="text-[10px] text-muted-foreground">{roleLabel}</div>
-            </div>
             <form action={logout}>
               <button
                 type="submit"
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-muted-foreground hover:text-red-400 hover:bg-red-500/10 border border-transparent hover:border-red-500/20 transition-all"
+                className="flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:border-red-200 hover:text-red-700 dark:hover:border-red-500/30 dark:hover:text-red-400"
               >
-                <LogOut className="w-3.5 h-3.5" />
-                Sair
+                <LogOut className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Sair</span>
               </button>
             </form>
           </div>
         </div>
       </header>
 
-      {/* Main Container */}
-      <main className="w-full max-w-6xl mx-auto flex-1 flex flex-col justify-center z-10">
-
-        {/* Welcome Section */}
-        <div className="flex items-baseline justify-between flex-wrap gap-2 mb-2">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-foreground tracking-tight">
-            Bem-vindo de volta, <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent">{firstName}</span>
-          </h2>
-          <span className="text-sm text-muted-foreground capitalize">{today}</span>
-        </div>
-        <p className="text-sm md:text-base text-muted-foreground mb-8 max-w-2xl">
-          Gerencie atendimentos, laudos técnicos, vistorias e treinamentos em uma plataforma única integrada.
+      <main className="relative z-10 mx-auto w-full max-w-6xl flex-1 px-5 pb-12 pt-10 sm:px-8 sm:pt-14">
+        {/* Boas-vindas */}
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-orange-700 capitalize dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300">
+          <CalendarClock className="h-3.5 w-3.5" />
+          {today}
+        </span>
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+          Olá, <span className="text-fire-gradient">{firstName}</span>.
+        </h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+          Cursos, turmas, planos de ensino e relatórios da SC FIRE em um só lugar.
         </p>
 
-        {/* Database Stats Row */}
-        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-          <div className="p-4 rounded-xl bg-card border border-border flex items-center justify-between">
-            <div>
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Clientes B2B</span>
-              <div className="text-2xl font-bold text-foreground mt-1 tabular-nums">{stats.clientes}</div>
+        {/* Números */}
+        <section className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+          {statCards.map((s) => (
+            <div key={s.label} className="rounded-2xl border border-border bg-card p-4 shadow-sm shadow-slate-900/[0.03] sm:p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">{s.label}</span>
+                <s.icon className="h-4 w-4 text-orange-500" />
+              </div>
+              <div className="mt-2 text-3xl font-extrabold tabular-nums tracking-tight">{s.value}</div>
             </div>
-            <Users className="w-8 h-8 text-primary/30" />
-          </div>
-
-          <div className="p-4 rounded-xl bg-card border border-border flex items-center justify-between">
-            <div>
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Condomínios Cadastrados</span>
-              <div className="text-2xl font-bold text-foreground mt-1 tabular-nums">{stats.condominios}</div>
-            </div>
-            <Building2 className="w-8 h-8 text-primary/30" />
-          </div>
-
-          <div className="p-4 rounded-xl bg-card border border-border flex items-center justify-between">
-            <div>
-              <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Laudos & Projetos</span>
-              <div className="text-2xl font-bold text-foreground mt-1 tabular-nums">{stats.laudos}</div>
-            </div>
-            <FileText className="w-8 h-8 text-primary/30" />
-          </div>
+          ))}
         </section>
 
-        {/* Modules Grid */}
-        <section className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        {/* Módulos */}
+        <section className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3 sm:gap-5">
           {modules.map((mod) => (
             <Link
               key={mod.title}
               href={mod.href}
-              className="group relative flex flex-col p-6 rounded-2xl bg-card border border-border hover:border-primary/40 transition-all duration-300 hover:-translate-y-1 hover:shadow-2xl overflow-hidden"
+              className="group flex flex-col rounded-2xl border border-border bg-card p-6 shadow-sm shadow-slate-900/[0.03] transition-all duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-lg hover:shadow-orange-500/10 dark:hover:border-orange-500/40"
             >
-              {/* Top Row: Icon & Status */}
-              <div className="flex items-start justify-between mb-6">
-                <div className={`w-12 h-12 rounded-xl bg-gradient-to-tr ${mod.color} flex items-center justify-center shadow-lg shadow-black/30 transform group-hover:scale-110 transition-transform duration-300`}>
-                  <mod.icon className="w-6 h-6 text-white" />
-                </div>
-                <span className="px-2 py-0.5 text-[9px] font-bold tracking-wider text-success uppercase bg-success/15 rounded-full">
-                  {mod.status}
-                </span>
-              </div>
-
-              {/* Title & Description */}
-              <h3 className="text-lg font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
-                {mod.title}
-              </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed mb-4 flex-1">
-                {mod.description}
-              </p>
-
-              {/* Arrow Indicator */}
-              <div className="text-xs text-primary font-semibold flex items-center gap-1 opacity-60 group-hover:opacity-100 transition-opacity mt-auto">
-                Acessar Módulo ↗
-              </div>
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-orange-500 shadow-sm shadow-orange-500/30">
+                <mod.icon className="h-5 w-5 text-white" />
+              </span>
+              <h2 className="mt-5 text-lg font-bold tracking-tight">{mod.title}</h2>
+              <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">{mod.description}</p>
+              <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold text-red-600 dark:text-orange-400">
+                {mod.cta}
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </span>
             </Link>
           ))}
         </section>
 
-        {/* Quick actions */}
-        <section className="mb-4">
-          <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">Acesso rápido</span>
-          <div className="flex flex-wrap gap-2 mt-3">
+        {/* Acesso rápido */}
+        <section className="mt-10">
+          <h2 className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Acesso rápido</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
             {quickActions.map((action) => (
               <Link
                 key={action.href}
                 href={action.href}
-                className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold bg-surface border border-border text-foreground hover:border-primary/40 hover:-translate-y-0.5 transition-all"
+                className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold transition-colors hover:border-orange-300 hover:text-red-700 dark:hover:border-orange-500/40 dark:hover:text-orange-300"
               >
-                <action.icon className="w-3.5 h-3.5 text-primary" />
+                <action.icon className="h-4 w-4 text-orange-500" />
                 {action.label}
               </Link>
             ))}
@@ -217,10 +187,11 @@ export function HubLanding({ stats, profile }: HubLandingProps) {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="w-full max-w-6xl mx-auto border-t border-border pt-4 mt-8 flex justify-between items-center text-[10px] text-muted-foreground z-10">
-        <span>© {new Date().getFullYear()} SC FIRE. Todos os direitos reservados.</span>
-        <span>RT: Eng.ª Dione Borges</span>
+      <footer className="relative z-10 border-t border-border">
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-5 py-5 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <span>© {new Date().getFullYear()} SC FIRE. Todos os direitos reservados.</span>
+          <span>RT: Eng.ª Dione Borges</span>
+        </div>
       </footer>
     </div>
   );

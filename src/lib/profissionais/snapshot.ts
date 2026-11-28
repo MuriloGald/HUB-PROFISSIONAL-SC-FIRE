@@ -1,5 +1,5 @@
 import type { Profissional } from "@/lib/supabase/types";
-import { formatCPF } from "@/lib/laudos/formatters";
+import { formatCPF } from "@/lib/shared/formatters";
 import type { ProfissionalSnapshot } from "./types";
 
 /** Converte um registro de profissional do banco no snapshot embutido nos documentos (laudos.dados). */

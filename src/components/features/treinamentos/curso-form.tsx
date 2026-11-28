@@ -77,13 +77,13 @@ export function CursoForm({ cursoExistente }: CursoFormProps) {
   }
 
   const inputClass =
-    "w-full px-3 py-2.5 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-red-500/50 transition-colors";
-  const labelClass = "block text-xs font-semibold text-gray-400 mb-1.5";
-  const sectionTitleClass = "text-sm font-bold text-white pt-4 border-t border-white/[0.06]";
-  const hintClass = "text-[11px] text-gray-500 -mt-1 mb-2";
+    "w-full px-3 py-2.5 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-red-500/50 transition-colors";
+  const labelClass = "block text-xs font-semibold text-muted-foreground mb-1.5";
+  const sectionTitleClass = "text-sm font-bold text-foreground pt-4 border-t border-border";
+  const hintClass = "text-[11px] text-muted-foreground -mt-1 mb-2";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 p-6 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
+    <form onSubmit={handleSubmit} className="space-y-5 p-6 rounded-2xl bg-card border border-border">
       <div>
         <label className={labelClass}>Nome do curso</label>
         <input
@@ -162,16 +162,16 @@ export function CursoForm({ cursoExistente }: CursoFormProps) {
         <ListaEditavel itens={bibliografiaComplementar} onChange={setBibliografiaComplementar} placeholder="Adicionar referência complementar..." />
       </div>
 
-      {erro && <p className="text-sm text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full px-4 py-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors"
+        className="w-full px-4 py-2.5 bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-105 shadow-sm shadow-orange-500/25 disabled:opacity-50 text-white text-sm font-semibold rounded-full transition-colors"
       >
         {pending ? "Salvando..." : modoEdicao ? "Salvar Alterações" : "Criar Curso"}
       </button>
-      {!modoEdicao && <p className="text-[11px] text-gray-500 text-center">Depois de criar, você adiciona os subtemas e define a ordem na tela do curso.</p>}
+      {!modoEdicao && <p className="text-[11px] text-muted-foreground text-center">Depois de criar, você adiciona os subtemas e define a ordem na tela do curso.</p>}
     </form>
   );
 }

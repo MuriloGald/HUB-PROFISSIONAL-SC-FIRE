@@ -4,14 +4,14 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertTriangle, Loader2 } from "lucide-react";
 import { salvarProfissional } from "@/app/actions/profissionais";
-import { formatCPF, formatPhone } from "@/lib/laudos/formatters";
-import { validarCPF } from "@/lib/laudos/validators";
+import { formatCPF, formatPhone } from "@/lib/shared/formatters";
+import { validarCPF } from "@/lib/shared/validators";
 import type { Profissional, RegistroConselhoTipo } from "@/lib/supabase/types";
 
 const inputClass =
-  "w-full px-3 py-2 text-sm text-white bg-black/20 border border-white/[0.08] rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all";
-const labelClass = "text-[10px] font-bold text-gray-400 uppercase tracking-wider";
-const avisoClass = "text-xs text-amber-400";
+  "w-full px-3 py-2 text-sm text-foreground bg-card border border-border rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all";
+const labelClass = "text-[10px] font-bold text-muted-foreground uppercase tracking-wider";
+const avisoClass = "text-xs text-amber-700 dark:text-amber-400";
 
 interface ProfissionalFormProps {
   profissional?: Profissional;
@@ -93,11 +93,11 @@ export function ProfissionalForm({ profissional, redirectTo }: ProfissionalFormP
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-2xl bg-white/[0.02] border border-white/[0.08] p-6 space-y-6">
-      {erroGeral && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{erroGeral}</div>}
+    <form onSubmit={handleSubmit} className="rounded-2xl bg-card border border-border p-6 space-y-6">
+      {erroGeral && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-red-600 dark:text-red-400 text-sm">{erroGeral}</div>}
 
       {pendingWarnings && (
-        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 text-sm space-y-2">
+        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 text-sm space-y-2">
           <p className="font-semibold flex items-center gap-2">
             <AlertTriangle className="w-4 h-4" /> Encontrei estes pontos — confira antes de continuar:
           </p>
@@ -106,7 +106,7 @@ export function ProfissionalForm({ profissional, redirectTo }: ProfissionalFormP
               <li key={i}>{msg}</li>
             ))}
           </ul>
-          <p className="text-gray-400">Clique em &quot;Salvar Mesmo Assim&quot; se quiser continuar do jeito que está.</p>
+          <p className="text-muted-foreground">Clique em &quot;Salvar Mesmo Assim&quot; se quiser continuar do jeito que está.</p>
         </div>
       )}
 
@@ -153,8 +153,8 @@ export function ProfissionalForm({ profissional, redirectTo }: ProfissionalFormP
                 onClick={() => setRegistroTipo(opt.value)}
                 className={`px-3 py-2 text-xs font-semibold rounded-lg border transition-all ${
                   registroTipo === opt.value
-                    ? "bg-red-500/10 border-red-500/50 text-red-400"
-                    : "border-white/[0.08] text-gray-400 hover:border-white/20"
+                    ? "bg-red-500/10 border-red-500/50 text-red-600 dark:text-red-400"
+                    : "border-border text-muted-foreground hover:border-foreground/20"
                 }`}
               >
                 {opt.label}
@@ -179,17 +179,17 @@ export function ProfissionalForm({ profissional, redirectTo }: ProfissionalFormP
         <button
           type="button"
           onClick={() => router.push("/profissionais")}
-          className="px-4 py-2 border border-white/[0.08] hover:border-red-500/50 hover:bg-white/[0.04] text-white hover:text-red-500 text-xs font-semibold rounded-lg transition-all"
+          className="px-4 py-2 border border-border hover:border-red-500/50 hover:bg-muted text-foreground hover:text-red-500 text-xs font-semibold rounded-lg transition-all"
         >
           Cancelar
         </button>
         <button
           type="submit"
           disabled={salvando}
-          className={`px-4 py-2 text-white text-xs font-semibold rounded-lg shadow-lg transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center gap-2 hover:scale-[1.02] ${
+          className={`px-4 py-2 text-white text-xs font-semibold rounded-full shadow-lg transition-all disabled:opacity-50 disabled:pointer-events-none flex items-center gap-2 hover:scale-[1.02] ${
             pendingWarnings
               ? "bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 shadow-amber-500/10 hover:shadow-amber-500/20"
-              : "bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 shadow-red-500/10 hover:shadow-red-500/20"
+              : "bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 shadow-orange-500/20 hover:shadow-orange-500/30"
           }`}
         >
           {salvando && <Loader2 className="w-3.5 h-3.5 animate-spin" />}

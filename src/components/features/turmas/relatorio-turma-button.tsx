@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ExternalLink, FileBarChart2, FileDown, FileText, Loader2, Pencil } from "lucide-react";
-import { buscarRelatorioTurma } from "@/app/actions/turmas";
+import { ExternalLink, FileBarChart2, FileDown, FileSpreadsheet, FileText, Loader2, Pencil } from "lucide-react";
+import { buscarRelatorioTurma, listarAlunosMalaDireta } from "@/app/actions/turmas";
 import { googleDocsConfigurado, obterTokenGoogle, precarregarGoogle } from "@/lib/shared/google-docs";
 import { RelatorioTurmaEditor } from "./relatorio-turma-editor";
 
-type Acao = "pdf" | "gdocs" | "docx";
+type Acao = "pdf" | "gdocs" | "docx" | "planilha";
 
 const BTN =
-  "inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white/[0.04] border border-white/[0.1] hover:border-red-500/50 hover:bg-white/[0.06] text-xs font-semibold text-gray-300 hover:text-red-400 transition-all disabled:opacity-50";
+  "inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-card border border-border hover:border-orange-300 dark:hover:border-orange-500/40 text-xs font-semibold text-foreground/80 hover:text-red-700 dark:hover:text-orange-300 transition-all disabled:opacity-50";
+const BTN_DESTAQUE =
+  "inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-gradient-to-r from-red-600 to-orange-500 text-xs font-bold text-white shadow-sm shadow-orange-500/25 hover:brightness-105 transition-all disabled:opacity-50";
 
 export function RelatorioTurmaButton({ classId }: { classId: string }) {
   const [carregando, setCarregando] = useState<Acao | null>(null);
@@ -56,6 +58,24 @@ export function RelatorioTurmaButton({ classId }: { classId: string }) {
       await baixarDocxRelatorioTurma(data);
     } catch (e) {
       setErro(e instanceof Error ? e.message : "Falha ao gerar o .docx.");
+    } finally {
+      setCarregando(null);
+    }
+  }
+
+  async function handlePlanilha() {
+    iniciar("planilha");
+    try {
+      const res = await listarAlunosMalaDireta(classId);
+      if ("error" in res) throw new Error(res.error);
+      if (res.data.length === 0) {
+        setAviso("Nenhum aluno com presença registrada nesta turma.");
+        return;
+      }
+      const { baixarPlanilhaMalaDireta } = await import("@/lib/turmas/mala-direta");
+      await baixarPlanilhaMalaDireta(res.data, res.turma);
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : "Falha ao gerar a planilha.");
     } finally {
       setCarregando(null);
     }
@@ -115,6 +135,15 @@ export function RelatorioTurmaButton({ classId }: { classId: string }) {
           {icone("pdf", FileBarChart2)}
           {carregando === "pdf" ? "Gerando..." : "PDF"}
         </button>
+        <button
+          onClick={handlePlanilha}
+          disabled={ocupado}
+          className={BTN_DESTAQUE}
+          title="Baixar a planilha de mala direta dos certificados (nome completo, CPF, e-mail e telefone)"
+        >
+          {icone("planilha", FileSpreadsheet)}
+          {carregando === "planilha" ? "Gerando..." : "Planilha certificados"}
+        </button>
         <button onClick={handleGoogleDocs} disabled={ocupado} className={BTN} title="Criar o relatório como Google Docs no seu Drive">
           {icone("gdocs", FileText)}
           {carregando === "gdocs" ? "Enviando..." : "Google Docs"}
@@ -125,12 +154,12 @@ export function RelatorioTurmaButton({ classId }: { classId: string }) {
         </button>
       </div>
       {linkDoc && (
-        <a href={linkDoc} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[10px] text-emerald-400 hover:underline mt-1">
+        <a href={linkDoc} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[10px] text-emerald-600 dark:text-emerald-400 hover:underline mt-1">
           <ExternalLink className="w-3 h-3" /> Abrir no Google Docs
         </a>
       )}
-      {aviso && <p className="text-[10px] text-amber-400 mt-1 max-w-xs">{aviso}</p>}
-      {erro && <p className="text-[10px] text-red-400 mt-1">{erro}</p>}
+      {aviso && <p className="text-[10px] text-amber-700 dark:text-amber-400 mt-1 max-w-xs">{aviso}</p>}
+      {erro && <p className="text-[10px] text-red-600 dark:text-red-400 mt-1">{erro}</p>}
       {editando && (
         <RelatorioTurmaEditor
           classId={classId}

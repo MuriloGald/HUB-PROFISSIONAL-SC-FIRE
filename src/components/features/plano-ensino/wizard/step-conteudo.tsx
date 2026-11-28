@@ -5,10 +5,10 @@ import { ArrowLeft, ArrowRight, CalendarPlus, Plus, Trash2 } from "lucide-react"
 import type { PlanoEnsinoWizardState, SubtemaPlano } from "@/lib/plano-ensino/types";
 
 const inputClass =
-  "px-3 py-2 text-sm text-white bg-black/20 border border-white/[0.08] rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all";
-const labelClass = "text-[10px] font-bold text-gray-400 uppercase tracking-wider";
+  "px-3 py-2 text-sm text-foreground bg-card border border-border rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all";
+const labelClass = "text-[10px] font-bold text-muted-foreground uppercase tracking-wider";
 const textareaClass =
-  "w-full px-3 py-2 text-sm text-white bg-black/20 border border-white/[0.08] rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all min-h-[90px] resize-y";
+  "w-full px-3 py-2 text-sm text-foreground bg-card border border-border rounded-lg focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all min-h-[90px] resize-y";
 
 interface StepConteudoProps {
   state: PlanoEnsinoWizardState;
@@ -63,29 +63,29 @@ export function StepConteudo({ state, onBack, onNext }: StepConteudoProps) {
   const cargaTotal = conteudo.reduce((sum, l) => sum + (l.horas || 0), 0);
 
   return (
-    <div className="rounded-2xl bg-white/[0.02] border border-white/[0.08] p-6 space-y-6">
+    <div className="rounded-2xl bg-card border border-border p-6 space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h3 className="text-lg font-bold text-white">Conteúdo Programático</h3>
-          <p className="text-xs text-gray-500 mt-1">Organize os tópicos por dia — ajuste as horas ou adicione tópicos/dias extras.</p>
+          <h3 className="text-lg font-bold text-foreground">Conteúdo Programático</h3>
+          <p className="text-xs text-muted-foreground mt-1">Organize os tópicos por dia — ajuste as horas ou adicione tópicos/dias extras.</p>
         </div>
-        <span className="px-3 py-1.5 text-xs font-bold text-gray-300 bg-white/[0.04] border border-white/[0.08] rounded-full flex-shrink-0">
+        <span className="px-3 py-1.5 text-xs font-bold text-foreground/80 bg-muted border border-border rounded-full flex-shrink-0">
           Carga total: {cargaTotal}h
         </span>
       </div>
 
       <div className="space-y-4">
-        {dias.length === 0 && <p className="text-xs text-gray-500">Nenhum tópico ainda — clique em &quot;Adicionar Dia&quot; para começar.</p>}
+        {dias.length === 0 && <p className="text-xs text-muted-foreground">Nenhum tópico ainda — clique em &quot;Adicionar Dia&quot; para começar.</p>}
 
         {dias.map((dia) => {
           const linhasDoDia = conteudo.map((l, idx) => ({ ...l, idx })).filter((l) => (l.dia ?? 1) === dia);
           const cargaDia = linhasDoDia.reduce((sum, l) => sum + (l.horas || 0), 0);
 
           return (
-            <div key={dia} className="rounded-xl bg-black/20 border border-white/[0.08] p-4 space-y-3">
+            <div key={dia} className="rounded-xl bg-card border border-border p-4 space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2">
-                  <h4 className="text-sm font-bold text-red-400">Dia {dia}</h4>
+                  <h4 className="text-sm font-bold text-red-600 dark:text-red-400">Dia {dia}</h4>
                   <input
                     type="date"
                     value={datasDias[dia] ?? ""}
@@ -95,12 +95,12 @@ export function StepConteudo({ state, onBack, onNext }: StepConteudoProps) {
                   />
                 </div>
                 <div className="flex items-center gap-3">
-                  <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">{cargaDia}h</span>
+                  <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">{cargaDia}h</span>
                   <button
                     type="button"
                     onClick={() => removerDia(dia)}
                     title="Remover dia"
-                    className="text-gray-500 hover:text-red-400 transition-colors"
+                    className="text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-colors"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -127,7 +127,7 @@ export function StepConteudo({ state, onBack, onNext }: StepConteudoProps) {
                     <button
                       type="button"
                       onClick={() => removerLinha(linha.idx)}
-                      className="w-9 h-9 flex items-center justify-center rounded-lg border border-white/[0.08] hover:border-red-500/50 hover:bg-red-500/10 text-gray-400 hover:text-red-400 transition-all flex-shrink-0"
+                      className="w-9 h-9 flex items-center justify-center rounded-lg border border-border hover:border-red-500/50 hover:bg-red-500/10 text-muted-foreground hover:text-red-600 dark:hover:text-red-400 transition-all flex-shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -138,7 +138,7 @@ export function StepConteudo({ state, onBack, onNext }: StepConteudoProps) {
               <button
                 type="button"
                 onClick={() => adicionarLinha(dia)}
-                className="inline-flex items-center gap-2 px-3 py-1.5 border border-white/[0.08] hover:border-red-500/50 hover:bg-white/[0.04] text-white hover:text-red-400 text-xs font-semibold rounded-lg transition-all"
+                className="inline-flex items-center gap-2 px-3 py-1.5 border border-border hover:border-red-500/50 hover:bg-muted text-foreground hover:text-red-600 dark:hover:text-red-400 text-xs font-semibold rounded-lg transition-all"
               >
                 <Plus className="w-3.5 h-3.5" /> Adicionar Tópico
               </button>
@@ -149,7 +149,7 @@ export function StepConteudo({ state, onBack, onNext }: StepConteudoProps) {
         <button
           type="button"
           onClick={adicionarDia}
-          className="inline-flex items-center gap-2 px-3 py-2 border border-dashed border-white/[0.15] hover:border-red-500/50 hover:bg-white/[0.04] text-gray-300 hover:text-red-400 text-xs font-semibold rounded-lg transition-all"
+          className="inline-flex items-center gap-2 px-3 py-2 border border-dashed border-border hover:border-red-500/50 hover:bg-muted text-foreground/80 hover:text-red-600 dark:hover:text-red-400 text-xs font-semibold rounded-lg transition-all"
         >
           <CalendarPlus className="w-3.5 h-3.5" /> Adicionar Dia
         </button>
@@ -169,14 +169,14 @@ export function StepConteudo({ state, onBack, onNext }: StepConteudoProps) {
         <button
           type="button"
           onClick={onBack}
-          className="px-4 py-2 border border-white/[0.08] hover:border-red-500/50 hover:bg-white/[0.04] text-white hover:text-red-400 text-xs font-semibold rounded-lg transition-all flex items-center gap-2"
+          className="px-4 py-2 border border-border hover:border-red-500/50 hover:bg-muted text-foreground hover:text-red-600 dark:hover:text-red-400 text-xs font-semibold rounded-lg transition-all flex items-center gap-2"
         >
           <ArrowLeft className="w-3.5 h-3.5" /> Voltar
         </button>
         <button
           type="button"
           onClick={() => onNext({ conteudo_programatico: conteudo, datas_dias: datasDias, metodologia, recursos_didaticos: recursos })}
-          className="px-4 py-2 bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white text-xs font-semibold rounded-lg shadow-lg shadow-red-500/10 hover:shadow-red-500/20 hover:scale-[1.02] transition-all flex items-center gap-2"
+          className="px-4 py-2 bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white text-xs font-semibold rounded-full shadow-lg shadow-orange-500/20 hover:shadow-orange-500/30 hover:scale-[1.02] transition-all flex items-center gap-2"
         >
           Avançar <ArrowRight className="w-3.5 h-3.5" />
         </button>

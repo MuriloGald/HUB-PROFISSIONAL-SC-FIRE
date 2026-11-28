@@ -70,11 +70,11 @@ export function SubtemaForm({ cursos, subtemaExistente, cursoPreselecionado }: S
   }
 
   const inputClass =
-    "w-full px-3 py-2.5 bg-white/[0.03] border border-white/[0.08] rounded-lg text-sm text-white placeholder:text-gray-600 focus:outline-none focus:border-red-500/50 transition-colors";
-  const labelClass = "block text-xs font-semibold text-gray-400 mb-1.5";
+    "w-full px-3 py-2.5 bg-card border border-border rounded-lg text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-red-500/50 transition-colors";
+  const labelClass = "block text-xs font-semibold text-muted-foreground mb-1.5";
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5 p-6 rounded-2xl bg-white/[0.02] border border-white/[0.08]">
+    <form onSubmit={handleSubmit} className="space-y-5 p-6 rounded-2xl bg-card border border-border">
       <div>
         <label className={labelClass}>Nome do subtema</label>
         <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} placeholder="Ex: B0 — Apresentação do Curso" />
@@ -121,11 +121,11 @@ export function SubtemaForm({ cursos, subtemaExistente, cursoPreselecionado }: S
           onChange={(e) => setCanvaEmbed(e.target.value)}
           placeholder="https://www.canva.com/design/.../view?embed"
         />
-        <p className="text-[11px] text-gray-500 mt-1">No Canva: Compartilhar → Mais → Incorporar → copiar o link (não o &lt;iframe&gt; inteiro).</p>
+        <p className="text-[11px] text-muted-foreground mt-1">No Canva: Compartilhar → Mais → Incorporar → copiar o link (não o &lt;iframe&gt; inteiro).</p>
       </div>
 
       {!modoEdicao && (
-        <div className="pt-4 border-t border-white/[0.06] space-y-4">
+        <div className="pt-4 border-t border-border space-y-4">
           <div>
             <label className={labelClass}>Vincular a um curso (opcional)</label>
             <select className={inputClass} value={trainingId} onChange={(e) => setTrainingId(e.target.value)}>
@@ -147,12 +147,12 @@ export function SubtemaForm({ cursos, subtemaExistente, cursoPreselecionado }: S
         </div>
       )}
 
-      {erro && <p className="text-sm text-red-400">{erro}</p>}
+      {erro && <p className="text-sm text-red-600 dark:text-red-400">{erro}</p>}
 
       <button
         type="submit"
         disabled={pending}
-        className="w-full px-4 py-2.5 bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-sm font-semibold rounded-lg transition-colors"
+        className="w-full px-4 py-2.5 bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-105 shadow-sm shadow-orange-500/25 disabled:opacity-50 text-white text-sm font-semibold rounded-full transition-colors"
       >
         {pending ? "Salvando..." : modoEdicao ? "Salvar Alterações" : "Salvar Subtema"}
       </button>
