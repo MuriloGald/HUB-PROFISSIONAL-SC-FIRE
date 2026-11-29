@@ -14,6 +14,7 @@ import {
   UserRound,
   ArrowRight,
   Presentation,
+  PencilLine,
 } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -69,10 +70,13 @@ export function HubLanding({ stats, profile }: HubLandingProps) {
     { label: "Novo cliente", href: "/clientes/novo", icon: Plus },
     { label: "Profissionais", href: "/profissionais", icon: Users },
     ...(profile.role === "diretor" ? [{ label: "Usuários", href: "/admin/usuarios", icon: ShieldCheck }] : []),
+    { label: "Meu perfil", href: "/meu-perfil", icon: UserRound },
   ];
 
-  const displayName = profile.full_name || profile.email;
-  const firstName = displayName.split(" ")[0] || displayName;
+  const temNome = Boolean(profile.full_name?.trim());
+  const displayName = temNome ? profile.full_name!.trim() : profile.email;
+  // Sem nome cadastrado, a saudação usa a parte do e-mail antes do @.
+  const firstName = temNome ? displayName.split(" ")[0] : profile.email.split("@")[0];
   const initial = displayName.trim().charAt(0).toUpperCase() || "?";
   const roleLabel = ROLE_LABEL[profile.role];
   const today = new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" });
@@ -103,12 +107,13 @@ export function HubLanding({ stats, profile }: HubLandingProps) {
               <div className="text-xs font-semibold leading-tight">{displayName}</div>
               <div className="text-[11px] leading-tight text-muted-foreground">{roleLabel}</div>
             </div>
-            <div
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-orange-500 text-xs font-bold text-white shadow-sm shadow-orange-500/30"
-              title={`${displayName} (${roleLabel})`}
+            <Link
+              href="/meu-perfil"
+              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-orange-500 text-xs font-bold text-white shadow-sm shadow-orange-500/30 transition-all hover:brightness-110"
+              title="Meu perfil"
             >
               {initial}
-            </div>
+            </Link>
             <form action={logout}>
               <button
                 type="submit"
@@ -134,6 +139,15 @@ export function HubLanding({ stats, profile }: HubLandingProps) {
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
           Cursos, turmas, planos de ensino e relatórios da SC FIRE em um só lugar.
         </p>
+        {!temNome && (
+          <Link
+            href="/meu-perfil"
+            className="mt-4 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 px-4 py-2 text-sm font-semibold text-orange-800 transition-colors hover:border-orange-300 dark:border-orange-500/30 dark:bg-orange-500/10 dark:text-orange-300"
+          >
+            <PencilLine className="h-4 w-4" />
+            Cadastre seu nome para ser chamado por ele aqui
+          </Link>
+        )}
 
         {/* Números */}
         <section className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

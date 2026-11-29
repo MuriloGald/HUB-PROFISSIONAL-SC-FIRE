@@ -11,6 +11,7 @@ const PROTECTED_SEGMENTS = [
   "/apresentacao",
   "/clientes",
   "/identidade-visual",
+  "/meu-perfil",
   "/plano-ensino",
   "/profissionais",
   "/treinador",
@@ -83,7 +84,7 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(redirectUrl);
     }
 
-    if (role === "professor" && isProtected && !pathname.startsWith("/treinador")) {
+    if (role === "professor" && isProtected && !pathname.startsWith("/treinador") && !pathname.startsWith("/meu-perfil")) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = "/treinador";
       return NextResponse.redirect(redirectUrl);
