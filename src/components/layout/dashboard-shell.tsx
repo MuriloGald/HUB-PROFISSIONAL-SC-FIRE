@@ -26,6 +26,7 @@ import {
   Briefcase,
   CalendarDays,
   UserPlus,
+  UserRound,
 } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { BniModal } from "@/components/features/bni-modal";
@@ -42,6 +43,7 @@ function getNavItems(role: AppRole): NavItem[] {
     return [
       { label: "Treinador", href: "/treinador", icon: BookMarked },
       { label: "Minha agenda", href: "/agenda", icon: CalendarDays },
+      { label: "Meu perfil", href: "/meu-perfil", icon: UserRound },
     ];
   }
 
@@ -83,6 +85,7 @@ function getNavItems(role: AppRole): NavItem[] {
   if (role === "diretor") {
     items.push({ label: "Usuários", href: "/admin/usuarios", icon: ShieldCheck });
   }
+  items.push({ label: "Meu perfil", href: "/meu-perfil", icon: UserRound });
 
   return items;
 }
@@ -357,12 +360,13 @@ export function DashboardShell({
                 </div>
                 <div className="text-[11px] leading-tight text-muted-foreground">{roleLabel}</div>
               </div>
-              <div
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-orange-500 text-xs font-bold text-white shadow-sm shadow-orange-500/30"
-                title={`${displayName} (${roleLabel})`}
+              <Link
+                href="/meu-perfil"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-orange-500 text-xs font-bold text-white shadow-sm shadow-orange-500/30 transition-all hover:brightness-110"
+                title="Meu perfil"
               >
                 {initial}
-              </div>
+              </Link>
             </div>
           </header>
 
