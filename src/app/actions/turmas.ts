@@ -9,7 +9,7 @@ import { formatarDataBR } from "@/lib/shared/date-format";
 import { PERGUNTAS_PESQUISA_SATISFACAO } from "@/lib/ava/types";
 import type { PlanoEnsinoWizardState } from "@/lib/plano-ensino/types";
 import type { PresencaRegistrada, Student, Turma, TurmaComDetalhes } from "@/lib/turmas/types";
-import type { RelatorioTurmaData, RelatorioTurmaEdicao } from "@/lib/turmas/relatorio-types";
+import type { PresenteTurma, PresentesTurmaData, RelatorioTurmaData, RelatorioTurmaEdicao } from "@/lib/turmas/relatorio-types";
 import { aplicarEdicaoRelatorio } from "@/lib/turmas/relatorio-edicao";
 import { clienteParaSnapshot } from "@/lib/clientes/snapshot";
 import type { ClienteSnapshot } from "@/lib/clientes/types";
@@ -391,6 +391,76 @@ export async function listarAlunosMalaDireta(classId: string): Promise<{ data: A
   const turma = [t?.training?.name, dataTurma ? formatarDataBR(dataTurma) : null].filter(Boolean).join(" - ");
 
   return { data, turma };
+}
+
+/**
+ * Presentes da turma com todos os dados colhidos no check-in — base da Lista de
+ * Presença (nome + CPF) e da planilha de check-in. Um aluno que escaneou o QR
+ * mais de uma vez aparece uma vez só, com o primeiro check-in.
+ */
+export async function buscarPresentesTurma(classId: string): Promise<{ data: PresentesTurmaData } | { error: string }> {
+  const supabase = await createClient();
+  const [turmaRes, presencasRes] = await Promise.all([
+    supabase
+      .from("classes")
+      .select("instrutor_nome,scheduled_at,finished_at,training:trainings(name,total_hours),cliente:clientes(nome,razao_social)")
+      .eq("id", classId)
+      .single(),
+    supabase
+      .from("attendances")
+      .select("student_id,source,checked_in_at,latitude,longitude,student:students(full_name,cpf,email,phone)")
+      .eq("class_id", classId)
+      .order("checked_in_at", { ascending: true }),
+  ]);
+  if (turmaRes.error) return { error: turmaRes.error.message };
+  if (presencasRes.error) return { error: presencasRes.error.message };
+
+  const t = turmaRes.data as unknown as {
+    instrutor_nome: string | null;
+    scheduled_at: string | null;
+    finished_at: string | null;
+    training: { name: string; total_hours: number | null } | null;
+    cliente: { nome: string; razao_social: string | null } | null;
+  };
+  const linhas = (presencasRes.data ?? []) as unknown as {
+    student_id: string;
+    source: string | null;
+    checked_in_at: string;
+    latitude: number | null;
+    longitude: number | null;
+    student: { full_name: string; cpf: string; email: string | null; phone: string | null } | null;
+  }[];
+
+  const vistos = new Set<string>();
+  const alunos: PresenteTurma[] = [];
+  for (const l of linhas) {
+    if (vistos.has(l.student_id)) continue;
+    vistos.add(l.student_id);
+    alunos.push({
+      nome: l.student?.full_name ?? "(aluno removido)",
+      cpf: l.student?.cpf ?? "",
+      email: l.student?.email ?? null,
+      telefone: l.student?.phone ?? null,
+      checkInEm: l.checked_in_at,
+      origem: l.source,
+      latitude: l.latitude != null ? Number(l.latitude) : null,
+      longitude: l.longitude != null ? Number(l.longitude) : null,
+    });
+  }
+  alunos.sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
+
+  return {
+    data: {
+      turma: {
+        trainingName: t.training?.name ?? "",
+        totalHours: t.training?.total_hours ?? null,
+        clienteNome: t.cliente?.razao_social || t.cliente?.nome || null,
+        instrutorNome: t.instrutor_nome,
+        data: t.scheduled_at || t.finished_at,
+      },
+      alunos,
+    },
+  };
 }
 
 // ── Fluxo público de check-in do aluno (sem autenticação no Hub) ──

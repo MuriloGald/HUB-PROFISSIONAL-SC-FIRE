@@ -65,3 +65,26 @@ export interface RelatorioTurmaEdicao {
   comentarios?: string[];
   observacoes?: string;
 }
+
+/** Um aluno presente na turma, com os dados colhidos no check-in. */
+export interface PresenteTurma {
+  nome: string;
+  cpf: string;
+  email: string | null;
+  telefone: string | null;
+  checkInEm: string;
+  origem: string | null;
+  latitude: number | null;
+  longitude: number | null;
+}
+
+export interface PresentesTurmaData {
+  turma: {
+    trainingName: string;
+    totalHours: number | null;
+    clienteNome: string | null;
+    instrutorNome: string | null;
+    data: string | null;
+  };
+  alunos: PresenteTurma[];
+}
