@@ -29,7 +29,7 @@ export function LoginForm() {
           <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-bold uppercase tracking-wide">
             Central de Instrução
           </span>
-          <h1 className="mt-6 max-w-md text-4xl font-extrabold leading-tight tracking-tight xl:text-5xl">
+          <h1 className="mt-6 max-w-md text-4xl font-extrabold leading-tight tracking-tight">
             Do check-in ao certificado, tudo da turma num lugar só.
           </h1>
           <p className="mt-4 max-w-md text-base leading-relaxed text-white/85">

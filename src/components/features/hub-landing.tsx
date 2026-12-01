@@ -128,7 +128,7 @@ export function HubLanding({ stats, profile }: HubLandingProps) {
           <CalendarClock className="h-3.5 w-3.5" />
           {today}
         </span>
-        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl">
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-4xl">
           Olá, <span className="text-fire-gradient">{firstName}</span>.
         </h1>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
