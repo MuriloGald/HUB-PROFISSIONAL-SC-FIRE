@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transferência de calor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: didático e prático, aula de brigada.
+   IDEA: três bancadas de laboratório, uma para cada forma de o calor viajar; a convecção é um cômodo em corte com o ar circulando.
+   PICTURE: partículas de ar coloridas pela temperatura subindo do fogo, batendo no teto, formando a camada quente e saindo pela porta.
+   COLOUR and TYPE: coral SC Fire, moldura verde-água, títulos vermelho-escuro, escala de temperatura azul→amarelo→vermelho; Montserrat.
+   LAYOUT: abas no topo, cena grande à esquerda, leitura à direita, controles embaixo; empilha no celular. */
+:root{color-scheme:light;--bg:#f3966d;--frame:#8cc4ae;--tit:#9b1c0c;--txt:#34484f;--card:#fbe4d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;color:var(--tit);text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:14px max(3vw,12px) 20px}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.top h1{font-size:clamp(22px,3vw,30px)}
+.tabs{display:inline-flex;border:3px solid var(--tit);border-radius:12px;overflow:hidden}
+.tabs button{min-height:44px;padding:0 16px;border:0;background:#fff6f1;color:var(--tit);font-weight:800;text-transform:uppercase;cursor:pointer;letter-spacing:.03em}
+.tabs button.on{background:var(--tit);color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:12px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.scene{background:#fbeee6;border:6px solid var(--frame);border-radius:14px;overflow:hidden}
+.cv{position:relative;height:clamp(300px,40vw,450px);background:#fdf6f1}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%}
+.band{background:var(--frame);padding:6px 12px;font-size:13px;color:#1f3a33;min-height:34px;display:flex;align-items:center}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 12px;background:#fbe4d6}
+.ctl label.r{display:flex;align-items:center;gap:8px;flex:1 1 220px;font-weight:700;font-size:13px}
+.ctl input[type=range]{flex:1;height:40px;accent-color:var(--tit)}
+.ctl b.v{min-width:64px;text-align:right;color:var(--tit)}
+.chk{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;min-height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--tit)}
+.seg{display:inline-flex;border:2px solid var(--tit);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;padding:0 12px;border:0;background:#fff6f1;color:var(--tit);font-weight:700;cursor:pointer}
+.seg button.on{background:var(--tit);color:#fff}
+.btn{min-height:40px;padding:0 12px;border-radius:10px;border:2px solid var(--tit);background:#fff6f1;color:var(--tit);font-weight:700;cursor:pointer}
+.read{background:var(--card);border:3px solid var(--frame);border-radius:14px;padding:14px;display:grid;gap:10px;align-content:start}
+.read h2{font-size:19px}
+.read p{margin:0;font-size:14px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kv .k{font-size:11px;font-weight:700;text-transform:uppercase;opacity:.8}
+.kv .v{font:800 24px/1 Montserrat,sans-serif;color:var(--tit)}
+.kv .v small{font-size:12px;color:var(--txt);margin-left:2px}
+.al{border-radius:8px;padding:8px 10px;font-size:14px;font-weight:600;color:#fff;background:#2f6b5a}
+.al.warn{background:#a8650a}.al.bad{background:#b3200f}
+.scale{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700}
+.scale i{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,#3b6fd8,#7fc6e6,#f2e36a,#f29b38,#d62b1f)}
+.note{font-size:12px;opacity:.85;margin:8px 0 0}
+.pane{display:none}.pane.on{display:contents}
+</style>
+<div class="wrap">
+  <div class="top">
+    <h1>Como o calor se espalha</h1>
+    <div class="tabs" role="tablist" aria-label="Forma de transferência">
+      <button data-m="conv" class="on" role="tab">Convecção</button><button data-m="cond" role="tab">Condução</button><button data-m="irr" role="tab">Irradiação</button>
+    </div>
+  </div>
+  <div class="stage">
+    <div class="scene">
+      <div class="cv"><canvas id="cv" role="img" aria-label="Simulação da transferência de calor"></canvas></div>
+      <div class="band" id="band"></div>
+      <div class="ctl">
+        <div class="pane on" data-p="conv">
+          <label class="r">Fogo <input type="range" id="cP" min="0" max="100" value="60"><b class="v num" id="vcP"></b></label>
+          <span style="font-weight:700;font-size:13px">Porta</span>
+          <div class="seg" id="cDoor"><button data-x="0">Fechada</button><button data-x="1" class="on">Meia</button><button data-x="2">Aberta</button></div>
+          <label class="chk"><input type="checkbox" id="cMap"> Mapa de calor</label>
+          <label class="chk"><input type="checkbox" id="cFlow" checked> Correntes</label>
+          <label class="chk"><input type="checkbox" id="cExp" checked> Etapas</label>
+          <label class="chk"><input type="checkbox" id="cLow"> Pessoa abaixada</label>
+          <button class="btn" id="cRst">↺ Recomeçar</button>
+        </div>
+        <div class="pane" data-p="cond">
+          <span style="font-weight:700;font-size:13px">Material</span>
+          <div class="seg" id="kMat"><button data-x="aco" class="on">Aço</button><button data-x="alu">Alumínio</button><button data-x="tij">Tijolo</button><button data-x="mad">Madeira</button></div>
+          <label class="chk"><input type="checkbox" id="kCmp"> Comparar com madeira</label>
+          <button class="btn" id="kRst">↺ Esfriar</button>
+        </div>
+        <div class="pane" data-p="irr">
+          <label class="r">Distância <input type="range" id="rD" min="0.5" max="8" step="0.1" value="3"><b class="v num" id="vrD"></b></label>
+          <label class="r">Tamanho do fogo <input type="range" id="rP" min="100" max="3000" step="50" value="800"><b class="v num" id="vrP"></b></label>
+          <label class="chk"><input type="checkbox" id="rSh"> Anteparo (parede, cortina d'água)</label>
+        </div>
+      </div>
+    </div>
+    <aside class="read" aria-live="polite">
+      <h2 id="rt"></h2><p id="rd"></p>
+      <div class="kv" id="kv"></div>
+      <div class="scale"><span>frio</span><i></i><span>quente</span></div>
+      <div class="al" id="al"></div>
+    </aside>
+  </div>
+  <p class="note">Modelo didático: temperaturas, tempos e fluxos de calor são aproximados para mostrar o comportamento. Os limites de irradiação seguem valores de referência usados em segurança contra incêndio.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>v.toFixed(d).replace('.',',');
+let mode='conv';
+const TXT={
+ conv:['Convecção','O ar aquecido pelo fogo fica mais leve, sobe em coluna, bate no teto e se espalha. Ali forma a camada quente de fumaça, que desce aos poucos e escapa pelo alto das aberturas, enquanto o ar frio entra por baixo.','O ar quente sobe, corre pelo teto e desce pelas paredes: é a convecção que leva fumaça e calor para longe do fogo.'],
+ cond:['Condução','O calor passa de molécula para molécula, por contato, de onde está mais quente para onde está mais frio. Metais conduzem rápido; madeira e tijolo seguram o calor.','Por contato direto: uma viga de aço pode levar o fogo para o outro lado da parede.'],
+ irr:['Irradiação','O fogo emite ondas de calor em todas as direções, como o Sol. Não precisa de ar nem de contato e cai rápido com a distância: dobrando a distância, chega um quarto do calor.','À distância, sem contato: é a irradiação que incendeia o sofá do outro lado da sala.']};
+function setMode(m){mode=m;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.dataset.p===m));
+  $('rt').textContent=TXT[m][0];$('rd').textContent=TXT[m][1];$('band').textContent=TXT[m][2]}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+const segs=(id,cb)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+id+' button').forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.x)});
+
+function heat(t){ // °C -> cor
+  const st=[[20,[59,111,216]],[45,[127,198,230]],[90,[242,227,106]],[200,[242,155,56]],[500,[214,43,31]]];
+  if(t<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++)if(t<=st[i][0]){const a=st[i-1],b=st[i],u=(t-a[0])/(b[0]-a[0]);return a[1].map((v,k)=>Math.round(v+(b[1][k]-v)*u))}return st[st.length-1][1]}
+const rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+  const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
+const flame=(x,X,Y,h,w)=>{const t=performance.now()/1000;for(let i=0;i<5;i++){const ox=(i-2)*w*.22,hh=h*(.6+.4*Math.sin(t*7+i*1.9)**2);
+  const g=x.createLinearGradient(0,Y,0,Y-hh);g.addColorStop(0,'rgba(255,90,20,.95)');g.addColorStop(.6,'rgba(255,175,40,.85)');g.addColorStop(1,'rgba(255,235,120,0)');
+  x.fillStyle=g;x.beginPath();x.moveTo(X+ox-w*.22,Y);x.quadraticCurveTo(X+ox-w*.18,Y-hh*.6,X+ox,Y-hh);x.quadraticCurveTo(X+ox+w*.18,Y-hh*.6,X+ox+w*.22,Y);x.fill()}};
+
+/* ================= CONVECÇÃO ================= */
+// domínio em metros: 6 m x 3 m; fogo em x=1,5
+const RW=6,RH=3,FX=1.5,N=1000;let door=1;
+let P=[],tC=0,detT=-1,outCnt=0;
+function cReset(){P=Array.from({length:N},()=>({x:Math.random()*RW,y:Math.random()*RH,vx:0,vy:0,T:20,sm:0}));tC=0;detT=-1;outCnt=0}
+cReset();
+segs('cDoor',v=>door=+v);$('cRst').onclick=cReset;
+const GX=14,GY=7;let grid=[],dens=[];
+function cStep(dt){
+  const pw=+$('cP').value/100;tC+=dt;
+  const doorTop=[0,1.4,2.4][door];
+  for(const p of P){
+    if(pw>0&&Math.abs(p.x-FX)<.45&&p.y<.7){p.T+=(80+620*pw-p.T)*Math.min(1,dt*4);p.sm=Math.min(1,p.sm+dt*3*pw)}
+    const b=Math.max(-.6,Math.min(5,(p.T-20)/22));
+    p.vy+=(b*.8-.1)*dt;
+    if(p.y<.6&&p.T<35)p.vx+=Math.sign(FX-p.x)*.5*dt;              // ar frio puxado para o fogo
+    if(p.y>RH-.2&&p.T>28)p.vx+=Math.sign(p.x-FX||1)*1.8*dt;        // jato de teto
+    if((p.x<.25||p.x>RW-.25)&&p.y>.5&&p.T<40)p.vy-=.8*dt;           // desce junto às paredes
+    p.vx*=1-1.1*dt;p.vy*=1-1.1*dt;
+    p.vx+=(Math.random()-.5)*dt*1.2;p.vy+=(Math.random()-.5)*dt*1.2;
+    if(dens.length){const ci=Math.min(GX-1,Math.max(0,Math.floor(p.x/RW*GX))),cj=Math.min(GY-1,Math.max(0,Math.floor(p.y/RH*GY))),D=(i,j)=>dens[Math.min(GY-1,Math.max(0,j))*GX+Math.min(GX-1,Math.max(0,i))];
+      p.vx-=(D(ci+1,cj)-D(ci-1,cj))*1.6*dt;p.vy-=(D(ci,cj+1)-D(ci,cj-1))*1.6*dt;if(D(ci,cj)>1.3)p.vy-=(D(ci,cj)-1.3)*1.5*dt}
+    const sp=Math.hypot(p.vx,p.vy);if(sp>1.4){p.vx*=1.4/sp;p.vy*=1.4/sp}
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    p.T+=(20-p.T)*dt*.012;
+    if(p.x<.08||p.x>RW-.08)p.T+=(20-p.T)*dt*.05;
+    if(p.y>RH-.05){p.y=RH-.05;p.vy=-Math.abs(p.vy)*.1}
+    if(p.y<0){p.y=0;p.vy=Math.abs(p.vy)*.2}
+    if(p.x<0){p.x=0;p.vx=Math.abs(p.vx)*.3}
+    if(p.x>RW){
+      if(door>0&&p.y<doorTop&&p.T>30&&p.y>doorTop*.4){outCnt++;Object.assign(p,{x:RW-.03,y:Math.random()*doorTop*.35,vx:-.6-Math.random()*.5,vy:0,T:20,sm:0})}
+      else{p.x=RW;p.vx=-Math.abs(p.vx)*.3}}
+  }
+  grid=Array.from({length:GX*GY},()=>[0,0,0,0]);
+  for(const p of P){const i=Math.min(GX-1,Math.floor(p.x/RW*GX)),j=Math.min(GY-1,Math.floor(p.y/RH*GY));const g=grid[j*GX+i];g[0]+=p.T;g[1]++;g[2]+=p.vx;g[3]+=p.vy}
+  const avg=N/(GX*GY);dens=grid.map(g=>g[1]/avg);
+  const cT=layerT(RH-.35,RH,3.8,4.8);if(detT<0&&cT>57)detT=tC;
+}
+function layerT(y0,y1,x0=0,x1=RW){let s=0,n=0;for(const p of P)if(p.y>=y0&&p.y<=y1&&p.x>=x0&&p.x<=x1){s+=p.T;n++}return n?s/n:20}
+function layerBottom(){for(let y=RH;y>0;y-=.1){if(layerT(y-.1,y,2.6,RW)<38)return y}return 0}
+function cDraw(){
+  const [x,W,H]=fit($('cv'));x.clearRect(0,0,W,H);
+  const m=26,sc=Math.min((W-2*m)/RW,(H-2*m-10)/RH),ox=(W-RW*sc)/2,oy=H-m;
+  const X=v=>ox+v*sc,Y=v=>oy-v*sc;
+  // sala
+  x.fillStyle='#fdf6f1';x.fillRect(X(0),Y(RH),RW*sc,RH*sc);
+  if($('cMap').checked&&grid.length){for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const g=grid[j*GX+i];if(!g[1])continue;const t=g[0]/g[1];x.fillStyle=rgb(heat(t),.35);x.fillRect(X(i*RW/GX),Y((j+1)*RH/GY),RW/GX*sc+1,RH/GY*sc+1)}}
+  // paredes, teto, piso
+  x.strokeStyle='#34484f';x.lineWidth=6;x.beginPath();x.moveTo(X(RW),Y(0));x.lineTo(X(0),Y(0));x.lineTo(X(0),Y(RH));x.lineTo(X(RW),Y(RH));
+  const dTop=[0,1.4,2.4][door];x.lineTo(X(RW),Y(dTop));x.stroke();
+  if(door===0){x.beginPath();x.moveTo(X(RW),Y(dTop));x.lineTo(X(RW),Y(0));x.stroke()}else{x.fillStyle='#8cc4ae';x.font='700 12px Montserrat';x.textAlign='right';x.fillText('porta',X(RW)-6,Y(dTop)-6)}
+  // partículas
+  for(const p of P){const c=heat(p.T),hot=p.T>30;x.fillStyle=p.sm>.3&&hot?`rgba(${Math.round(c[0]*.6+50)},${Math.round(c[1]*.5+35)},${Math.round(c[2]*.45+35)},.9)`:rgb(c,hot?.95:.28);x.beginPath();x.arc(X(p.x),Y(p.y),hot?3.4:2,0,7);x.fill()}
+  // correntes
+  if($('cFlow').checked&&grid.length){x.strokeStyle='rgba(20,30,40,.55)';x.fillStyle='rgba(20,30,40,.55)';x.lineWidth=1.6;
+    for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const g=grid[j*GX+i];if(g[1]<3)continue;const vx=g[2]/g[1],vy=g[3]/g[1],sp=Math.hypot(vx,vy);if(sp<.05)continue;
+      const cx=X((i+.5)*RW/GX),cy=Y((j+.5)*RH/GY),L=Math.min(1,sp/.6)*RW/GX*sc*.45,a=Math.atan2(-vy,vx);
+      x.beginPath();x.moveTo(cx-Math.cos(a)*L,cy-Math.sin(a)*L);x.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);x.stroke();
+      x.beginPath();x.moveTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);x.lineTo(cx+Math.cos(a)*L-6*Math.cos(a-.5),cy+Math.sin(a)*L-6*Math.sin(a-.5));x.lineTo(cx+Math.cos(a)*L-6*Math.cos(a+.5),cy+Math.sin(a)*L-6*Math.sin(a+.5));x.fill()}}
+  // camada / plano neutro
+  const lb=layerBottom();if(lb<RH-.15){x.setLineDash([8,6]);x.strokeStyle='#d62b1f';x.lineWidth=2.5;x.beginPath();x.moveTo(X(0),Y(lb));x.lineTo(X(RW),Y(lb));x.stroke();x.setLineDash([]);
+    x.fillStyle='#d62b1f';x.font='800 13px Montserrat';x.textAlign='left';x.fillText(door?'plano neutro / camada de fumaça':'camada de fumaça',X(.1),Y(lb)+16)}
+  // fogo
+  const pw=+$('cP').value/100;x.fillStyle='#6b4429';x.fillRect(X(FX-.35),Y(.12),.7*sc,.12*sc);if(pw>0)flame(x,X(FX),Y(.12),(.3+.7*pw)*sc*.6,.7*sc);
+  // detector
+  const on=detT>=0;x.fillStyle=on?'#e2372b':'#f4efe6';x.beginPath();x.ellipse(X(4.3),Y(RH)+5,14,6,0,0,7);x.fill();x.strokeStyle='#34484f';x.lineWidth=1.5;x.stroke();
+  if(on&&Math.floor(performance.now()/300)%2){x.fillStyle='rgba(226,55,43,.35)';x.beginPath();x.arc(X(4.3),Y(RH)+6,22,0,7);x.fill()}
+  x.fillStyle='#34484f';x.font='600 11px Montserrat';x.textAlign='center';x.fillText('detector',X(4.3),Y(RH)+26);
+  // pessoa
+  const low=$('cLow').checked,px=X(3.3),head=low?.9:1.65;x.strokeStyle='#34484f';x.lineWidth=4;x.lineCap='round';
+  if(low){x.beginPath();x.moveTo(px,Y(0));x.lineTo(px+12,Y(.45));x.lineTo(px,Y(.75));x.stroke()}else{x.beginPath();x.moveTo(px-8,Y(0));x.lineTo(px,Y(.85));x.lineTo(px+8,Y(0));x.moveTo(px,Y(.85));x.lineTo(px,Y(1.45));x.stroke()}
+  x.fillStyle='#34484f';x.beginPath();x.arc(px,Y(head),8,0,7);x.fill();
+  if($('cExp').checked&&pw>0){const tag=(n,t,X0,Y0)=>{x.fillStyle='#9b1c0c';x.beginPath();x.arc(X0,Y0,11,0,7);x.fill();x.fillStyle='#fff';x.font='800 12px Montserrat';x.textAlign='center';x.fillText(n,X0,Y0+4);x.fillStyle='#34484f';x.font='700 12px Montserrat';x.textAlign='left';const w=x.measureText(t).width;x.fillStyle='rgba(255,255,255,.88)';x.fillRect(X0+14,Y0-9,w+8,18);x.fillStyle='#34484f';x.fillText(t,X0+18,Y0+4)};
+    tag('1','sobe: ar quente é mais leve',X(FX)+16,Y(1.5));tag('2','corre pelo teto',X(2.6),Y(RH-.35));tag('3','esfria e desce',X(.35),Y(1.9));tag('4',door?'ar frio entra por baixo':'ar frio vai ao fogo',X(door?RW-2.2:2.4),Y(.25))}
+  // termômetros
+  [[RH-.15,'teto'],[1.5,'meio'],[.3,'chão']].forEach(([h,l])=>{const t=layerT(h-.25,h+.25,4.6,5.4);const xx=X(5.0),yy=Y(h);x.fillStyle='rgba(255,255,255,.85)';x.fillRect(xx-30,yy-11,60,22);x.fillStyle=rgb(heat(t));x.fillRect(xx-30,yy-11,6,22);
+    x.fillStyle='#34484f';x.font='700 12px Montserrat';x.textAlign='center';x.fillText(Math.round(t)+' °C',xx+3,yy+4)});
+}
+function cUI(){const head=$('cLow').checked?.9:1.65,tH=layerT(head-.25,head+.25,2.8,3.8),tc=layerT(RH-.3,RH),lb=layerBottom();
+  $('vcP').textContent=$('cP').value+'%';
+  $('kv').innerHTML=`<div><div class="k">Teto</div><div class="v num">${Math.round(tc)}<small>°C</small></div></div><div><div class="k">Na cabeça</div><div class="v num">${Math.round(tH)}<small>°C</small></div></div>
+  <div><div class="k">Camada a</div><div class="v num">${fmt(Math.max(0,lb),1)}<small>m do chão</small></div></div><div><div class="k">Detector</div><div class="v" style="font-size:18px">${detT>=0?'acionou em '+Math.round(detT)+' s':'aguardando'}</div></div>`;
+  const a=$('al');let c='',t='';
+  if(tH>60){c='bad';t='Ar quente demais para respirar na altura da cabeça. Abaixe-se e saia rente ao chão.'}
+  else if(lb<1.8&&lb>0){c='warn';t='A camada de fumaça está descendo. O ar respirável fica perto do chão.'}
+  else if(detT>=0){t='O jato de ar quente correu pelo teto e acionou o detector longe do fogo: é a convecção avisando.'}
+  else t='Veja a coluna de ar quente subir, bater no teto e se espalhar para os lados.';
+  if(door===0&&tC>40&&!c){c='warn';t='Porta fechada: sem saída para a fumaça, a camada desce até o chão.'}
+  a.className='al '+c;a.textContent=t}
+
+/* ================= CONDUÇÃO ================= */
+const MAT={aco:['Aço',3.0,'#7d8790'],alu:['Alumínio',8.0,'#b9c2c9'],tij:['Tijolo',.35,'#b5523b'],mad:['Madeira',.08,'#a8784e']};
+let mat='aco',bars=[],tK=0;const NB=60;
+function kReset(){bars=[new Array(NB).fill(20),new Array(NB).fill(20)];tK=0}kReset();
+segs('kMat',v=>{mat=v;kReset()});$('kRst').onclick=kReset;$('kCmp').onchange=kReset;
+function kStep(dt){tK+=dt;const run=(arr,a)=>{const n=Math.ceil(a*dt*NB*NB/600/.4)+1,h=dt/n;for(let s=0;s<n;s++){arr[0]=700;const cp=arr.slice();for(let i=1;i<NB-1;i++)arr[i]=cp[i]+a*h*NB*NB/600*(cp[i-1]-2*cp[i]+cp[i+1]);arr[NB-1]=arr[NB-2];for(let i=1;i<NB;i++)arr[i]+=(20-arr[i])*h*.004}};
+  run(bars[0],MAT[mat][1]);if($('kCmp').checked)run(bars[1],MAT.mad[1])}
+function kDraw(){const [x,W,H]=fit($('cv'));x.clearRect(0,0,W,H);
+  const two=$('kCmp').checked,L=W*.62,x0=W*.2,bh=Math.min(46,H*.12);
+  const rows=two?[[bars[0],mat,H*.4],[bars[1],'mad',H*.68]]:[[bars[0],mat,H*.55]];
+  // parede
+  x.fillStyle='#d9c3b2';x.fillRect(x0+L*.42,H*.12,L*.12,H*.78);x.fillStyle='#34484f';x.font='700 12px Montserrat';x.textAlign='center';x.fillText('parede',x0+L*.48,H*.1);
+  x.fillText('lado do fogo',x0+L*.15,H*.1);x.fillText('outro cômodo',x0+L*.82,H*.1);
+  rows.forEach(([arr,m,y])=>{for(let i=0;i<NB;i++){x.fillStyle=rgb(heat(arr[i]));x.fillRect(x0+i*L/NB,y-bh/2,L/NB+1,bh)}
+    x.strokeStyle=MAT[m][2];x.lineWidth=3;x.strokeRect(x0,y-bh/2,L,bh);
+    x.fillStyle='#34484f';x.font='800 14px Montserrat';x.textAlign='left';x.fillText(MAT[m][0],x0,y-bh/2-8);
+    flame(x,x0-6,y+bh/2+10,bh*2.2,bh*1.4);
+    const end=arr[NB-1],ex=x0+L+14;x.fillStyle=end>60?'#d62b1f':'#34484f';x.font='800 16px Montserrat';x.fillText(Math.round(end)+' °C',ex,y+6);
+    if(end>200&&Math.random()<.4){x.fillStyle='rgba(120,110,100,.5)';x.beginPath();x.arc(ex+30+Math.random()*10,y-20-Math.random()*20,6,0,7);x.fill()}
+    [.25,.5,.75].forEach(f=>{const i=Math.floor(f*(NB-1));const xx=x0+f*L;x.fillStyle='rgba(255,255,255,.9)';x.fillRect(xx-22,y+bh/2+6,44,18);x.fillStyle='#34484f';x.font='700 11px Montserrat';x.textAlign='center';x.fillText(Math.round(arr[i])+'°',xx,y+bh/2+19);x.textAlign='left'})});
+  // moléculas vibrando
+  const arr=bars[0],y=rows[0][2];for(let i=0;i<NB;i+=3){const amp=Math.min(5,(arr[i]-20)/90);x.fillStyle='rgba(255,255,255,.75)';x.beginPath();x.arc(x0+i*L/NB+3+(Math.random()-.5)*amp,y+(Math.random()-.5)*amp*2,2.2,0,7);x.fill()}
+}
+function kUI(){const end=bars[0][NB-1],m=MAT[mat][0];
+  $('kv').innerHTML=`<div><div class="k">Tempo</div><div class="v num">${Math.floor(tK/60)}:${String(Math.floor(tK%60)).padStart(2,'0')}</div></div><div><div class="k">Do outro lado</div><div class="v num">${Math.round(end)}<small>°C</small></div></div>`+($('kCmp').checked?`<div><div class="k">Madeira, outro lado</div><div class="v num">${Math.round(bars[1][NB-1])}<small>°C</small></div></div>`:'');
+  const a=$('al');let c='',t='';
+  if(end>200){c='bad';t=m+' a '+Math.round(end)+' °C do outro lado da parede: material encostado ali pode pegar fogo sem chama nenhuma.'}
+  else if(end>60){c='warn';t='Já queima a mão: o calor atravessou a parede por condução.'}
+  else t=['aco','alu'].includes(mat)?'Metais são bons condutores: o calor corre pela barra.':'Material isolante: o calor avança devagar.';
+  a.className='al '+c;a.textContent=t}
+
+/* ================= IRRADIAÇÃO ================= */
+const LIM=[[1,'Sol forte de verão'],[2.5,'Dor na pele em cerca de 30 s'],[4,'Queimadura de 2º grau em pele exposta'],[12.5,'Madeira entra em ignição com chama piloto'],[20,'Critério de flashover no piso: tudo começa a queimar']];
+let sofaT=20,tI=0;
+function iFlux(){const d=+$('rD').value,P=+$('rP').value*.3,sh=$('rSh').checked?.1:1;return P/(4*Math.PI*d*d)*sh}
+function iStep(dt){tI+=dt;const q=iFlux();const eq=20+q*28;sofaT+=(eq-sofaT)*dt*.05;}
+function iDraw(){const [x,W,H]=fit($('cv'));x.clearRect(0,0,W,H);
+  const g0=H*.82,fx=W*.12,d=+$('rD').value,pxm=(W*.78)/8.5,sx=fx+d*pxm,P=+$('rP').value;
+  x.fillStyle='#e8a77f';x.fillRect(0,g0,W,H-g0);
+  for(let m=0;m<=8;m++){x.fillStyle='#34484f';x.fillRect(fx+m*pxm,g0,1,6);x.font='600 11px Montserrat';x.textAlign='center';x.fillText(m+' m',fx+m*pxm,g0+18)}
+  const fh=40+Math.sqrt(P)*3.2;flame(x,fx,g0,fh,fh*.8);
+  // ondas
+  const t=performance.now()/600,sh=$('rSh').checked,shX=fx+(d*.5)*pxm;
+  for(let k=0;k<6;k++){const r=((t+k/6)%1)*(W*.9);const a=Math.max(0,1-r/(W*.9));x.strokeStyle=`rgba(214,43,31,${a*.55})`;x.lineWidth=3;x.beginPath();x.arc(fx,g0-fh*.4,r,-1.2,1.2);if(sh&&r>shX-fx){x.save();x.beginPath();x.rect(0,0,shX,H);x.clip();x.beginPath();x.arc(fx,g0-fh*.4,r,-1.2,1.2);x.stroke();x.restore()}else x.stroke()}
+  if(sh){x.fillStyle='rgba(120,190,230,.7)';x.fillRect(shX-6,g0-H*.6,12,H*.6);x.fillStyle='#34484f';x.font='700 12px Montserrat';x.textAlign='center';x.fillText('anteparo',shX,g0-H*.62)}
+  // sofá-alvo
+  const c=heat(sofaT),sw=Math.min(120,W*.13);x.fillStyle=rgb(c);x.fillRect(sx-sw/2,g0-36,sw,36);x.fillRect(sx+sw/2-14,g0-64,14,64);
+  x.fillStyle='#34484f';x.font='800 13px Montserrat';x.textAlign='center';x.fillText('sofá · '+Math.round(sofaT)+' °C',sx,g0-74);
+  if(sofaT>300){flame(x,sx,g0-36,50,sw*.9)}
+  // pessoa
+  const pxp=Math.min(W-30,sx+sw*.9);x.strokeStyle='#34484f';x.lineWidth=4;x.lineCap='round';x.beginPath();x.moveTo(pxp-8,g0);x.lineTo(pxp,g0-50);x.lineTo(pxp+8,g0);x.moveTo(pxp,g0-50);x.lineTo(pxp,g0-90);x.stroke();x.fillStyle='#34484f';x.beginPath();x.arc(pxp,g0-100,9,0,7);x.fill();
+  // medidor
+  const q=iFlux(),mw=Math.min(320,W*.42),mx=W-mw-16,my=16;x.fillStyle='rgba(255,255,255,.9)';x.fillRect(mx,my,mw,46);
+  const qmax=30,pos=v=>mx+8+(mw-16)*Math.min(1,Math.log10(1+v)/Math.log10(1+qmax));
+  const grd=x.createLinearGradient(mx+8,0,mx+mw-8,0);grd.addColorStop(0,'#7fc6e6');grd.addColorStop(.45,'#f2e36a');grd.addColorStop(.75,'#f29b38');grd.addColorStop(1,'#d62b1f');x.fillStyle=grd;x.fillRect(mx+8,my+26,mw-16,10);
+  LIM.forEach(([v])=>{x.fillStyle='#34484f';x.fillRect(pos(v),my+22,1.5,18)});x.fillStyle='#000';x.beginPath();x.moveTo(pos(q),my+24);x.lineTo(pos(q)-6,my+14);x.lineTo(pos(q)+6,my+14);x.fill();
+  x.font='700 12px Montserrat';x.textAlign='left';x.fillText('calor que chega: '+fmt(q,q<10?1:0)+' kW/m²',mx+8,my+12);
+}
+function iUI(){$('vrD').textContent=fmt(+$('rD').value,1)+' m';$('vrP').textContent=$('rP').value+' kW';
+  const q=iFlux();let lim=LIM.filter(l=>q>=l[0]).pop();
+  $('kv').innerHTML=`<div><div class="k">Calor que chega</div><div class="v num">${fmt(q,q<10?1:0)}<small>kW/m²</small></div></div><div><div class="k">Sofá</div><div class="v num">${Math.round(sofaT)}<small>°C</small></div></div>`;
+  const a=$('al');let c=q>=12.5?'bad':q>=2.5?'warn':'';a.className='al '+c;
+  a.textContent=lim?lim[1]+'.'+(q>=2.5?' Afaste-se ou use um anteparo.':''):'Calor suportável a esta distância.'}
+['rD','rP','rSh'].forEach(id=>$(id).addEventListener('input',()=>{sofaT=Math.min(sofaT,20+iFlux()*28)}));
+
+let last=performance.now(),uiT=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(mode==='conv'){for(let i=0;i<2;i++)cStep(dt*.9);cDraw()}else if(mode==='cond'){kStep(dt*4);kDraw()}else{iStep(dt);iDraw()}
+  if(now-uiT>150){({conv:cUI,cond:kUI,irr:iUI})[mode]();uiT=now}
+  requestAnimationFrame(loop)}
+setMode('conv');requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

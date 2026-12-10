@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Presentation, Users, Clock, PlusCircle } from "lucide-react";
+import { Presentation, Users, Clock, PlusCircle, MonitorPlay } from "lucide-react";
 import { listarCursosTreinador } from "@/app/actions/treinador";
 import { listarTurmas } from "@/app/actions/turmas";
 
@@ -52,6 +52,33 @@ export default async function ApresentacaoPage() {
             ))}
           </div>
         )}
+      </section>
+
+      <section>
+        <div className="flex items-center gap-2 mb-1">
+          <MonitorPlay className="w-4 h-4 text-red-600 dark:text-red-400" />
+          <h2 className="text-sm font-bold text-foreground">Curso em página</h2>
+        </div>
+        <p className="text-xs text-muted-foreground mb-4">
+          Apresentação completa com os simuladores dentro dos slides. Passador: Page Down e Page Up; S abre o sumário; F, tela cheia.
+        </p>
+        <a
+          href="/cursos/brigada-basico/index.html"
+          target="_blank"
+          rel="noopener"
+          className="group flex flex-col p-5 rounded-2xl bg-card border border-border hover:bg-muted hover:border-red-500/30 transition-all md:max-w-[calc(50%-0.5rem)]"
+        >
+          <h3 className="text-base font-bold text-foreground mb-1 group-hover:text-red-600 dark:group-hover:text-red-400 transition-colors font-display">
+            Brigada de Incêndio — curso básico
+          </h3>
+          <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+            3 módulos (incêndio, primeiros socorros e sistemas preventivos), 61 slides e 7 simuladores interativos.
+          </p>
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <Clock className="w-3.5 h-3.5" />
+            8h
+          </div>
+        </a>
       </section>
 
       <section>

@@ -44,6 +44,27 @@ export const SIMULADORES: Simulador[] = [
       "Acompanhe o sangue na pequena e na grande circulação: troca de O₂ e CO₂ nos pulmões e nos tecidos, entrega de nutrientes e o efeito da frequência cardíaca e do exercício.",
     tema: "Anatomia e fisiologia",
   },
+  {
+    id: "extintor",
+    titulo: "Como funciona o extintor",
+    descricao:
+      "Cilindro em corte: o gás empurra o agente pelo tubo sifão. Puxe o pino, mire na base, aperte e varra; veja o manômetro cair e o que acontece com a classe de fogo errada.",
+    tema: "Combate a incêndio",
+  },
+  {
+    id: "fases-incendio",
+    titulo: "Fases do incêndio na sala de estar",
+    descricao:
+      "Ignição, crescimento com plano neutro, flashover e diminuição. Com a porta fechada, o incêndio fica limitado pela ventilação; abra a porta e veja o backdraft.",
+    tema: "Comportamento do fogo",
+  },
+  {
+    id: "transferencia-calor",
+    titulo: "Como o calor se espalha",
+    descricao:
+      "Convecção numa sala em corte, com a camada de fumaça descendo; condução através da parede; irradiação com o calor que chega a cada distância.",
+    tema: "Comportamento do fogo",
+  },
 ];
 
 export function urlSimulador(id: string): string {
