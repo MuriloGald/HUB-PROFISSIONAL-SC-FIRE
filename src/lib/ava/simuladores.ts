@@ -23,6 +23,13 @@ export const SIMULADORES: Simulador[] = [
       "Ajuste sistólica, diastólica, FC e complacência e veja quanto sangue é empurrado a cada batimento. Mostra pressão convergente, divergente e as hipóteses de cada padrão.",
     tema: "Suporte de vida",
   },
+  {
+    id: "compressao-toracica",
+    titulo: "Compressão torácica e perfusão",
+    descricao:
+      "Veja o sangue ganhar embalo a cada compressão e perder tudo nas pausas. Mostra a pressão de perfusão coronariana, a fração de compressão e quantas compressões custa uma pausa de 10 s.",
+    tema: "Primeiros socorros",
+  },
 ];
 
 export function urlSimulador(id: string): string {
