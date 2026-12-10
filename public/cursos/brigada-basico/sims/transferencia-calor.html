@@ -77,6 +77,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
           <label class="r">Fogo <input type="range" id="cP" min="0" max="100" value="60"><b class="v num" id="vcP"></b></label>
           <span style="font-weight:700;font-size:13px">Porta</span>
           <div class="seg" id="cDoor"><button data-x="0">Fechada</button><button data-x="1" class="on">Meia</button><button data-x="2">Aberta</button></div>
+          <label class="chk"><input type="checkbox" id="cSv" checked> Visual Smokeview</label>
           <label class="chk"><input type="checkbox" id="cMap"> Mapa de calor</label>
           <label class="chk"><input type="checkbox" id="cFlow" checked> Correntes</label>
           <label class="chk"><input type="checkbox" id="cExp" checked> Etapas</label>
@@ -124,6 +125,7 @@ const segs=(id,cb)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onc
 function heat(t){ // °C -> cor
   const st=[[20,[59,111,216]],[45,[127,198,230]],[90,[242,227,106]],[200,[242,155,56]],[500,[214,43,31]]];
   if(t<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++)if(t<=st[i][0]){const a=st[i-1],b=st[i],u=(t-a[0])/(b[0]-a[0]);return a[1].map((v,k)=>Math.round(v+(b[1][k]-v)*u))}return st[st.length-1][1]}
+const SVMIN=20,SVMAX=300;function svc(t){const u=Math.max(0,Math.min(1,(t-SVMIN)/(SVMAX-SVMIN)));const st=[[0,[0,0,180]],[.2,[0,120,255]],[.4,[0,220,200]],[.55,[60,230,60]],[.7,[240,240,0]],[.85,[255,140,0]],[1,[220,0,0]]];for(let i=1;i<st.length;i++)if(u<=st[i][0]){const a=st[i-1],b=st[i],w=(u-a[0])/(b[0]-a[0]);return a[1].map((v,k)=>Math.round(v+(b[1][k]-v)*w))}return st[st.length-1][1]}
 const rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
 function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(4,(devicePixelRatio||1)*2);
   if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
@@ -174,25 +176,47 @@ function layerT(y0,y1,x0=0,x1=RW){let s=0,n=0;for(const p of P)if(p.y>=y0&&p.y<=
 function layerBottom(){for(let y=RH;y>0;y-=.1){if(layerT(y-.1,y,2.6,RW)<38)return y}return 0}
 function cDraw(){
   const [x,W,H]=fit($('cv'));x.clearRect(0,0,W,H);
-  const m=26,sc=Math.min((W-2*m)/RW,(H-2*m-10)/RH),ox=(W-RW*sc)/2,oy=H-m;
+  const SVm=$('cSv').checked,m=26,sc=Math.min((W-2*m-(SVm?110:0))/RW,(H-2*m-10)/RH),ox=SVm?m+8:(W-RW*sc)/2,oy=H-m;
   const X=v=>ox+v*sc,Y=v=>oy-v*sc;
   // sala
   x.fillStyle='#fdf6f1';x.fillRect(X(0),Y(RH),RW*sc,RH*sc);
-  if($('cMap').checked&&grid.length){for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const g=grid[j*GX+i];if(!g[1])continue;const t=g[0]/g[1];x.fillStyle=rgb(heat(t),.35);x.fillRect(X(i*RW/GX),Y((j+1)*RH/GY),RW/GX*sc+1,RH/GY*sc+1)}}
+  const SV=$('cSv').checked;
+  if(SV){x.fillStyle='#000';x.fillRect(0,0,W,H);
+    const NX=60,NY=30,F=new Float32Array(NX*NY),Wt=new Float32Array(NX*NY);
+    for(const p of P){const fi=p.x/RW*NX-.5,fj=p.y/RH*NY-.5;const i0=Math.floor(fi),j0=Math.floor(fj);
+      for(let dj=-1;dj<=2;dj++)for(let di=-1;di<=2;di++){const i=i0+di,j=j0+dj;if(i<0||j<0||i>=NX||j>=NY)continue;const d2=(i-fi)**2+(j-fj)**2,w=Math.exp(-d2/1.4);F[j*NX+i]+=p.T*w;Wt[j*NX+i]+=w}}
+    const off=cDraw.off||(cDraw.off=document.createElement('canvas'));off.width=NX;off.height=NY;const ox2=off.getContext('2d'),img=ox2.createImageData(NX,NY);
+    let Tf=new Float32Array(NX*NY);for(let k=0;k<NX*NY;k++)Tf[k]=Wt[k]>.05?F[k]/Wt[k]:20;
+    for(let pass=0;pass<3;pass++){const Bf=new Float32Array(NX*NY);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let sm=0,n=0;for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){const ii=i+di,jj=j+dj;if(ii<0||jj<0||ii>=NX||jj>=NY)continue;sm+=Tf[jj*NX+ii];n++}Bf[j*NX+i]=sm/n}Tf=Bf}
+    for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i,t=Tf[k],c=svc(t),o=((NY-1-j)*NX+i)*4;img.data[o]=c[0];img.data[o+1]=c[1];img.data[o+2]=c[2];img.data[o+3]=255}
+    ox2.putImageData(img,0,0);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(off,X(0),Y(RH),RW*sc,RH*sc);
+    // barra de cores
+    const bx=W-46,by=Y(RH),bh=RH*sc;for(let k=0;k<bh;k++){const c=svc(SVMIN+(SVMAX-SVMIN)*(1-k/bh));x.fillStyle=rgb(c);x.fillRect(bx,by+k,16,1.5)}
+    x.fillStyle='#fff';x.font='600 11px Montserrat';x.textAlign='left';for(let v=SVMIN;v<=SVMAX;v+=56)x.fillText(Math.round(v),bx+20,by+bh*(1-(v-SVMIN)/(SVMAX-SVMIN))+4);
+    x.fillText('°C',bx,by-6);x.fillText('Slice: temperatura   Tempo: '+tC.toFixed(1)+' s',X(0),Y(RH)-8);
+    // plano neutro calculado na porta
+    if(door>0){const dTopN=[0,1.4,2.4][door],bins=12,vx=new Float32Array(bins),cnt=new Float32Array(bins);
+      for(const p of P)if(p.x>RW-.6&&p.y<dTopN){const b=Math.min(bins-1,Math.floor(p.y/dTopN*bins));vx[b]+=p.vx;cnt[b]++}
+      const av=[...vx].map((v,b)=>cnt[b]?v/cnt[b]:0),sv2=av.map((v,b)=>(av[Math.max(0,b-1)]+v+av[Math.min(bins-1,b+1)])/3);
+      let hn=-1;for(let b=bins-1;b>0;b--){if(sv2[b]>0&&sv2[b-1]<=0){hn=b/bins*dTopN;break}}if(hn<.3)hn=-1;
+      for(let b=0;b<bins;b++){if(!cnt[b])continue;const v=vx[b]/cnt[b],yy=Y((b+.5)/bins*dTopN),L=Math.max(-40,Math.min(40,v*60));x.strokeStyle='#fff';x.fillStyle='#fff';x.lineWidth=2;x.beginPath();x.moveTo(X(RW),yy);x.lineTo(X(RW)+L,yy);x.stroke();x.beginPath();x.moveTo(X(RW)+L,yy);x.lineTo(X(RW)+L-Math.sign(L||1)*6,yy-4);x.lineTo(X(RW)+L-Math.sign(L||1)*6,yy+4);x.fill()}
+      if(hn>0){x.setLineDash([7,5]);x.strokeStyle='#fff';x.lineWidth=2.5;x.beginPath();x.moveTo(X(RW-1.6),Y(hn));x.lineTo(X(RW)+40,Y(hn));x.stroke();x.setLineDash([]);x.fillStyle='#fff';x.font='800 13px Montserrat';x.textAlign='right';x.fillText('plano neutro '+hn.toFixed(1).replace('.',',')+' m',X(RW)-8,Y(hn)-8);cDraw.hn=hn}else cDraw.hn=null}
+  }
+  if(!SV&&$('cMap').checked&&grid.length){for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const g=grid[j*GX+i];if(!g[1])continue;const t=g[0]/g[1];x.fillStyle=rgb(heat(t),.35);x.fillRect(X(i*RW/GX),Y((j+1)*RH/GY),RW/GX*sc+1,RH/GY*sc+1)}}
   // paredes, teto, piso
-  x.strokeStyle='#34484f';x.lineWidth=6;x.beginPath();x.moveTo(X(RW),Y(0));x.lineTo(X(0),Y(0));x.lineTo(X(0),Y(RH));x.lineTo(X(RW),Y(RH));
+  x.strokeStyle=SV?'#cfd6d9':'#34484f';x.lineWidth=SV?3:6;x.beginPath();x.moveTo(X(RW),Y(0));x.lineTo(X(0),Y(0));x.lineTo(X(0),Y(RH));x.lineTo(X(RW),Y(RH));
   const dTop=[0,1.4,2.4][door];x.lineTo(X(RW),Y(dTop));x.stroke();
   if(door===0){x.beginPath();x.moveTo(X(RW),Y(dTop));x.lineTo(X(RW),Y(0));x.stroke()}else{x.fillStyle='#8cc4ae';x.font='700 12px Montserrat';x.textAlign='right';x.fillText('porta',X(RW)-6,Y(dTop)-6)}
   // partículas
-  for(const p of P){const c=heat(p.T),hot=p.T>30;x.fillStyle=p.sm>.3&&hot?`rgba(${Math.round(c[0]*.6+50)},${Math.round(c[1]*.5+35)},${Math.round(c[2]*.45+35)},.9)`:rgb(c,hot?.95:.28);x.beginPath();x.arc(X(p.x),Y(p.y),hot?3.4:2,0,7);x.fill()}
+  if(!SV)for(const p of P){const c=heat(p.T),hot=p.T>30;x.fillStyle=p.sm>.3&&hot?`rgba(${Math.round(c[0]*.6+50)},${Math.round(c[1]*.5+35)},${Math.round(c[2]*.45+35)},.9)`:rgb(c,hot?.95:.28);x.beginPath();x.arc(X(p.x),Y(p.y),hot?3.4:2,0,7);x.fill()}
   // correntes
-  if($('cFlow').checked&&grid.length){x.strokeStyle='rgba(20,30,40,.55)';x.fillStyle='rgba(20,30,40,.55)';x.lineWidth=1.6;
+  if($('cFlow').checked&&grid.length){x.strokeStyle=SV?'rgba(255,255,255,.75)':'rgba(20,30,40,.55)';x.fillStyle=SV?'rgba(255,255,255,.75)':'rgba(20,30,40,.55)';x.lineWidth=1.6;
     for(let j=0;j<GY;j++)for(let i=0;i<GX;i++){const g=grid[j*GX+i];if(g[1]<3)continue;const vx=g[2]/g[1],vy=g[3]/g[1],sp=Math.hypot(vx,vy);if(sp<.05)continue;
       const cx=X((i+.5)*RW/GX),cy=Y((j+.5)*RH/GY),L=Math.min(1,sp/.6)*RW/GX*sc*.45,a=Math.atan2(-vy,vx);
       x.beginPath();x.moveTo(cx-Math.cos(a)*L,cy-Math.sin(a)*L);x.lineTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);x.stroke();
       x.beginPath();x.moveTo(cx+Math.cos(a)*L,cy+Math.sin(a)*L);x.lineTo(cx+Math.cos(a)*L-6*Math.cos(a-.5),cy+Math.sin(a)*L-6*Math.sin(a-.5));x.lineTo(cx+Math.cos(a)*L-6*Math.cos(a+.5),cy+Math.sin(a)*L-6*Math.sin(a+.5));x.fill()}}
   // camada / plano neutro
-  const lb=layerBottom();if(lb<RH-.15){x.setLineDash([8,6]);x.strokeStyle='#d62b1f';x.lineWidth=2.5;x.beginPath();x.moveTo(X(0),Y(lb));x.lineTo(X(RW),Y(lb));x.stroke();x.setLineDash([]);
+  const lb=layerBottom();if(!SV&&lb<RH-.15){x.setLineDash([8,6]);x.strokeStyle='#d62b1f';x.lineWidth=2.5;x.beginPath();x.moveTo(X(0),Y(lb));x.lineTo(X(RW),Y(lb));x.stroke();x.setLineDash([]);
     x.fillStyle='#d62b1f';x.font='800 13px Montserrat';x.textAlign='left';x.fillText(door?'plano neutro / camada de fumaça':'camada de fumaça',X(.1),Y(lb)+16)}
   // fogo
   const pw=+$('cP').value/100;x.fillStyle='#6b4429';x.fillRect(X(FX-.35),Y(.12),.7*sc,.12*sc);if(pw>0)flame(x,X(FX),Y(.12),(.3+.7*pw)*sc*.6,.7*sc);
