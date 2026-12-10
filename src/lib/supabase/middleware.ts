@@ -10,6 +10,7 @@ const PROTECTED_SEGMENTS = [
   "/admin",
   "/agenda",
   "/apresentacao",
+  "/carteira",
   "/clientes",
   "/identidade-visual",
   "/meu-perfil",
