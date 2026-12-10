@@ -29,7 +29,6 @@ import {
   UserRound,
 } from "lucide-react";
 import { logout } from "@/app/actions/auth";
-import { BniModal } from "@/components/features/bni-modal";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { AppRole } from "@/lib/auth/roles";
 
@@ -181,7 +180,6 @@ export function DashboardShell({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isBniOpen, setIsBniOpen] = useState(false);
   const navItems = getNavItems(role);
   const displayName = fullName || email;
   const initial = displayName.trim().charAt(0).toUpperCase() || "?";
@@ -277,29 +275,6 @@ export function DashboardShell({
               );
             })}
 
-            {role !== "professor" && (
-              <>
-                {!collapsed && (
-                  <div className="px-3 pb-1.5 pt-5">
-                    <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground/80">
-                      Comercial
-                    </span>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsBniOpen(true);
-                    setMobileOpen(false);
-                  }}
-                  title={collapsed ? "Módulo BNI" : undefined}
-                  className={`${itemBase} ${itemIdle} w-full ${collapsed ? "lg:justify-center lg:px-2 px-3 py-2.5" : "px-3 py-2.5"}`}
-                >
-                  <Presentation className="h-[18px] w-[18px] flex-shrink-0" />
-                  {!collapsed && <span className="whitespace-nowrap">Módulo BNI</span>}
-                </button>
-              </>
-            )}
           </nav>
 
           {/* Rodapé do menu */}
@@ -376,7 +351,6 @@ export function DashboardShell({
         </div>
       </div>
 
-      <BniModal isOpen={isBniOpen} onClose={() => setIsBniOpen(false)} />
     </>
   );
 }
