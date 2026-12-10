@@ -37,6 +37,13 @@ export const SIMULADORES: Simulador[] = [
       "Alterne entre normal, TV, FV, assistolia e AESP e compare o ECG com o pulso e o coração. Inclui o DEA e a chance de sobrevivência a cada minuto sem atendimento.",
     tema: "Suporte de vida",
   },
+  {
+    id: "circulacao-sanguinea",
+    titulo: "Circulação e oxigenação do sangue",
+    descricao:
+      "Acompanhe o sangue na pequena e na grande circulação: troca de O₂ e CO₂ nos pulmões e nos tecidos, entrega de nutrientes e o efeito da frequência cardíaca e do exercício.",
+    tema: "Anatomia e fisiologia",
+  },
 ];
 
 export function urlSimulador(id: string): string {
