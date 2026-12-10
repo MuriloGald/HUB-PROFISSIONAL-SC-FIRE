@@ -27,6 +27,7 @@ import {
   CalendarDays,
   UserPlus,
   UserRound,
+  Wallet,
 } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -60,6 +61,7 @@ function getNavItems(role: AppRole): NavItem[] {
     { type: "section", label: "Meu trabalho" },
     { label: "Meus Serviços", href: "/servicos", icon: Briefcase, exact: true },
     { label: "Calendário", href: "/servicos/calendario", icon: CalendarDays },
+    { label: "Carteira", href: "/carteira", icon: Wallet },
     ...(role === "diretor" ? [{ label: "Lançar para instrutor", href: "/servicos/designar", icon: UserPlus } as NavLink] : []),
 
     { type: "section", label: "Documentos" },
