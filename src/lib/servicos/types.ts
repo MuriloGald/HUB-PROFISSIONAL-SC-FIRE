@@ -46,6 +46,7 @@ export const CATALOGO: CatalogoItem[] = [
   { modalidade: "Brigada Avançada", tipo: "Treinamento", horas: 40, valorHora: 100, valorFixo: null },
   { modalidade: "Vistoria SAVE", tipo: "Vistoria", horas: null, valorHora: null, valorFixo: 700 },
   { modalidade: "Vistoria de Regularidade", tipo: "Vistoria", horas: null, valorHora: null, valorFixo: 1200 },
+  { modalidade: "Vistoria de Conformidade", tipo: "Vistoria", horas: null, valorHora: null, valorFixo: null },
 ];
 
 export interface DiaServico {
@@ -115,4 +116,23 @@ export interface OcupacaoDia {
 export interface InstrutorLogin {
   id: string;
   nome: string;
+}
+
+export type MotivoBloqueio = "compromisso_pessoal" | "vistoria_save" | "vistoria_conformidade" | "outro";
+
+export const MOTIVOS_BLOQUEIO: { id: MotivoBloqueio; label: string }[] = [
+  { id: "compromisso_pessoal", label: "Compromisso pessoal" },
+  { id: "vistoria_save", label: "Vistoria SAVE" },
+  { id: "vistoria_conformidade", label: "Vistoria de conformidade" },
+  { id: "outro", label: "Outro" },
+];
+
+export const rotuloMotivo = (m: MotivoBloqueio | null | undefined) => MOTIVOS_BLOQUEIO.find((x) => x.id === m)?.label ?? "Fechado";
+
+/** Dia fechado pelo próprio usuário, com o motivo (só o dono enxerga o motivo). */
+export interface BloqueioProprio {
+  id: string;
+  data: string;
+  motivo: MotivoBloqueio | null;
+  nota: string | null;
 }

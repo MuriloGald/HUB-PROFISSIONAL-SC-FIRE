@@ -3,7 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentProfile, requireRole } from "@/lib/auth/roles";
+import { MOTIVOS_BLOQUEIO } from "@/lib/servicos/types";
 import type {
+  BloqueioProprio,
+  MotivoBloqueio,
   Designacao,
   DesignacaoInput,
   InstrutorLogin,
@@ -172,31 +175,104 @@ export async function listarInstrutores() {
   };
 }
 
-/** Bloqueio manual: marca ou desmarca "ocupado" num dia do próprio login. */
-export async function alternarBloqueio(data: string) {
+const MAX_DIAS_FECHAMENTO = 92;
+
+const somaDia = (iso: string, n: number) => {
+  const d = new Date(`${iso}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+
+/** Fecha a agenda do próprio login de um dia a outro, com motivo e nota. O coordenador só enxerga "ocupado". */
+export async function fecharAgenda(input: { de: string; ate?: string; motivo: MotivoBloqueio; nota?: string }) {
   const profile = await getCurrentProfile();
   if (!profile) return { error: "Não autenticado." };
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return { error: "Data inválida." };
+
+  const reData = /^\d{4}-\d{2}-\d{2}$/;
+  const ate = input.ate || input.de;
+  if (!reData.test(input.de) || !reData.test(ate)) return { error: "Data inválida." };
+  if (ate < input.de) return { error: "A data final não pode ser antes da inicial." };
+  if (!MOTIVOS_BLOQUEIO.some((m) => m.id === input.motivo)) return { error: "Escolha o motivo." };
+
+  const dias: string[] = [];
+  for (let d = input.de; d <= ate; d = somaDia(d, 1)) {
+    dias.push(d);
+    if (dias.length > MAX_DIAS_FECHAMENTO) return { error: `Feche no máximo ${MAX_DIAS_FECHAMENTO} dias de uma vez.` };
+  }
 
   const supabase = await createClient();
-  const { data: existente } = await supabase
+  const { data: existentes, error: e1 } = await supabase
     .from("agenda_ocupacao")
-    .select("id")
+    .select("id, data")
     .eq("user_id", profile.id)
-    .eq("data", data)
     .eq("origem", "bloqueio")
-    .maybeSingle();
+    .in("data", dias);
+  if (e1) return { error: e1.message };
 
-  if (existente) {
-    const { error } = await supabase.from("agenda_ocupacao").delete().eq("id", existente.id);
-    if (error) return { error: error.message };
-    revalidar();
-    return { bloqueado: false };
+  const jaFechados = new Map((existentes ?? []).map((o) => [o.data as string, o.id as string]));
+  const faltam = dias.filter((d) => !jaFechados.has(d));
+  if (faltam.length) {
+    const { data: novos, error: e2 } = await supabase
+      .from("agenda_ocupacao")
+      .insert(faltam.map((data) => ({ user_id: profile.id, data, origem: "bloqueio" })))
+      .select("id, data");
+    if (e2) return { error: e2.message };
+    for (const o of novos ?? []) jaFechados.set(o.data as string, o.id as string);
   }
-  const { error } = await supabase.from("agenda_ocupacao").insert({ user_id: profile.id, data, origem: "bloqueio" });
-  if (error) return { error: error.message };
+
+  const { error: e3 } = await supabase.from("agenda_bloqueios_detalhe").upsert(
+    [...jaFechados.values()].map((ocupacao_id) => ({ ocupacao_id, user_id: profile.id, motivo: input.motivo, nota: input.nota?.trim() || null })),
+    { onConflict: "ocupacao_id" }
+  );
+  if (e3) return { error: e3.message };
+
   revalidar();
-  return { bloqueado: true };
+  return { fechados: dias.length };
+}
+
+/** Reabre um dia fechado pelo próprio login. */
+export async function reabrirDia(ocupacaoId: string) {
+  const profile = await getCurrentProfile();
+  if (!profile) return { error: "Não autenticado." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("agenda_ocupacao")
+    .delete()
+    .eq("id", ocupacaoId)
+    .eq("user_id", profile.id)
+    .eq("origem", "bloqueio")
+    .select("id");
+  if (error) return { error: error.message };
+  if (!data?.length) return { error: "Dia não encontrado." };
+  revalidar();
+  return { success: true };
+}
+
+/** Dias que o próprio login fechou no período, com motivo e nota. */
+export async function meusBloqueios(inicio: string, fim: string) {
+  const profile = await getCurrentProfile();
+  if (!profile) return { error: "Não autenticado.", data: [] as BloqueioProprio[] };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("agenda_ocupacao")
+    .select("id, data, agenda_bloqueios_detalhe(motivo, nota)")
+    .eq("user_id", profile.id)
+    .eq("origem", "bloqueio")
+    .gte("data", inicio)
+    .lte("data", fim)
+    .order("data", { ascending: true });
+  if (error) return { error: error.message, data: [] as BloqueioProprio[] };
+
+  type Detalhe = { motivo: MotivoBloqueio; nota: string | null };
+  return {
+    data: (data ?? []).map((o) => {
+      const raw = o.agenda_bloqueios_detalhe as Detalhe | Detalhe[] | null;
+      const det = Array.isArray(raw) ? raw[0] : raw;
+      return { id: o.id as string, data: o.data as string, motivo: det?.motivo ?? null, nota: det?.nota ?? null } as BloqueioProprio;
+    }),
+  };
 }
 
 // ============================================================
