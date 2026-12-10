@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fases do incêndio na sala de estar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de aula de brigada, didático e direto.
+   IDEA: a maquete isométrica da sala de estar do material SC Fire, onde o incêndio evolui fase a fase.
+   PICTURE: sala em corte com TV, rack, sofá, mesa e cortina; chamas, camada de fumaça e plano neutro.
+   COLOUR and TYPE: coral SC Fire, faixa verde-água com o nome da fase em coral, títulos vermelho-escuro; Montserrat.
+   LAYOUT: maquete grande à esquerda, painel de leitura à direita, controles e curva embaixo; empilha no celular. */
+:root{color-scheme:light;--bg:#f3966d;--frame:#8cc4ae;--tit:#9b1c0c;--txt:#34484f;--card:#fbe4d6;--mon:#14232a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 Montserrat,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;color:var(--tit);text-transform:uppercase;letter-spacing:.02em;line-height:1.1}
+button{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:16px max(3vw,12px) 24px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:6px 20px;margin-bottom:10px}
+.top h1{font-size:clamp(22px,3vw,32px)}
+.top p{margin:4px 0 0;max-width:70ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+@media(max-width:860px){.stage{grid-template-columns:minmax(0,1fr)}}
+.scene{background:#fbeee6;border:6px solid var(--frame);border-radius:14px;overflow:hidden;position:relative}
+.room{position:relative;height:clamp(300px,42vw,470px)}
+.room canvas{position:absolute;inset:0;width:100%;height:100%}
+.band{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--frame);padding:6px 12px;min-height:46px}
+.band span{font-size:13px;color:#1f3a33;max-width:60ch}
+.band b{background:#f7d3c3;color:#f0643c;border-radius:10px;padding:4px 14px;font:800 clamp(18px,2.4vw,26px)/1.1 Montserrat,sans-serif;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px;background:#fbe4d6;border-top:1px solid #e9b9a3}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:2px solid var(--tit);background:#fff6f1;color:var(--tit);font-weight:700;cursor:pointer}
+.btn.on{background:var(--tit);color:#fff}
+.seg{display:inline-flex;border:2px solid var(--tit);border-radius:10px;overflow:hidden}
+.seg button{min-height:40px;padding:0 12px;border:0;background:#fff6f1;color:var(--tit);font-weight:700;cursor:pointer}
+.seg button.on{background:var(--tit);color:#fff}
+.lbl{font-size:12px;font-weight:700;text-transform:uppercase;color:var(--txt)}
+.chk{display:inline-flex;align-items:center;gap:6px;font-weight:600;min-height:44px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--tit)}
+#open{display:none;background:#e2372b;border-color:#e2372b;color:#fff}
+.read{background:var(--card);border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:start;border:3px solid var(--frame)}
+.read .k{font-size:12px;font-weight:700;text-transform:uppercase;opacity:.8}
+.read .v{font:800 26px/1 Montserrat,sans-serif;color:var(--tit)}
+.read .v small{font-size:13px;font-weight:600;color:var(--txt);margin-left:2px}
+.read .full{grid-column:1/-1}
+.phase h2{font-size:20px;margin-bottom:4px}
+.phase p{margin:0;font-size:14px}
+.sig{grid-column:1/-1;background:#fff6f1;border-left:5px solid var(--tit);border-radius:8px;padding:8px 10px;font-size:14px}
+.sig b{display:block;color:var(--tit);text-transform:uppercase;font-size:12px;margin-bottom:2px}
+.sig ul{margin:0;padding-left:18px}
+.alert{grid-column:1/-1;border-radius:8px;padding:8px 10px;font-size:14px;font-weight:600;color:#fff;background:#2f6b5a}
+.alert.bad{background:#b3200f}.alert.warn{background:#a8650a}
+.fig{position:relative;height:150px;margin-top:12px;background:#fbe4d6;border:3px solid var(--frame);border-radius:12px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.note{font-size:12px;margin:10px 0 0;opacity:.85}
+</style>
+<div class="wrap">
+  <div class="top">
+    <div><h1>Fases do incêndio na sala de estar</h1>
+    <p>Um curto na TV inicia o fogo. Deixe correr e veja as fases. Depois reinicie com a porta fechada e descubra o que acontece quando alguém a abre.</p></div>
+  </div>
+  <div class="stage">
+    <div class="scene">
+      <div class="room"><canvas id="cv" role="img" aria-label="Sala de estar em corte com o incêndio evoluindo"></canvas></div>
+      <div class="band"><span id="cap">Quando os quatro elementos se encontram, nasce o princípio de incêndio.</span><b id="ph">Ignição</b></div>
+      <div class="ctl">
+        <button class="btn on" id="play">❚❚ Pausar</button>
+        <div class="seg" role="group" aria-label="Velocidade"><button data-v="1" class="on">Normal</button><button data-v="3">Rápido</button></div>
+        <span class="lbl">Porta</span>
+        <div class="seg" role="group" aria-label="Porta"><button data-d="1" class="on">Aberta</button><button data-d="0">Fechada</button></div>
+        <button class="btn" id="open">Abrir a porta agora</button>
+        <label class="chk"><input type="checkbox" id="heat" checked> Transferência de calor</label>
+        <button class="btn" id="rst">↺ Reiniciar</button>
+      </div>
+    </div>
+    <aside class="read" aria-live="polite">
+      <div class="full phase"><h2 id="pt">Ignição</h2><p id="pd"></p></div>
+      <div><div class="k">Tempo</div><div class="v num" id="rT">0:00</div></div>
+      <div><div class="k">Teto</div><div class="v num" id="rC">20<small>°C</small></div></div>
+      <div><div class="k">Oxigênio</div><div class="v num" id="rO">21<small>%</small></div></div>
+      <div><div class="k">Plano neutro</div><div class="v num" id="rN">—<small>m</small></div></div>
+      <div class="sig" id="sig"></div>
+      <div class="alert" id="al"></div>
+    </aside>
+  </div>
+  <div class="fig"><canvas id="ch" role="img" aria-label="Curva de calor liberado ao longo do tempo"></canvas></div>
+  <p class="note">Modelo didático: tempos e temperaturas aproximados para mostrar a sequência das fases. Cada incêndio real depende do combustível, da ventilação e do ambiente.</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PH={
+ ign:['Ignição','Calor, combustível e oxigênio se encontram no curto da TV e a reação em cadeia começa. É aqui que o extintor resolve.','Quando os quatro elementos se encontram, nasce o princípio de incêndio.'],
+ cre:['Crescimento','O calor se espalha por condução, convecção e irradiação. A fumaça quente sobe, forma uma camada no teto e vai descendo.','Propagação aquecendo gradualmente o ambiente. A fumaça desce e marca o plano neutro.'],
+ ilv:['Incêndio limitado pela ventilação','Com a porta fechada, o oxigênio acaba antes do combustível. O fogo diminui, mas a sala fica cheia de gases quentes prontos para queimar.','Pouca chama, muita fumaça e calor. Não abra a porta.'],
+ des:['Desenvolvimento completo','Depois do flashover, tudo o que pode queimar está queimando. O calor liberado chega ao máximo. Ninguém sobrevive dentro do cômodo.','Ignição súbita generalizada: todo o ambiente em chamas.'],
+ dim:['Diminuição','O combustível acaba e o fogo passa a ser limitado pelo que resta para queimar. O calor cai, mas a estrutura segue quente e pode reacender.','Incêndio limitado pelo combustível: o calor diminui por falta de material.']};
+const ITEMS=[ // x,y,z,w,d,h,cor,ignição(°C)
+ {n:'Rack',x:1,y:.3,z:0,w:3,d:1,h:1,c:'#6b4429',ig:260},
+ {n:'TV',x:1.5,y:.45,z:1,w:2,d:.25,h:1.4,c:'#1d1d1f',ig:0,src:1},
+ {n:'Cortina',x:.05,y:5.6,z:0,w:.25,d:1.2,h:4.2,c:'#8a5a3c',ig:300},
+ {n:'Mesa',x:3.6,y:3.2,z:0,w:2,d:1.5,h:.6,c:'#a8784e',ig:420},
+ {n:'Sofá',x:6.6,y:2.6,z:0,w:2.2,d:3.6,h:.85,c:'#ead9b5',ig:360},
+ {n:'Encosto',x:8.4,y:2.6,z:.85,w:.45,d:3.6,h:.9,c:'#dcc9a0',ig:360},
+ {n:'Planta',x:.6,y:7,z:0,w:.6,d:.6,h:.7,c:'#c9744b',ig:500}];
+let S;function reset(){S={t:0,F:.012,T:20,O:21,D:0,fuel:1,fo:false,ilv:false,pyro:0,bd:0,burn:ITEMS.map(i=>i.src?1:0),hist:[],door:S?S.door:1,phase:'ign',fbT:-1,bdT:-1};
+  $('open').style.display='none';}
+let run=true,spd=1;reset();
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'❚❚ Pausar':'▶ Continuar';$('play').classList.toggle('on',run)};
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{spd=+b.dataset.v;document.querySelectorAll('[data-v]').forEach(x=>x.classList.toggle('on',x===b))});
+function setDoor(v){if(v&&!S.door&&S.pyro>.3&&S.T>200){S.bd=1;S.bdT=S.t}S.door=v;document.querySelectorAll('[data-d]').forEach(x=>x.classList.toggle('on',+x.dataset.d===v))}
+document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>setDoor(+b.dataset.d));
+$('open').onclick=()=>setDoor(1);
+$('rst').onclick=()=>{reset();parts.length=0;if(!run)$('play').click()};
+
+function step(dt){ // dt em segundos simulados
+  S.t+=dt;
+  const oxy=Math.max(0,Math.min(1,(S.O-11)/9));
+  if(S.fuel>0){
+    if(!S.fo){S.F+=dt*0.0075*Math.sqrt(S.F)*oxy*(S.door?1:.9);
+      if(!S.door&&S.O<15)S.F=Math.max(.06,S.F-dt*0.004*(15-S.O)/4)}
+    else S.F+=(1-S.F)*Math.min(1,dt*.3);
+  }
+  const fuelCap=Math.min(1,S.fuel/.35);S.F=Math.min(S.F,fuelCap);
+  // oxigênio
+  if(S.door)S.O+=((21-7*S.F)-S.O)*Math.min(1,dt*.05);else S.O=Math.max(9,S.O-dt*.03*S.F*8);
+  // temperatura do teto
+  const Tt=20+880*Math.pow(S.F,.75)+(!S.door&&!S.fo?S.pyro*150:0);S.T+=(Tt-S.T)*Math.min(1,dt*.08);
+  // fumaça
+  const Dt=S.door?Math.min(.55,.1+S.F*.6):.97;S.D+=(Dt-S.D)*Math.min(1,dt*.012*(.5+S.F*3));
+  // gases não queimados (ILV)
+  if(!S.door&&S.O<16&&!S.fo)S.pyro=Math.min(1,S.pyro+dt*.004);else if(S.door)S.pyro=Math.max(0,S.pyro-dt*.05);
+  S.ilv=!S.door&&!S.fo&&S.O<16&&S.T>180;
+  // flashover
+  if(!S.fo&&S.door&&S.T>=600){S.fo=true;S.fbT=S.fbT<0?S.t:S.fbT}
+  if(S.bd>0){S.bd=Math.max(0,S.bd-dt*.06);if(!S.fo){S.fo=true}}
+  // combustível e itens
+  S.fuel=Math.max(0,S.fuel-dt*S.F*(S.fo?.0034:.0006));
+  ITEMS.forEach((it,i)=>{if(!S.burn[i]&&(S.fo||S.T>it.ig))S.burn[i]=.05;if(S.burn[i])S.burn[i]=Math.min(1,S.burn[i]+dt*.02)});
+  // fase
+  S.phase=S.fuel<.35&&S.fo?'dim':S.fo?'des':S.ilv?'ilv':S.F<.05?'ign':'cre';
+  if(S.hist.length===0||S.t-S.hist[S.hist.length-1].t>2)S.hist.push({t:S.t,F:S.F,p:S.phase});
+  if(S.t>900)run&&($('play').click());
+}
+
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+  const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
+const W=10,DD=8,HH=5;
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+const parts=[];
+
+function draw(){
+  const [x,Wd,Hd]=fit($('cv'));x.clearRect(0,0,Wd,Hd);
+  const s=Math.min(Wd/(W+DD)/0.92,Hd/((W+DD)*.5+HH)/1.02),c=Math.cos(Math.PI/6),sn=.5;
+  const ox=Wd/2-(W-DD)*c*s/2,oy=Hd*.08+HH*s;
+  const P=(X,Y,Z)=>[ox+(X-Y)*c*s,oy+(X+Y)*sn*s-Z*s];
+  const poly=(pts,f,st)=>{x.beginPath();pts.forEach((p,i)=>{const q=P(...p);i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1])});x.closePath();if(f){x.fillStyle=f;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=1;x.stroke()}};
+  const char=Math.min(1,(1-S.fuel)*1.4);
+  // paredes e piso
+  poly([[0,0,0],[W,0,0],[W,0,HH],[0,0,HH]],mix('#c9d6c2','#2a2622',char*.8));
+  poly([[0,0,0],[0,DD,0],[0,DD,HH],[0,0,HH]],mix('#b7c6b0','#252220',char*.8));
+  poly([[0,0,0],[W,0,0],[W,DD,0],[0,DD,0]],mix('#e8a77f','#3a2a22',char*.8));
+  for(let i=1;i<W;i++)poly([[i,0,0],[i,DD,0],[i,DD,0],[i,0,0]],null,'rgba(120,60,30,.18)');
+  // janela (parede esquerda)
+  poly([[0,2,1.5],[0,4.8,1.5],[0,4.8,4],[0,2,4]],S.phase==='ilv'?'#3b3530':mix('#d8eef6','#4a4038',char),'#7a6a5a');
+  // porta (parede do fundo)
+  if(S.door)poly([[6.6,0,0],[8.4,0,0],[8.4,0,3.8],[6.6,0,3.8]],'#2b1d16');else poly([[6.6,0,0],[8.4,0,0],[8.4,0,3.8],[6.6,0,3.8]],mix('#8a5a3c','#3a2418',char),'#4a3020');
+  if(S.door)poly([[8.4,0,0],[8.4,1.4,0],[8.4,1.4,3.8],[8.4,0,3.8]],mix('#9a6a48','#3a2418',char));
+  // tapete
+  x.beginPath();const rc=P(4.6,4,0.01);x.ellipse(rc[0],rc[1],2.6*c*s,1.5*s,0,0,7);x.fillStyle=mix('#e6d8c0','#2c2620',S.burn[3]?char:0);x.fill();
+  // itens (pintor)
+  const box=(it,col)=>{const{x:X,y:Y,z:Z,w,d,h}=it;
+    poly([[X,Y+d,Z],[X+w,Y+d,Z],[X+w,Y+d,Z+h],[X,Y+d,Z+h]],mix(col,'#000000',.18));
+    poly([[X+w,Y,Z],[X+w,Y+d,Z],[X+w,Y+d,Z+h],[X+w,Y,Z+h]],mix(col,'#000000',.32));
+    poly([[X,Y,Z+h],[X+w,Y,Z+h],[X+w,Y+d,Z+h],[X,Y+d,Z+h]],col)};
+  ITEMS.map((it,i)=>[it,i]).sort((a,b)=>(a[0].x+a[0].y)-(b[0].x+b[0].y)).forEach(([it,i])=>{
+    const col=mix(it.c,'#151210',S.burn[i]?Math.min(1,char*1.2):0);box(it,col);
+    if(it.n==='Planta'){const p=P(it.x+.3,it.y+.3,it.h+.5);x.fillStyle=mix('#4f8a4a','#2a2a22',S.burn[i]?char:0);[[-8,0],[8,-4],[0,-12],[-4,-6],[6,6]].forEach(([a,b])=>{x.beginPath();x.arc(p[0]+a*s/30,p[1]+b*s/30,9*s/30,0,7);x.fill()})}
+    if(it.n==='TV'&&S.phase==='ign'&&Math.random()<.5){const p=P(it.x+1.6,it.y+.3,it.z+.15);x.fillStyle='#ffe066';for(let k=0;k<5;k++){x.fillRect(p[0]+(Math.random()-.5)*14,p[1]+(Math.random()-.5)*10,2,2)}}
+  });
+  // prateleiras hexagonais
+  [[3,0,3.4],[3.7,0,3.9],[5.5,0,3]].forEach(([X,Y,Z])=>{const p=P(X,Y,Z);x.strokeStyle=mix('#f4efe6','#222',char);x.lineWidth=5*s/30;x.beginPath();for(let k=0;k<6;k++){const a=Math.PI/3*k;x.lineTo(p[0]+Math.cos(a)*16*s/30,p[1]+Math.sin(a)*16*s/30)}x.closePath();x.stroke()});
+  // chamas
+  const fl=[];ITEMS.forEach((it,i)=>{if(S.burn[i]&&S.fuel>0)fl.push([it,S.burn[i]])});
+  const intensity=S.fo?1:Math.min(1,S.F*2.2);
+  fl.forEach(([it,b])=>{const n=Math.round(2+b*intensity*5);for(let k=0;k<n;k++)if(Math.random()<.6)parts.push({X:it.x+Math.random()*it.w,Y:it.y+Math.random()*it.d,Z:it.z+it.h,v:.8+Math.random()*1.6*intensity,life:0,max:.5+intensity*.9,sz:.25+intensity*.5})});
+  if(S.fo&&S.fuel>.35)for(let k=0;k<6;k++)parts.push({X:Math.random()*W,Y:Math.random()*DD*.7,Z:HH*(1-S.D)+Math.random()*S.D*HH,v:.3,life:0,max:.6,sz:.5,roll:1});
+  if(S.bd>0){const dc=P(7.5,0,1.9);const r=(1-S.bd)*Hd*.6;const g=x.createRadialGradient(dc[0],dc[1],0,dc[0],dc[1],r+1);g.addColorStop(0,'rgba(255,240,150,.95)');g.addColorStop(.5,'rgba(255,120,30,.8)');g.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=g;x.beginPath();x.arc(dc[0],dc[1],r+1,0,7);x.fill()}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life+=.016;p.Z+=p.v*.03;if(p.life>p.max){parts.splice(i,1);continue}
+    const q=P(p.X,p.Y,Math.min(HH,p.Z)),u=p.life/p.max,r=p.sz*s*(1-u*.6);
+    const g=x.createRadialGradient(q[0],q[1],0,q[0],q[1],r);g.addColorStop(0,`rgba(255,${p.roll?150:220},80,${.9*(1-u)})`);g.addColorStop(1,'rgba(255,80,20,0)');x.fillStyle=g;x.beginPath();x.arc(q[0],q[1],r,0,7);x.fill()}
+  if(parts.length>700)parts.splice(0,parts.length-700);
+  // camada de fumaça
+  if(S.D>.02){const zt=HH*(1-S.D);const dark=Math.min(.92,.35+S.D*.55+(S.phase==='ilv'?.15:0));
+    poly([[0,0,zt],[W,0,zt],[W,0,HH],[0,0,HH]],`rgba(30,26,24,${dark})`);poly([[0,0,zt],[0,DD,zt],[0,DD,HH],[0,0,HH]],`rgba(30,26,24,${dark})`);
+    poly([[0,0,HH],[W,0,HH],[W,DD,HH],[0,DD,HH]],`rgba(30,26,24,${dark*.35})`);
+    poly([[W,0,zt],[W,DD,zt],[0,DD,zt],[0,0,zt]],`rgba(40,34,30,${dark*.35})`);
+    if(S.door&&S.phase!=='des'&&S.phase!=='dim'){x.setLineDash([8,6]);x.strokeStyle='#ff5a3a';x.lineWidth=2.5;const a=P(0,DD,zt),b=P(0,0,zt),cc=P(W,0,zt);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.lineTo(cc[0],cc[1]);x.stroke();x.setLineDash([]);
+      x.fillStyle='#ff5a3a';x.font=`800 ${Math.max(12,s*.5)}px Montserrat,sans-serif`;x.textAlign='center';const m=P(0,DD*.62,zt+.3);x.fillText('Plano neutro',m[0],m[1])}}
+  // transferência de calor
+  if($('heat').checked&&(S.phase==='cre'||S.phase==='ign')&&S.F>.03){x.font=`700 ${Math.max(11,s*.38)}px Montserrat,sans-serif`;x.textAlign='left';
+    const arrow=(a,b,col,t)=>{const p=P(...a),q=P(...b);x.strokeStyle=col;x.fillStyle=col;x.lineWidth=3;x.setLineDash([6,5]);x.lineDashOffset=-performance.now()/40;x.beginPath();x.moveTo(p[0],p[1]);x.lineTo(q[0],q[1]);x.stroke();x.setLineDash([]);const an=Math.atan2(q[1]-p[1],q[0]-p[0]);x.beginPath();x.moveTo(q[0],q[1]);x.lineTo(q[0]-10*Math.cos(an-.4),q[1]-10*Math.sin(an-.4));x.lineTo(q[0]-10*Math.cos(an+.4),q[1]-10*Math.sin(an+.4));x.fill();x.fillText(t,q[0]+6,q[1])};
+    arrow([2.5,.6,2.6],[2.5,.6,4.6],'#ffcf3a','convecção');arrow([3.2,.8,1.8],[6.5,3.5,1],'#ff7a2a','irradiação');arrow([1.2,.8,1],[.3,5.6,1.4],'#ffe066','condução')}
+}
+
+function chart(){const [x,Wd,Hd]=fit($('ch'));x.clearRect(0,0,Wd,Hd);
+  const pl=46,pr=12,pt=14,pb=24,tmax=Math.max(600,S.t);const X=t=>pl+t/tmax*(Wd-pl-pr),Y=f=>pt+(1-f)*(Hd-pt-pb);
+  const col={ign:'#f7d3c3',cre:'#f5b89a',ilv:'#9aa3a6',des:'#e2372b',dim:'#b8a39a'};
+  for(let i=1;i<S.hist.length;i++){const a=S.hist[i-1],b=S.hist[i];x.fillStyle=col[b.p];x.globalAlpha=.35;x.fillRect(X(a.t),pt,X(b.t)-X(a.t)+1,Hd-pt-pb);x.globalAlpha=1}
+  x.strokeStyle='#9b1c0c';x.lineWidth=3;x.beginPath();S.hist.forEach((h,i)=>{i?x.lineTo(X(h.t),Y(h.F)):x.moveTo(X(h.t),Y(h.F))});x.lineTo(X(S.t),Y(S.F));x.stroke();
+  x.fillStyle='#34484f';x.font='600 12px Montserrat,sans-serif';x.textAlign='left';x.fillText('Calor liberado',pl,pt-2);
+  x.textAlign='center';for(let m=0;m<=tmax/60;m+=Wd<520?5:2)x.fillText(m+' min',X(m*60),Hd-6);
+  x.save();x.translate(14,Hd/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText('fogo',0,0);x.restore()}
+
+function ui(){const p=PH[S.phase];$('ph').textContent={ign:'Ignição',cre:'Crescimento',ilv:'ILV',des:'Desenv. completo',dim:'Diminuição'}[S.phase];$('pt').textContent=p[0];$('pd').textContent=p[1];$('cap').textContent=p[2];
+  const mm=Math.floor(S.t/60),ss=Math.floor(S.t%60);$('rT').textContent=mm+':'+String(ss).padStart(2,'0');
+  $('rC').innerHTML=Math.round(S.T)+'<small>°C</small>';$('rO').innerHTML=S.O.toFixed(0)+'<small>%</small>';
+  $('rN').innerHTML=(S.D>.05&&S.phase!=='des'&&S.phase!=='dim'&&S.door?(2.7*(1-S.D)).toFixed(1).replace('.',','):'—')+'<small>m</small>';
+  $('open').style.display=!S.door&&S.T>150?'inline-block':'none';
+  const sig={ign:['Ainda dá para combater',['Foco pequeno e localizado','Use o extintor certo: TV ligada é classe C','Desligue a energia']],
+   cre:['O que observar',['Fumaça descendo do teto','Calor aumentando no alto do ambiente','Abaixe-se: o ar respirável fica perto do chão']],
+   ilv:['Sinais indicativos',['Fumaça espessa e densa','Portas e janelas superaquecidas','Vidros escurecidos ou rachados','Pouca chama visível, chamas dançantes']],
+   des:['Flashover',['Todo o ambiente em chamas','Calor radiante da fumaça incendeia tudo','Não há sobrevivência no cômodo']],
+   dim:['Atenção',['Fogo limitado pelo combustível','Estrutura quente e risco de colapso','Possibilidade de reignição']]}[S.phase];
+  $('sig').innerHTML='<b>'+sig[0]+'</b><ul>'+sig[1].map(s=>'<li>'+s+'</li>').join('')+'</ul>';
+  const a=$('al');let c='',t='';
+  if(S.bdT>=0&&S.t-S.bdT<40){c='bad';t='Backdraft! O oxigênio entrou de uma vez nos gases quentes acumulados.'}
+  else if(S.phase==='ign'){t='Brigada: este é o momento de agir com o extintor.'}
+  else if(S.phase==='cre'){c='warn';t=S.T>400?'Flashover iminente: saia e feche a porta.':'Princípio de incêndio crescendo: combate só se for seguro, com rota de fuga às costas.'}
+  else if(S.phase==='ilv'){c='bad';t='Não abra a porta: entrar ar agora pode provocar um backdraft.'}
+  else if(S.phase==='des'){c='bad';t='Situação para o Corpo de Bombeiros (193). Isole a área e evacue.'}
+  else{c='warn';t='Não entre: a estrutura pode ceder e o fogo pode reacender.'}
+  a.className='alert '+c;a.textContent=t}
+
+let last=performance.now(),uiT=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(run){const sub=dt*10*spd;for(let i=0;i<4;i++)step(sub/4)}
+  draw();if(now-uiT>150){ui();chart();uiT=now}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

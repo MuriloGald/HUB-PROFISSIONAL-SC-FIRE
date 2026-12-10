@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onda de pressão arterial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínico, didático, preciso — sala de aula de emergência.
+   IDEA: um monitor multiparamétrico de beira-leito acoplado a uma artéria transparente.
+   PICTURE: artéria pulsando com hemácias avançando + traçado de PA invasiva com área sistólica sombreada.
+   COLOUR and TYPE: vermelho-sangue #c8102e dominante, monitor quase preto, acento âmbar de alarme; Barlow + Barlow Condensed nos números.
+   LAYOUT: cena grande no topo, leitura ao lado, controles abaixo; empilha no celular. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ef,#14100f);--ink:light-dark(#1d1716,#f1ebe8);--mut:light-dark(#6b605d,#a99d99);--card:light-dark(#fff,#1f1918);--line:light-dark(#e3dbd6,#332927);--red:#c8102e;--red2:light-dark(#9e0b23,#ff5a74);--mon:#0b0f0e;--amb:#ffb020;--ok:light-dark(#11795a,#4fd1a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.num{font-family:"Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{margin-bottom:14px}
+.top h1{font-size:clamp(30px,4.4vw,46px)}
+.top p{margin:6px 0 0;color:var(--mut);max-width:70ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.art{position:relative;height:clamp(180px,24vw,250px);background:linear-gradient(light-dark(#fff8f4,#1c1413),light-dark(#f5e9e3,#170f0e))}
+.mon{position:relative;height:clamp(210px,27vw,290px);background:var(--mon)}
+.art canvas,.mon canvas{position:absolute;inset:0;width:100%;height:100%}
+.dx{position:absolute;top:8px;right:8px;z-index:2;max-width:min(260px,46%);background:light-dark(rgba(255,255,255,.92),rgba(20,14,13,.9));border:1px solid var(--line);border-left:4px solid var(--c,#4fd1a0);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.12)}
+.dx b{display:block;font-size:14px;margin-bottom:4px}
+.dx ul{margin:0;padding-left:16px}.dx li{margin:1px 0}
+.dx em{display:block;margin-top:4px;font-style:normal;color:var(--mut);font-size:13px}
+.mx{position:absolute;top:8px;right:8px;z-index:2;max-width:min(270px,50%);background:rgba(16,24,22,.92);color:#e8f2ef;border:1px solid #22302c;border-left:4px solid var(--c,#4fd1a0);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.3}
+.mx b{display:block;font-size:14px;margin-bottom:4px}
+.mx div{margin:3px 0}.mx strong{color:var(--c,#4fd1a0)}.mx span{color:#b7c6c2}
+@media(max-width:520px){.mx{max-width:62%;padding:6px 8px}}
+@media(max-width:520px){.dx{max-width:58%;padding:6px 8px}.dx li:nth-child(n+5){display:none}}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-top:1px solid var(--line)}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 14px;border:0;background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.vol{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--mut);font-size:15px}
+.vol b{color:var(--ink);font-size:22px}
+/* painel de leitura */
+.read{background:var(--mon);color:#e8f2ef;border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.read .k{font-size:13px;color:#93a6a1}
+.read .v{font-size:30px;line-height:1;font-weight:600}
+.read .v small{font-size:14px;color:#93a6a1;font-weight:500;margin-left:3px}
+.read .big{grid-column:1/-1;border-bottom:1px solid #22302c;padding-bottom:10px}
+.read .big .v{font-size:clamp(44px,6vw,56px);color:#ff4d68}
+.meter{grid-column:1/-1}
+.meter .tr{height:12px;border-radius:6px;background:#1c2724;overflow:hidden;position:relative;margin-top:6px}
+.meter .fl{height:100%;background:linear-gradient(90deg,#c8102e,#ff5a74);border-radius:6px;transition:width .3s}
+.meter .ref{position:absolute;top:-3px;bottom:-3px;width:2px;background:#e8f2ef;left:50%}
+.alert{grid-column:1/-1;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4;background:#16211e;border-left:4px solid #4fd1a0}
+.alert.warn{border-color:var(--amb)}.alert.bad{border-color:#ff4d68}
+.alert b{display:block;font-size:16px;margin-bottom:2px}
+</style>
+<section class="band">
+<div class="wrap">
+  <div class="top">
+    <h1>Onda de pressão arterial</h1>
+    <p>A altura da onda é a pressão. A área vermelha da sístole, acima da linha da diastólica, representa o sangue empurrado para frente a cada batimento. Estreite a pressão de pulso e veja as hemácias quase pararem, mesmo com a PA média “aceitável”.</p>
+  </div>
+  <div class="stage">
+    <div class="scene">
+      <div class="art"><div class="dx" id="dx" aria-live="polite"></div><canvas id="cArt" role="img" aria-label="Artéria pulsando com hemácias empurradas para a direita"></canvas></div>
+      <div class="mon"><div class="mx" id="mx" aria-live="polite"></div><canvas id="cMon" role="img" aria-label="Curva de pressão arterial com área sistólica sombreada"></canvas></div>
+      <div class="bar">
+        <button class="btn" id="play">❚❚ Pausar</button>
+        <div class="seg" role="group" aria-label="Velocidade">
+          <button id="spN" class="on">Normal</button><button id="spL">Lento</button>
+        </div>
+        <button class="btn" id="ghost" title="Guarda o traçado atual em cinza para comparar">Fixar traçado</button>
+        <div class="vol">Sangue empurrado <b class="num" id="acc">0 mL</b><button class="btn" id="rst">Zerar</button></div>
+      </div>
+    </div>
+    <aside class="read" aria-live="polite">
+      <div class="big"><div class="k">PA (PAM)</div><div class="v num"><span id="rPA">120/80</span><small id="rPAM">(93)</small></div></div>
+      <div><div class="k">Pressão de pulso</div><div class="v num" id="rPP">40<small>mmHg</small></div></div>
+      <div><div class="k">FC</div><div class="v num" id="rFC">75<small>bpm</small></div></div>
+      <div><div class="k">Vol. sistólico*</div><div class="v num" id="rVS">70<small>mL</small></div></div>
+      <div><div class="k">Débito cardíaco*</div><div class="v num" id="rDC">5,3<small>L/min</small></div></div>
+      <div><div class="k">Índice de choque</div><div class="v num" id="rIC">0,63</div></div>
+      <div><div class="k">PP / PAS</div><div class="v num" id="rPR">33<small>%</small></div></div>
+      <div class="meter"><div class="k">Volume por batimento vs. normal (70 mL = linha)</div><div class="tr"><div class="fl" id="mVS"></div><div class="ref"></div></div></div>
+      <div class="alert" id="alert"></div>
+    </aside>
+  </div>
+</div>
+</section>
+
+<style>
+.ctl{background:light-dark(#efe6e1,#1a1413)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.presets .btn{background:var(--card)}
+.sl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.sl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sl{grid-template-columns:minmax(0,1fr)}}
+.s{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.s .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.s .h span{font-weight:600}
+.s .h .num{font-size:24px;color:var(--red2)}
+.s .row{display:flex;align-items:center;gap:6px;margin-top:6px}
+.s .row button{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+input[type=range]{flex:1;height:44px;accent-color:var(--red);background:transparent}
+.s p{margin:4px 0 0;font-size:13px;color:var(--mut);line-height:1.35}
+.note{font-size:13px;color:var(--mut);margin:14px 0 0}
+</style>
+<section class="band ctl">
+<div class="wrap">
+  <div class="presets" id="presets"></div>
+  <div class="sl" id="sliders"></div>
+  <p class="note">* Modelo didático: o volume sistólico é estimado como pressão de pulso × complacência arterial (método simplificado de contorno de pulso). Não substitui monitorização nem julgamento clínico.</p>
+</div>
+</section>
+
+<style>
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}}
+.ex h2{font-size:clamp(26px,3vw,34px);margin-bottom:14px}
+.ex h3{font-size:22px;margin-bottom:6px;color:var(--red2)}
+.ex p{margin:0 0 8px;max-width:65ch}
+.f{font-family:"Barlow Condensed",sans-serif;font-size:19px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px;display:inline-block;margin:4px 0 10px}
+</style>
+<section class="band">
+<div class="wrap">
+  <h2 style="font-size:clamp(26px,3vw,34px);margin-bottom:18px">A pressão de pulso conta o volume; a PAM conta a perfusão</h2>
+  <div class="ex">
+    <div>
+      <h3>Por que a área, e não a altura</h3>
+      <p>Cada sístole joga um volume na aorta. As artérias distendem e a pressão sobe da diastólica até a sistólica. Quanto maior esse volume, maior o “degrau” e maior a área da sístole acima da diastólica.</p>
+      <div class="f">VS ≈ (PAS − PAD) × complacência</div>
+      <p>Por isso 120/80 e 100/88 parecem próximas na PAM (93 × 92), mas a segunda empurra menos de um terço do sangue por batimento.</p>
+    </div>
+    <div>
+      <h3>Pressão convergente engana</h3>
+      <p>Na hipovolemia e no tamponamento, a vasoconstrição segura a diastólica alta enquanto o volume sistólico cai. A PA “parece normal”, a taquicardia compensa e o débito despenca em silêncio.</p>
+      <div class="f">Alerta: PP &lt; 25% da PAS</div>
+      <p>Olhe junto o índice de choque (FC ÷ PAS): acima de 0,9 sugere choque mesmo com PAS acima de 90.</p>
+    </div>
+    <div>
+      <h3>Cuidado com a artéria rígida</h3>
+      <p>Baixe a complacência (idoso, aterosclerose) e veja: a mesma pressão de pulso larga significa menos volume. Na sepse e na insuficiência aórtica, a pressão divergente vem com diastólica baixa, e é a diastólica baixa que ameaça a perfusão coronariana.</p>
+      <div class="f">PAM ≈ PAD + PP ÷ 3</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<script>
+{
+const S={pas:120,pad:80,fc:75,c:1.75};
+const lim={pas:[60,220],pad:[25,140],fc:[30,180],c:[0.6,3]};
+const defs=[
+ {k:'pas',n:'Pressão sistólica',u:'mmHg',st:1,d:'Pico da onda'},
+ {k:'pad',n:'Pressão diastólica',u:'mmHg',st:1,d:'Base da onda; tônus vascular'},
+ {k:'fc',n:'Frequência cardíaca',u:'bpm',st:1,d:'Batimentos por minuto'},
+ {k:'c',n:'Complacência arterial',u:'mL/mmHg',st:0.05,d:'Menor = artéria rígida (idoso)'}];
+const presets=[
+ ['Normal',{pas:120,pad:80,fc:75,c:1.75}],
+ ['Hipotensão proporcional',{pas:85,pad:50,fc:95,c:1.75}],
+ ['Convergente: hipovolemia compensada',{pas:100,pad:86,fc:125,c:1.75}],
+ ['Tamponamento',{pas:88,pad:76,fc:130,c:1.75}],
+ ['Divergente: sepse',{pas:110,pad:42,fc:118,c:1.75}],
+ ['Idoso, artéria rígida',{pas:160,pad:80,fc:70,c:0.9}]];
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>v.toFixed(d).replace('.',',');
+
+$('presets').innerHTML=presets.map((p,i)=>`<button class="btn" data-p="${i}">${p[0]}</button>`).join('');
+$('sliders').innerHTML=defs.map(d=>`<div class="s"><div class="h"><span>${d.n}</span><b class="num" id="v_${d.k}"></b></div>
+<div class="row"><button data-k="${d.k}" data-s="-1" aria-label="Diminuir ${d.n}">−</button>
+<input type="range" id="i_${d.k}" min="${lim[d.k][0]}" max="${lim[d.k][1]}" step="${d.st}" aria-label="${d.n}">
+<button data-k="${d.k}" data-s="1" aria-label="Aumentar ${d.n}">+</button></div><p>${d.d}</p></div>`).join('');
+
+function set(k,v){
+  v=Math.min(lim[k][1],Math.max(lim[k][0],+v));
+  S[k]=v;
+  if(k==='pas'&&S.pad>S.pas-5)S.pad=Math.max(lim.pad[0],S.pas-5);
+  if(k==='pad'&&S.pad>S.pas-5)S.pas=Math.min(lim.pas[1],S.pad+5);
+  sync();
+}
+function sync(){
+  for(const d of defs){$('i_'+d.k).value=S[d.k];$('v_'+d.k).textContent=(d.k==='c'?fmt(S.c,2):S[d.k])+' '+d.u}
+  const pp=S.pas-S.pad,pam=S.pad+pp/3,vs=pp*S.c,dc=vs*S.fc/1000,ic=S.fc/S.pas,pr=pp/S.pas*100;
+  $('rPA').textContent=S.pas+'/'+S.pad;$('rPAM').textContent='('+Math.round(pam)+')';
+  $('rPP').innerHTML=pp+'<small>mmHg</small>';$('rFC').innerHTML=S.fc+'<small>bpm</small>';
+  $('rVS').innerHTML=Math.round(vs)+'<small>mL</small>';$('rDC').innerHTML=fmt(dc,1)+'<small>L/min</small>';
+  $('rIC').textContent=fmt(ic,2);$('rPR').innerHTML=Math.round(pr)+'<small>%</small>';
+  $('rIC').style.color=ic>=1?'#ff4d68':ic>=0.9?'#ffb020':'';
+  $('rPR').style.color=pr<25?'#ff4d68':'';
+  $('mVS').style.width=Math.min(100,vs/140*100)+'%';
+  const a=$('alert');let cls='',t='',m='';
+  if(pr<25){cls='bad';t='Pressão de pulso convergente';m=`Só ${Math.round(vs)} mL por batimento. ${pam>=65?'A PAM de '+Math.round(pam)+' parece aceitável, mas':'E'} o fluxo real é baixo: pense em hipovolemia, tamponamento, choque cardiogênico.`}
+  else if(pam<65||S.pas<90){cls='bad';t='Hipotensão';m=`PAM ${Math.round(pam)} mmHg abaixo do alvo de perfusão. ${pp>=40?'O volume por batimento está preservado: avalie tônus vascular (vasodilatação).':'Volume e pressão baixos juntos.'}`}
+  else if(pp>60||pr>50){cls='warn';t='Pressão de pulso divergente';m=S.pad<50?`Diastólica de ${S.pad}: perfusão coronariana em risco. Sepse, insuficiência aórtica, anemia, tireotoxicose.`:'Comum na artéria rígida do idoso; nem sempre significa mais volume.'}
+  else if(ic>=0.9){cls='warn';t='Índice de choque elevado';m='PA preservada à custa de taquicardia. Reavalie perfusão periférica e lactato.'}
+  else{t='Padrão fisiológico';m=`${Math.round(vs)} mL por batimento, ${fmt(dc,1)} L/min.`}
+  a.className='alert '+cls;a.innerHTML='<b>'+t+'</b>'+m;
+  let dx,c;
+  if(pr<25){c='#ff4d68';dx=['Hipovolemia / hemorragia','Tamponamento cardíaco','Choque cardiogênico (IAM, IC)','Pneumotórax hipertensivo','TEP maciço','Estenose aórtica grave']}
+  else if(pam<65||S.pas<90){c='#ff4d68';dx=pp>=40?['Choque distributivo (sepse, anafilaxia)','Choque neurogênico','Sedação / anti-hipertensivo','Insuficiência adrenal']:['Desidratação','Hemorragia em evolução','Reação vasovagal','Sedação / anti-hipertensivo']}
+  else if(pp>60||pr>50){c='#ffb020';dx=S.pad<50?['Sepse (choque quente)','Insuficiência aórtica','Anafilaxia','Anemia grave','Tireotoxicose','Fístula arteriovenosa']:['Rigidez arterial (idoso)','HAS sistólica isolada','Hipertireoidismo','Bradicardia','HIC (tríade de Cushing)']}
+  else if(ic>=0.9){c='#ffb020';dx=['Hemorragia oculta','Sepse inicial','Febre','Dor / ansiedade','Desidratação']}
+  else{c='#4fd1a0';dx=null}
+  let mx;
+  if(pr<25)mx=[['Pré-carga baixa','hipovolemia, hemorragia'],['Bomba fraca','choque cardiogênico'],['Obstrução','tamponamento, pneumotórax, TEP, estenose aórtica']];
+  else if(pam<65||S.pas<90)mx=pp>=40?[['Pós-carga baixa (tônus ↓)','vasodilatação: sepse, anafilaxia, neurogênico, drogas']]:[['Pré-carga baixa','desidratação, sangramento'],['Tônus ↓','vasovagal, sedação']];
+  else if(pp>60||pr>50)mx=S.pad<50?[['Pós-carga baixa (tônus ↓)','sepse, anafilaxia, fístula AV'],['Refluxo','insuficiência aórtica'],['Alto débito','anemia, tireotoxicose']]:[['Complacência ↓','artéria rígida: a mesma ejeção vira pico mais alto']];
+  else if(ic>=0.9)mx=[['Compensação simpática','a FC sobe para manter a PA; procure a perda (pré-carga?)']];
+  else mx=null;
+  const mb=$('mx');mb.style.setProperty('--c',c);
+  mb.innerHTML=mx?'<b>Onde está o problema</b>'+mx.map(m=>'<div><strong>'+m[0]+'</strong> <span>→ '+m[1]+'</span></div>').join(''):'<b>Onde está o problema</b><span>Pré-carga, bomba e tônus equilibrados</span>';
+  const box=$('dx');box.style.setProperty('--c',c);
+  box.innerHTML=dx?'<b>Pense em</b><ul>'+dx.map(d=>'<li>'+d+'</li>').join('')+'</ul><em>Hipóteses, não diagnóstico</em>':'<b>Sem padrão de alerta</b><em>Mude a PA para ver hipóteses</em>';
+}
+document.addEventListener('input',e=>{const k=e.target.id&&e.target.id.slice(2);if(e.target.id.startsWith('i_'))set(k,e.target.value)});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k){const d=defs.find(x=>x.k===b.dataset.k);set(d.k,+(S[d.k]+b.dataset.s*d.st).toFixed(2))}
+  if(b.dataset.p){Object.assign(S,presets[+b.dataset.p][1]);sync();
+    document.querySelectorAll('[data-p]').forEach(x=>x.classList.toggle('on',x===b))}});
+
+let run=true,spd=1,t=0,acc=0,ghost=null;
+$('play').onclick=()=>{run=!run;$('play').textContent=run?'❚❚ Pausar':'▶ Continuar'};
+$('spN').onclick=()=>{spd=1;$('spN').classList.add('on');$('spL').classList.remove('on')};
+$('spL').onclick=()=>{spd=0.3;$('spL').classList.add('on');$('spN').classList.remove('on')};
+$('rst').onclick=()=>{acc=0};
+$('ghost').onclick=()=>{ghost=ghost?null:{...S};$('ghost').textContent=ghost?'Soltar traçado':'Fixar traçado';$('ghost').classList.toggle('on',!!ghost)};
+
+// forma da onda: retorna fração 0..1 entre PAD e PAS
+function shape(tp,T){
+  const Ts=Math.min(0.45*T,0.37*Math.sqrt(T));
+  if(tp<Ts){const u=tp/Ts;
+    if(u<0.28)return Math.sin(Math.PI/2*u/0.28);
+    if(u<0.9){const w=(u-0.28)/0.62;return 1-0.42*(1-Math.cos(Math.PI*w))/2}
+    return 0.58-0.08*Math.sin(Math.PI*(u-0.9)/0.1)}
+  const v=(tp-Ts)/(T-Ts),k=2.4;
+  const notch=v<0.08?0.06*Math.sin(Math.PI*v/0.08):0;
+  return 0.58*(Math.exp(-k*v)-Math.exp(-k))/(1-Math.exp(-k))+notch;
+}
+const Tof=p=>60/p.fc, Tsof=p=>Math.min(0.45*Tof(p),0.37*Math.sqrt(Tof(p)));
+const P=(tt,p)=>{const T=Tof(p);const tp=((tt%T)+T)%T;return p.pad+(p.pas-p.pad)*shape(tp,T)};
+// fluxo normalizado: integral por batimento = 1
+function flow(tt,p){const T=Tof(p),Ts=Tsof(p);const tp=((tt%T)+T)%T;
+  const g=tp<Ts?Math.sin(Math.PI*tp/Ts):0.02;const I=2*Ts/Math.PI+0.02*(T-Ts);return g/I}
+
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
+
+const cells=Array.from({length:110},()=>({x:Math.random(),y:Math.random()*1.6-0.8,s:0.7+Math.random()*0.5}));
+const dark=()=>matchMedia('(prefers-color-scheme: dark)').matches&&document.documentElement.dataset.theme!=='light'||document.documentElement.dataset.theme==='dark';
+
+function drawArt(){
+  const [x,W,H]=fit($('cArt'));x.clearRect(0,0,W,H);
+  const x0=Math.min(90,W*0.16),x1=W-14,cy=H*0.52,L=x1-x0,pwv=L/0.35;
+  const rB=H*(0.12+0.06*S.pad/80),g=H*0.0045;
+  const R=xx=>rB+g*(P(t-(xx-x0)/pwv,S)-S.pad);
+  // parede
+  x.beginPath();for(let xx=x0;xx<=x1;xx+=3)x.lineTo(xx,cy-R(xx));for(let xx=x1;xx>=x0;xx-=3)x.lineTo(xx,cy+R(xx));x.closePath();
+  const gr=x.createLinearGradient(0,cy-rB*2,0,cy+rB*2);gr.addColorStop(0,'#ffd7dc');gr.addColorStop(.5,'#f6a3ae');gr.addColorStop(1,'#e57f8e');
+  x.fillStyle=dark()?'#4a1a20':gr;x.fill();x.lineWidth=5;x.strokeStyle='#b3263c';x.stroke();
+  // hemácias
+  const T=Tof(S);
+  for(const c of cells){const xx=x0+c.x*L,r=R(xx);
+    const cx=xx,cyy=cy+c.y*r*0.75;
+    x.beginPath();x.ellipse(cx,cyy,6*c.s,4*c.s,0,0,7);x.fillStyle='#c8102e';x.fill();
+    x.beginPath();x.ellipse(cx,cyy,2.6*c.s,1.6*c.s,0,0,7);x.fillStyle='#8a0a1f';x.fill()}
+  // coração / ventrículo
+  const tp=((t%T)+T)%T,sys=tp<Tsof(S)?Math.sin(Math.PI*tp/Tsof(S)):0;
+  const hs=Math.min(34,x0*0.42)*(1-0.18*sys);const hx=x0*0.48;
+  x.save();x.translate(hx,cy);x.beginPath();
+  x.moveTo(0,hs*0.45);x.bezierCurveTo(-hs*1.3,-hs*0.3,-hs*0.55,-hs*1.2,0,-hs*0.45);x.bezierCurveTo(hs*0.55,-hs*1.2,hs*1.3,-hs*0.3,0,hs*0.45);
+  x.rotate(0);x.fillStyle='#c8102e';x.fill();x.restore();
+  x.fillStyle=dark()?'#f1ebe8':'#1d1716';x.font='600 13px Barlow,sans-serif';x.textAlign='center';
+  x.fillText('VE',hx,cy+hs*0.45+18);
+  x.textAlign='left';x.fillStyle=dark()?'#a99d99':'#6b605d';
+  x.fillText('Fluxo →  '+Math.round((S.pas-S.pad)*S.c)+' mL por batimento',x0+8,H-12);
+}
+
+function drawMon(){
+  const [x,W,H]=fit($('cMon'));x.fillStyle='#0b0f0e';x.fillRect(0,0,W,H);
+  const padL=40,padR=10,padT=14,padB=20,win=W<520?4:6;
+  const y=p=>padT+(H-padT-padB)*(1-p/200);
+  x.font='12px Barlow,sans-serif';x.textAlign='right';
+  for(let p=0;p<=200;p+=40){x.strokeStyle='#18231f';x.lineWidth=1;x.beginPath();x.moveTo(padL,y(p));x.lineTo(W-padR,y(p));x.stroke();
+    x.fillStyle='#5f726d';x.fillText(p,padL-6,y(p)+4)}
+  const tx=px=>t-win+(px-padL)/(W-padL-padR)*win;
+  // área sistólica
+  const Ts=Tsof(S),T=Tof(S);
+  x.fillStyle='rgba(255,64,90,.38)';
+  for(let px=padL;px<W-padR;px++){const tt=tx(px),tp=((tt%T)+T)%T;if(tp<Ts){const yy=y(P(tt,S));x.fillRect(px,yy,1,y(S.pad)-yy)}}
+  // fantasma
+  if(ghost){x.strokeStyle='rgba(200,215,210,.45)';x.setLineDash([5,4]);x.lineWidth=2;x.beginPath();
+    for(let px=padL;px<W-padR;px++)x.lineTo(px,y(P(tx(px),ghost)));x.stroke();x.setLineDash([])}
+  // linhas de referência
+  const ref=(v,c,l)=>{x.strokeStyle=c;x.setLineDash([4,4]);x.lineWidth=1;x.beginPath();x.moveTo(padL,y(v));x.lineTo(W-padR,y(v));x.stroke();x.setLineDash([]);
+    x.fillStyle=c;x.textAlign='left';x.fillText(l,padL+6,y(v)+14)};
+  ref(S.pad,'#ffb020','PAD '+S.pad);ref(S.pad+(S.pas-S.pad)/3,'#4fd1a0','PAM '+Math.round(S.pad+(S.pas-S.pad)/3));
+  // traçado
+  x.strokeStyle='#ff4d68';x.lineWidth=2.4;x.beginPath();
+  for(let px=padL;px<W-padR;px++)x.lineTo(px,y(P(tx(px),S)));x.stroke();
+  x.fillStyle='#ff4d68';x.textAlign='left';x.font='600 13px Barlow,sans-serif';
+  x.fillText('ART  mmHg',padL+6,padT+12);
+  x.fillStyle='#93a6a1';x.font='12px Barlow,sans-serif';
+  x.fillText('Área vermelha = sangue ejetado na sístole'+(ghost?'   · tracejado = traçado fixado':''),padL+6,H-5);
+}
+
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(run){const d=dt*spd;t+=d;
+    const f=flow(t,S),vs=(S.pas-S.pad)*S.c;acc+=vs*f*d;
+    for(const c of cells){const L=1;c.x+=0.0026*vs*f*d*(1-c.y*c.y*0.5);if(c.x>1){c.x-=1;c.y=Math.random()*1.6-0.8}}
+    $('acc').textContent=Math.round(acc).toLocaleString('pt-BR')+' mL'}
+  drawArt();drawMon();requestAnimationFrame(loop)}
+sync();document.querySelector('[data-p="0"]').classList.add('on');
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

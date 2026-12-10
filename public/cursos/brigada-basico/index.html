@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brigada de Incêndio — curso básico SC Fire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sala de treinamento de brigada, direto e firme, sem enfeite.
+   IDEA: o painel de sinalização de emergência: placas fortes, cores de segurança, leitura a 10 metros.
+   PICTURE: cada slide é uma placa 16:9; simuladores ocupam o slide inteiro e funcionam ali mesmo.
+   COLOUR and TYPE: azul-petróleo SC Fire de fundo, coral do material da empresa, vermelho de incêndio, amarelo de alerta; Barlow Condensed nos títulos, Barlow no texto.
+   LAYOUT: palco 16:9 centrado e medido em unidades do próprio palco; barra fina embaixo com progresso, módulo e controles. */
+:root{color-scheme:light;--bg:#f3966d;--frame:#8cc4ae;--tit:#9b1c0c;--txt:#34484f;--nav:#f3966d;--nav2:#0E2A3B;--ink:#f4f1ea;--mut:#5c6f74;--cor:#9b1c0c;--red:#b3200f;--yel:#8a5a00;--grn:#1f6b52;--card:#fbe4d6}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#050d13;color:var(--ink);font-family:Barlow,system-ui,sans-serif;overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#wrap{position:fixed;inset:0 0 44px 0;display:grid;place-items:center}
+#stage{position:relative;width:min(100vw,calc((100vh - 44px)*16/9));aspect-ratio:16/9;container-type:size;background:var(--bg);overflow:hidden;border:1.4cqh solid var(--frame);color:var(--txt);font-family:Montserrat,system-ui,sans-serif}
+.slide{position:absolute;inset:0;padding:5.5cqh 5cqw 6.5cqh;display:none;flex-direction:column;font-size:2.8cqh;line-height:1.35}
+.slide.on{display:flex;animation:in .35s ease}
+@keyframes in{from{opacity:0;transform:translateY(1.5cqh)}to{opacity:1;transform:none}}
+.tag{font:700 2.1cqh Montserrat,sans-serif;color:var(--txt);opacity:.85;text-transform:uppercase;letter-spacing:.06em;margin-bottom:1.2cqh}
+.slide h2{font:700 5.8cqh/1.1 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--tit);margin:0 0 3cqh;text-wrap:balance;max-width:92%}
+.slide p{margin:0 0 1.6cqh;max-width:80cqw}
+.lead{font-size:3.6cqh;line-height:1.35;color:var(--txt)}
+.mut{color:var(--mut)}
+.grid{display:grid;gap:2.4cqh 2cqw;flex:1;align-content:center}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.g5{grid-template-columns:repeat(5,1fr)}.g6{grid-template-columns:repeat(6,1fr)}.g6 .c h3{font-size:2.5cqh}.g6 .c{padding:2.6cqh 1.4cqw}
+.c{background:var(--card);box-shadow:0 .4cqh 1.2cqh rgba(120,40,10,.12);border-radius:1.6cqh;padding:3cqh 2.2cqw;border-top:.7cqh solid var(--c,var(--cor))}
+.c h3{font:700 3.3cqh/1.15 Montserrat,sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 1cqh;color:var(--c,var(--cor))}
+.c p,.c li{font-size:2.6cqh;margin:0;max-width:none;line-height:1.28}
+ul.b{margin:0;padding:0;list-style:none}
+ul.b li{position:relative;padding-left:2.8cqh;margin:0 0 1.4cqh}
+ul.b li::before{content:"";position:absolute;left:0;top:.75em;width:1cqh;height:1cqh;background:var(--c,var(--cor));border-radius:.2cqh}
+.big ul.b li{font-size:3.3cqh;margin-bottom:2cqh}
+.num{font:800 8cqh/1 Montserrat,sans-serif;color:var(--c,var(--tit))}
+.foot{position:absolute;left:5.5cqw;bottom:2.6cqh;font-size:2.4cqh;color:var(--mut)}
+.split{display:grid;grid-template-columns:1.05fr 1fr;gap:4cqw;flex:1;align-items:center}
+.pill{display:inline-block;padding:.5cqh 1.6cqh;border-radius:99px;background:rgba(155,28,12,.12);color:var(--tit);font-weight:600;font-size:2.5cqh;margin:0 .8cqh .8cqh 0}
+/* capa e seções */
+.capa{background:var(--bg);justify-content:center}
+.capa h1{font:800 11cqh/1 Montserrat,sans-serif;margin:0 0 2cqh;text-transform:uppercase;color:var(--tit)}
+.capa h1 b{color:#fff4ec}
+.sec{justify-content:center;background:linear-gradient(110deg,var(--bg) 0 60%,var(--frame) 60.1%)}
+.sec .mod{font:800 34cqh/.8 Montserrat,sans-serif;position:absolute;right:6cqw;bottom:5cqh;color:#fff}
+.sec h2{font-size:8cqh;max-width:55cqw}
+.sec .hrs{font:600 3cqh Montserrat,sans-serif;color:var(--txt)}
+.flame{position:absolute;right:7cqw;top:14cqh;width:30cqh;height:40cqh}
+/* timeline */
+.tl{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:1.4cqw;flex:1;align-items:start;align-content:center;position:relative;padding-top:4cqh}
+.tl::before{border-color:#000;content:"";position:absolute;left:0;right:0;top:calc(50% - var(--h,0px));display:none;height:.4cqh;background:rgba(255,255,255,.2)}
+.tl div{position:relative;padding-top:4cqh}
+.tl div::before{content:"";position:absolute;top:0;left:0;width:3cqh;height:3cqh;border-radius:50%;background:var(--tit);border:.6cqh solid #fbe4d6}
+.tl b{display:block;font:800 3.8cqh Montserrat,sans-serif;color:var(--tit)}
+.tl strong{display:block;font:700 2.5cqh/1.15 Montserrat,sans-serif;color:var(--txt);margin:.4cqh 0 .8cqh}
+.tl span{font-size:2.15cqh;color:var(--txt);display:block;line-height:1.3}
+/* simulador */
+.sim{padding:0;background:#fff}
+.sim .bar{position:absolute;left:0;right:0;top:0;height:6cqh;background:var(--tit);color:#fff;display:flex;align-items:center;gap:1.5cqw;padding:0 2cqw;z-index:2}
+.sim .bar b{font:700 3cqh "Barlow Condensed",sans-serif}
+.sim .bar span{font-size:2.1cqh;color:#ffd9c9}
+.sim iframe{position:absolute;left:0;right:0;bottom:0;top:6cqh;width:100%;height:94cqh;border:0;background:#fff}
+.sim .ph{position:absolute;inset:6cqh 0 0 0;display:grid;place-items:center;color:#556;font-size:2.4cqh}
+/* tabela */
+table.t{border-collapse:collapse;width:100%;font-size:2.5cqh;background:rgba(251,228,214,.55);border-radius:1cqh}
+table.t th{font:700 2.4cqh Montserrat,sans-serif;text-transform:uppercase;text-align:left;color:var(--tit);padding:1cqh 1.2cqw;border-bottom:.3cqh solid rgba(155,28,12,.4)}
+table.t td{padding:1.2cqh 1.2cqw;border-bottom:1px solid rgba(80,30,10,.15);vertical-align:top}
+table.t td:first-child{font-weight:700;white-space:nowrap}
+/* quote */
+.q{font:600 5cqh/1.25 Montserrat,sans-serif;color:var(--tit);max-width:78cqw;margin:0 0 2cqh;text-wrap:balance}
+.q::before{content:"“";color:var(--cor)}.q::after{content:"”";color:var(--cor)}
+</style>
+<div id="wrap"><div id="stage" aria-live="polite"></div></div>
+
+<style>
+#bar{position:fixed;left:0;right:0;bottom:0;height:44px;background:#071721;display:flex;align-items:center;gap:8px;padding:0 10px;font-size:14px;z-index:5}
+#bar button{height:34px;min-width:38px;padding:0 10px;border-radius:8px;border:1px solid #23485c;background:#0e2a3b;color:var(--ink);font:600 14px Barlow,sans-serif;cursor:pointer}
+#bar button:focus-visible{outline:2px solid var(--yel);outline-offset:1px}
+#prog{flex:1;height:6px;background:#173546;border-radius:3px;overflow:hidden;position:relative}
+#prog i{position:absolute;inset:0 auto 0 0;background:var(--cor);border-radius:3px;transition:width .25s}
+#where{color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34vw}
+#cnt{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:640px){#where{display:none}}
+#toc{position:fixed;inset:0;background:rgba(3,10,15,.94);z-index:10;display:none;overflow:auto;padding:28px max(4vw,16px)}
+#toc.on{display:block}
+#toc h2{font:800 34px "Barlow Condensed",sans-serif;margin:0 0 6px}
+#toc .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin-top:18px}
+#toc h3{font:700 22px "Barlow Condensed",sans-serif;margin:0 0 8px;color:var(--cor)}
+#toc a{display:block;color:var(--ink);text-decoration:none;padding:6px 8px;border-radius:6px;font-size:15px}
+#toc a:hover,#toc a:focus-visible{background:#143649;outline:none}
+#toc a small{color:var(--mut);margin-right:6px;font-variant-numeric:tabular-nums}
+#black{position:fixed;inset:0;background:#000;z-index:20;display:none}
+</style>
+<div id="bar">
+  <button id="bToc" title="Sumário (S)">☰ Sumário</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Slide anterior">◀</button>
+  <button id="bNext" title="Próximo (→)" aria-label="Próximo slide">▶</button>
+  <span id="cnt"></span>
+  <div id="prog"><i></i></div>
+  <span id="where"></span>
+  <button id="bFs" title="Tela cheia (F)">⛶</button>
+</div>
+<nav id="toc" aria-label="Sumário"><h2>Sumário</h2><div class="mut">Toque num slide para ir até ele. Esc fecha.</div><div class="cols" id="tocCols"></div></nav>
+<div id="black" title="Tela preta (B)"></div>
+
+<script>
+{
+const FLAME='<svg class="flame" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 2C34 18 50 26 50 48a20 20 0 0 1-40 0c0-10 6-16 10-20 0 8 4 12 8 13-2-14 2-28 2-39z" fill="#ff7a59"/><path d="M30 34c3 8 10 12 10 21a10 10 0 0 1-20 0c0-6 4-9 6-11 0 4 2 6 4 6-1-6-1-11 0-16z" fill="#f2b705"/></svg>';
+const ul=(a,c)=>`<ul class="b"${c?` style="--c:${c}"`:''}>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const cards=(n,a)=>`<div class="grid g${n}">${a.map(x=>`<div class="c" style="--c:${x.c||'var(--cor)'}"><h3>${x.t}</h3>${Array.isArray(x.p)?ul(x.p,x.c):`<p>${x.p}</p>`}</div>`).join('')}</div>`;
+const M={0:['Abertura','var(--cor)'],1:['Módulo 1 · Incêndio','var(--red)'],2:['Módulo 2 · Primeiros socorros','#a3245c'],3:['Módulo 3 · Sistemas preventivos','var(--yel)'],4:['Encerramento','var(--cor)']};
+const S=[];const add=(m,title,html,cls='')=>S.push({m,title,html,cls});
+const HIDE={'extintor.html':'body > section:not(:first-of-type), .top p','circulacao-sanguinea.html':'footer, aside > section:nth-of-type(n+2), .lead','onda-pressao-arterial.html':'body > section:nth-of-type(3), .top p, .note','compressao-toracica.html':'body > section:nth-of-type(3), .top p, .note','ritmos-cardiacos.html':'body > section:nth-of-type(n+2), .top p, .what','fases-incendio.html':'.note, .top p','transferencia-calor.html':'.note'};
+const sim=(m,title,file,hint,hide)=>S.push({m,title,cls:'sim',sim:file,hide:hide||HIDE[file]||'',html:`<div class="bar"><b>Simulador · ${title}</b><span>${hint}</span></div><div class="ph">Carregando simulador…</div>`});
+
+/* ===== ABERTURA ===== */
+add(0,'Capa',`<div class="tag">SC Fire Engenharia &amp; Serviços</div><h1>Brigada de<br><b>incêndio</b></h1><p class="lead">Curso de brigadista orgânico · nível básico · 8 horas</p><p class="mut">Instrução Normativa 28 do CBMSC</p>${FLAME}`,'capa');
+add(0,'Liberdade e responsabilidade',`<div class="tag">Para começar</div><p class="q">A liberdade é um direito que exige responsabilidade e segurança.</p><p class="lead mut">O brigadista é quem transforma o plano em atitude nos primeiros minutos de uma emergência.</p>`);
+add(0,'Instrutores',`<div class="tag">Quem conduz o treinamento</div><h2>Instrutores</h2>${cards(2,[
+ {t:'Murilo Augusto Galdino de Souza',p:['Coordenador pedagógico · bombeiro militar','Cursos de Formação de Soldados (2008), Cabos (2016) e Sargentos (2023)','Professor de cursos de bombeiro civil, brigadista e bombeiro comunitário','Pós-graduação em Gestão Estratégica de Negócios']},
+ {t:'Paulo Roberto Ramos',c:'var(--yel)',p:['Gestor de segurança corporativa e contra incêndio · bombeiro comunitário','Especialista em Segurança Corporativa e Segurança Contra Incêndio','Instrutor de brigada de incêndio e de segurança privada','Experiência em segurança desde 1996']}])}`);
+add(0,'Estrutura do treinamento',`<div class="tag">Visão geral</div><h2>Estrutura do treinamento</h2><div class="grid g3">
+ <div class="c" style="--c:var(--red)"><div class="num" style="--c:var(--red)">1</div><h3>Extinção de princípios de incêndio</h3><p>Teoria do fogo, classes, evolução do incêndio e extintores.</p><p class="pill" style="margin-top:1.4cqh">3 horas</p></div>
+ <div class="c" style="--c:#a3245c"><div class="num" style="--c:#a3245c">2</div><h3>Primeiros socorros</h3><p>Avaliação da cena, sinais vitais, OVACE, SBV com RCP e DEA, trauma e clínicos.</p><p class="pill" style="margin-top:1.4cqh">3 horas</p></div>
+ <div class="c" style="--c:var(--yel)"><div class="num">3</div><h3>Sistemas preventivos</h3><p>Hidrantes, alarme, iluminação, sinalização, saídas e plano de abandono.</p><p class="pill" style="margin-top:1.4cqh">2 horas</p></div></div>
+ <div class="foot">Carga horária total: 8 horas · brigadista orgânico</div>`);
+add(0,'Amparo legal',`<div class="tag">Brigada orgânica</div><h2>Por que a brigada existe: amparo legal</h2><div class="split"><div>${ul(['<b>Lei federal 13.425/17</b>: segurança contra incêndio em locais de reunião de público','<b>Portaria 3.214/78</b> do Ministério do Trabalho, com a <b>NR 23</b>','<b>Lei estadual 16.157/13</b>: poder de polícia do CBMSC','<b>Decreto estadual 1.957/13</b>, art. 1º','<b>IN 28 do CBMSC</b>: brigada de incêndio'])}</div><div class="c" style="--c:var(--yel)"><h3>Brigada de incêndio (BI)</h3><p>Equipe treinada para atuar na prevenção e na resposta a emergências em edificações. A legislação fala em <b>extinção de princípios de incêndio</b> para deixar claro o tamanho do fogo que cabe à brigada orgânica combater.</p></div></div>`);
+add(0,'Atuação da brigada',`<div class="tag">Brigada de incêndio</div><h2>Atuação ativa e passiva</h2>${cards(2,[
+ {t:'Atuação ativa',c:'var(--red)',p:['Usar os sistemas operáveis: extintores, hidrantes e mangueiras','Combater diretamente o princípio de incêndio','Inspecionar periodicamente alarmes, sprinklers e sistemas automáticos']},
+ {t:'Atuação passiva: construir o processo',c:'var(--yel)',p:['Contratar responsável técnico credenciado','Designar formalmente o coordenador da brigada','Elaborar o Plano de Implantação da Brigada (PIBI)','Montar o organograma, selecionar e capacitar brigadistas','Disponibilizar EPI e comunicação']}])}`);
+add(0,'Organograma',`<div class="tag">IN 28 · arts. 21 a 23</div><h2>Organograma da brigada</h2><div class="split"><div>${ul(['<b>Coordenador da brigada</b>: liga com o CBMSC e arquiva documentos por 5 anos','<b>Chefe de brigada</b>: quando há 3 ou mais brigadistas particulares por turno','<b>Líder</b>: em cada pavimento, bloco ou setor com mais de um brigadista orgânico','<b>Brigadistas</b> orgânicos e/ou particulares'])}<p class="mut" style="margin-top:2cqh">Se o responsável pelo imóvel não designar ninguém, ele mesmo responde pela brigada.</p></div>
+ <svg viewBox="0 0 400 260" style="width:100%;height:auto" aria-label="Organograma: coordenador, líderes por pavimento e brigadistas"><g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" text-anchor="middle">
+ <rect x="125" y="6" width="150" height="42" rx="8" fill="#9b1c0c"/><text x="200" y="33" font-size="17" fill="#ffffff">COORDENADOR</text>
+ ${[0,1,2].map(i=>{const x=20+i*130;return `<line x1="200" y1="48" x2="${x+50}" y2="98" stroke="#7a4a3a" stroke-width="2"/><rect x="${x-6}" y="98" width="112" height="34" rx="7" fill="#f2b705"/><text x="${x+50}" y="120" font-size="14" fill="#0E2A3B">LÍDER ${i+1}º PAV.</text>${[0,1,2].map(j=>`<line x1="${x+50}" y1="132" x2="${x+50}" y2="${150+j*36}" stroke="#7a4a3a" stroke-width="1.5"/><rect x="${x+8}" y="${150+j*36}" width="84" height="28" rx="6" fill="#fbe4d6" stroke="#c98a6e"/><text x="${x+50}" y="${169+j*36}" font-size="13" fill="#34484f">BRIGADISTA</text>`).join('')}`}).join('')}
+ </g></svg></div>`);
+add(0,'Prevenção e emergência',`<div class="tag">IN 28 · atribuições</div><h2>Antes e depois do sinistro</h2>${cards(2,[
+ {t:'Ações de prevenção · antes',c:'var(--grn)',p:['Avaliar os riscos existentes e conhecer o plano de emergência','Inspecionar periodicamente os sistemas de segurança','Relatar irregularidades','Treinar a população para o abandono (simulados), avisando o CBMSC antes']},
+ {t:'Ações de emergência · depois',c:'var(--red)',p:['Identificar a emergência e acionar o CBMSC (193)','Verificar o alarme, controlar o pânico e auxiliar no abandono','Combater o princípio de incêndio e prestar primeiros socorros','Cortar energia e gás · isolar e preservar o local para a perícia']}])}`);
+add(0,'Trabalho com o CBMSC',`<div class="tag">Trabalho em conjunto</div><h2>Quando o bombeiro militar chega</h2>${cards(4,[
+ {t:'Apresentar-se',p:'O chefe da brigada se apresenta ao bombeiro militar no atendimento, na fiscalização e na vistoria.'},
+ {t:'Informar',c:'var(--yel)',p:'Passar o que aconteceu, onde, quantas pessoas e o que já foi feito.'},
+ {t:'Isolar e preservar',c:'var(--red)',p:'Manter o local isolado e preservado para a perícia de incêndio ou explosão.'},
+ {t:'Ficar disponível',c:'var(--grn)',p:'Continuar à disposição para qualquer orientação ou ação solicitada.'}])}`);
+add(0,'Gestão de risco',`<div class="tag">Mentalidade</div><h2>O acidente acontece onde a prevenção falha</h2><div class="split"><div><p class="lead">Risco é a combinação de quatro forças:</p>${ul(['<b>Ameaça</b>: o que pode causar dano','<b>Vulnerabilidade</b>: o quanto estamos expostos','<b>Capacidade</b>: o que temos para responder','<b>Risco</b>: cresce com ameaça e vulnerabilidade e cai com capacidade'])}</div><div class="c" style="--c:var(--yel)"><h3>Princípio 90/10 (Stephen Covey)</h3><p>10% da vida é o que acontece; 90% é como reagimos ao que acontece. Nos segundos depois do imprevisto é que decidimos as consequências. A educação potencializa a prevenção.</p></div></div>`);
+add(0,'Fluxo da resposta',`<div class="tag">Organização da matéria</div><h2>Fluxo da resposta a uma emergência</h2>
+ <svg viewBox="0 0 1000 380" style="width:100%;flex:1" aria-label="Fluxograma da resposta"><g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700" text-anchor="middle" font-size="22">
+ ${[['Prontidão',['pessoas · treino','material'],10,180],['Alerta',['e entrosamento'],220,160],['Análise',['o que aconteceu? até onde vai?','o que posso fazer?'],410,230]].map(([a,b,x,w])=>`<rect x="${x}" y="14" width="${w}" height="94" rx="12" fill="#fbe4d6" stroke="#9b1c0c" stroke-width="3"/><text x="${x+w/2}" y="48" fill="#34484f" font-size="24">${a}</text>${b.map((t,i)=>`<text x="${x+w/2}" y="${74+i*20}" font-size="16" font-weight="500" fill="#5c6f74">${t}</text>`).join('')}`).join('')}
+ <polygon points="760,10 860,60 760,110 660,60" fill="#f2b705"/><text x="760" y="67" fill="#0E2A3B">Há emergência?</text>
+ <path d="M190 60h30M380 60h30M640 60h20" stroke="#7a4a3a" stroke-width="3"/>
+ <path d="M860 60h60v120" stroke="#7a4a3a" stroke-width="3" fill="none"/><text x="935" y="45" font-size="17" fill="#5c6f74">não</text>
+ <rect x="830" y="180" width="160" height="70" rx="12" fill="#fbe4d6"/><text x="910" y="222" font-size="18" fill="#34484f">Preservar a cena</text>
+ <path d="M760 110v60" stroke="#7a4a3a" stroke-width="3"/><text x="785" y="150" font-size="17" fill="#5c6f74">sim</text>
+ <rect x="600" y="170" width="200" height="70" rx="12" fill="#e2372b"/><text x="700" y="202" font-size="20" fill="#fff">Acionar recursos</text><text x="700" y="226" font-size="15" fill="#fff">193 · 192 · 190 · 199</text>
+ ${['Primeiros socorros','Cortar energia','Abandono','Isolar a área','Extinguir o princípio'].map((t,i)=>`<rect x="${20+i*150}" y="290" width="140" height="64" rx="10" fill="#fbe4d6" stroke="#c98a6e"/><text x="${90+i*150}" y="328" font-size="17" fill="#34484f">${t}</text>`).join('')}
+ <path d="M700 240v30H90v20M240 270v20M390 270v20M540 270v20M690 270v20" stroke="#7a4a3a" stroke-width="2" fill="none"/>
+ <rect x="800" y="290" width="180" height="64" rx="10" fill="#9b1c0c"/><text x="890" y="328" font-size="19" fill="#ffffff">Relatório e fim</text>
+ </g></svg>`);
+add(0,'Números de emergência',`<div class="tag">Acionamento</div><h2>Quem chamar</h2><div class="grid g4">
+ ${[['193','Bombeiros (CBMSC)','Incêndio, resgate, salvamento, vazamento de gás, choque elétrico','var(--red)'],['192','SAMU','Mal súbito, dor no peito, convulsão, intoxicação, inconsciente','#a3245c'],['190','Polícia Militar','Violência, segurança da cena','var(--cor)'],['199','Defesa Civil','Deslizamentos, desabamentos, desastres','var(--yel)']].map(([n,t,d,c])=>`<div class="c" style="--c:${c}"><div class="num" style="--c:${c}">${n}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div><div class="foot">Também: PRF 191 · CIATOX/SC para intoxicações</div>`);
+
+/* ===== MÓDULO 1 ===== */
+add(1,'Módulo 1',`<div class="tag">Módulo 1</div><h2>Extinção de princípios de incêndio</h2><p class="hrs">3 horas · teoria do fogo, classes, evolução e extintores</p><div class="mod">1</div>`,'sec');
+add(1,'Lições da história',`<div class="tag">Contexto histórico</div><h2>Cada norma nasceu de uma tragédia</h2><div class="tl" style="--n:7">
+ ${[['64 d.C.','Grande Incêndio de Roma','Ínsulas de madeira de 3 a 5 andares e ruelas estreitas espalharam o fogo pela cidade.'],['1911','Triangle Shirtwaist (NY)','146 mortos, a maioria mulheres imigrantes. Reformou códigos de incêndio e trabalho.'],['1961','Gran Circo Norte-Americano (Niterói)','Lona de algodão com parafina. Cerca de 500 mortos, 70% crianças.'],['1967',"L'Innovation (Bruxelas)",'323 mortos numa loja. Sprinklers e regras de evacuação na Europa.'],['1974','Edifício Joelma (SP)','Sem escada de emergência nem plano; hidrantes sem água. 181 mortos.'],['2013','Boate Kiss (Santa Maria)','Pirotecnia na espuma do teto, superlotação, sem saídas. 242 mortos.'],['2017','Grenfell Tower (Londres)','Fogo na geladeira subiu pelo revestimento. 72 mortos.']].map(([a,b,c])=>`<div><b>${a}</b><strong>${b}</strong><span>${c}</span></div>`).join('')}</div>`);
+add(1,'O que mudou no Brasil',`<div class="tag">Depois da Boate Kiss</div><h2>O que mudou</h2>${cards(3,[
+ {t:'Lei 13.425/2017',c:'var(--red)',p:['Brigadas obrigatórias em locais de grande circulação','Planos de emergência e evacuação','Fiscalização e penalidades mais duras']},
+ {t:'Normas técnicas',c:'var(--yel)',p:['Saídas de emergência mais rigorosas','Iluminação de emergência atualizada','IN 28 do CBMSC alinhada às diretrizes nacionais']},
+ {t:'O desafio',c:'var(--cor)',p:['A comoção depois do desastre tem prazo de validade','A fiscalização endureceu e depois afrouxou','Cultura de prevenção se mantém com POPs e treino']}])}`);
+add(1,'Fogo é processo',`<div class="tag">Teoria do fogo</div><h2>Fogo é um processo. E todo processo pode ser interrompido</h2><div class="split"><div><p class="lead">Fogo é a reação química de combustão entre um combustível e um comburente, liberando calor e luz.</p><p class="mut">A ferrugem no metal e o papel amarelado também são oxidação, só que lenta demais para virar fogo.</p></div><div class="c" style="--c:var(--red)"><h3>Incêndio não é fogo</h3><p>É o fogo fora de controle: deixa de ser útil e passa a ser ameaça, danificando bens e ferindo ou matando pessoas. Não é sobre definição, é sobre responsabilidade.</p></div></div>`);
+add(1,'Os quatro elementos',`<div class="tag">Teoria do fogo</div><h2>Os quatro elementos do fogo</h2><div class="split">
+ <svg viewBox="0 0 320 340" style="width:100%;max-height:68cqh" aria-label="Círculo do fogo: comburente, combustível, reação em cadeia e calor"><g font-family="Montserrat, sans-serif" font-weight="700" text-anchor="middle"><path d="M160,160 L53.9,53.9 A150,150 0 0 1 266.1,53.9 Z" fill="#26b99a" stroke="#f3966d" stroke-width="5"/><path d="M160,160 L266.1,53.9 A150,150 0 0 1 266.1,266.1 Z" fill="#f9a19a" stroke="#f3966d" stroke-width="5"/><path d="M160,160 L266.1,266.1 A150,150 0 0 1 53.9,266.1 Z" fill="#d7e86a" stroke="#f3966d" stroke-width="5"/><path d="M160,160 L53.9,266.1 A150,150 0 0 1 53.9,53.9 Z" fill="#d9573e" stroke="#f3966d" stroke-width="5"/><circle cx="160" cy="68" r="30" fill="#fff" stroke="#9b1c0c" stroke-width="3"/><text x="160" y="77" font-size="26" fill="#1f8fb5">O₂</text><text x="160" y="116" font-size="15" fill="#34484f">COMBURENTE</text><circle cx="252" cy="160" r="30" fill="#fff" stroke="#9b1c0c" stroke-width="3"/><path d="M252,142 c6,10 14,14 14,24 a14,14 0 0 1 -28,0 c0,-6 4,-9 6,-11 0,5 2,7 4,7 -1,-8 0,-14 4,-20z" fill="#e2372b"/><text x="252" y="208" font-size="15" fill="#34484f">COMBUSTÍVEL</text><circle cx="160" cy="252" r="30" fill="#fff" stroke="#9b1c0c" stroke-width="3"/><path d="M146,252 a14,14 0 0 1 24,-10" fill="none" stroke="#5c8a1f" stroke-width="3.5"/><path d="M174,252 a14,14 0 0 1 -24,10" fill="none" stroke="#5c8a1f" stroke-width="3.5"/><path d="M172,236 l0,7 -7,0" fill="none" stroke="#5c8a1f" stroke-width="3"/><path d="M148,268 l0,-7 7,0" fill="none" stroke="#5c8a1f" stroke-width="3"/><text x="160" y="300" font-size="15" fill="#34484f">REAÇÃO EM CADEIA</text><circle cx="68" cy="160" r="30" fill="#fff" stroke="#9b1c0c" stroke-width="3"/><path d="M56,174 q-6,-7 0,-14 q6,-7 0,-14" fill="none" stroke="#d9373e" stroke-width="3" stroke-linecap="round"/><path d="M68,174 q-6,-7 0,-14 q6,-7 0,-14" fill="none" stroke="#d9373e" stroke-width="3" stroke-linecap="round"/><path d="M80,174 q-6,-7 0,-14 q6,-7 0,-14" fill="none" stroke="#d9373e" stroke-width="3" stroke-linecap="round"/><text x="68" y="208" font-size="15" fill="#34484f">CALOR</text></g></svg>
+ <div>${ul(['<b>Combustível</b>: o que queima (sólido, líquido ou gás). Quanto mais fragmentado, mais rápido queima','<b>Comburente</b>: o oxigênio do ar (21%), que alimenta a combustão','<b>Calor</b>: a energia que inicia e mantém o fogo. Fontes de ignição: química, solar, nuclear, mecânica e elétrica','<b>Reação em cadeia</b>: o calor quebra o combustível em partículas que queimam e devolvem calor, fechando o ciclo'])}</div></div>`);
+add(1,'Métodos de extinção',`<div class="tag">Tire um elemento e o fogo para</div><h2>Métodos de extinção</h2>${cards(4,[
+ {t:'Resfriamento',c:'#c2412b',p:'Retira o <b>calor</b>, levando o combustível abaixo do ponto de ignição. A água é o agente clássico.'},
+ {t:'Abafamento',c:'#17806a',p:'Retira o <b>comburente</b>: cobre o fogo e impede a chegada de oxigênio.'},
+ {t:'Retirada do material',c:'#c4554d',p:'Retira o <b>combustível</b>: fechar o gás, afastar materiais, cortar a alimentação.'},
+ {t:'Quebra da reação em cadeia',c:'#5c7a12',p:'Interrompe o <b>ciclo químico</b>. É como age o pó químico.'}])}`);
+add(1,'Classes de incêndio',`<div class="tag">Classes de incêndio</div><h2>Conheça o combustível antes de escolher o agente</h2><div class="grid g6">
+ ${[['A','Sólidos','Papel, madeira, pano, borracha. Queima em superfície e profundidade e deixa brasa e cinza. Resfriamento.','#1f6b52'],['B','Inflamáveis','Líquidos, graxas e gases. Queima só na superfície, sem resíduo. Abafamento; espuma é o mais eficaz.','#8a5a00'],['C','Energizados','Equipamentos ligados. Risco de vida. Agentes que não conduzem: pó e CO₂. Sem energia, vira A ou B.','#1f5f8b'],['D','Metais','Magnésio, titânio, sódio, lítio. Altas temperaturas, reagem com água. Pó especial, areia ou grafite seco.','#6b3fa0'],['K','Óleos de cozinha','Óleos e gorduras de cozinhas comerciais. Parecem B, mas exigem agente próprio.','#9b1c0c'],['L','Baterias de lítio','Celulares, notebooks, veículos elétricos. Fuga térmica: liberam calor rápido, gases tóxicos e podem reacender.','#b3200f']].map(([l,t,d,c])=>`<div class="c" style="--c:${c}"><div class="num" style="--c:${c};font-size:11cqh">${l}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>`);
+add(1,'Classe C com cuidado',`<div class="tag">Classe C</div><h2>Energizado: primeiro a sua vida</h2><div class="split"><div>${ul(['Use agentes que <b>não conduzem</b> eletricidade: pó químico e CO₂','Desligue a energia: aí o incêndio vira classe A ou B','Cuidado com equipamentos que <b>guardam carga</b> mesmo desligados, como televisores','Isole a área, cuidado com escadas e com água empoçada'],'#1f5f8b')}</div><div class="c" style="--c:var(--red)"><h3>Nunca água em equipamento ligado</h3><p>A água conduz a corrente até quem está segurando o extintor ou a mangueira.</p></div></div>`);
+add(1,'Classe L · baterias de lítio',`<div class="tag">Classe L · baterias de lítio e veículos elétricos</div><h2>Classe L: a extinção do fogo não cessa a fuga térmica</h2><div class="grid g4">
+ ${[['Estágio 1','Anomalia térmica','Abuso, falha ou calor acima de 45 °C. O sistema de proteção (BMS) é ativado.','var(--yel)'],['Estágio 2','Descontrole térmico','Reações em cadeia geram calor, gases e pressão: a bateria estufa.','var(--cor)'],['Estágio 3','Fuga térmica','Ruptura, partículas acima de 1.200 °C, nuvem de gases tóxicos.','var(--red)'],['Estágio 4','Ignição ou explosão','Depende da velocidade de saída dos gases. Pode reacender por horas ou dias.','#6b3fa0']].map(([a,b,c,d])=>`<div class="c" style="--c:${d}"><span class="pill">${a}</span><h3>${b}</h3><p>${c}</p></div>`).join('')}</div>
+ <p class="mut" style="margin-top:2cqh">No veículo elétrico, o fogo pode começar embaixo do carro, com fumaça clara e reignição. Isole a área, use muita água para resfriar e não use espuma comum. Celular, notebook e powerbank: risco baixo, extintor resolve.</p>`);
+add(1,'Evolução do incêndio',`<div class="tag">Comportamento do fogo</div><h2>As fases do incêndio</h2>
+ <svg viewBox="0 0 1000 330" style="width:100%;flex:1" aria-label="Curva de calor ao longo das fases do incêndio"><g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="700">
+ <line x1="60" y1="290" x2="980" y2="290" stroke="#7a4a3a" stroke-width="2"/><line x1="60" y1="290" x2="60" y2="20" stroke="#7a4a3a" stroke-width="2"/>
+ <text x="70" y="30" font-size="18" fill="#5c6f74">calor</text><text x="975" y="315" font-size="18" fill="#5c6f74" text-anchor="end">tempo</text>
+ <path d="M60 285 C160 282 220 260 300 220 S420 140 470 70 C520 40 640 38 720 60 S900 240 980 280" fill="none" stroke="#9b1c0c" stroke-width="6"/>
+ <circle cx="470" cy="70" r="11" fill="#9b1c0c"/><text x="470" y="44" text-anchor="middle" font-size="20" fill="#9b1c0c">FLASHOVER</text>
+ ${[['Ignição',110],['Crescimento',320],['Desenvolvimento completo',600],['Diminuição',880]].map(([t,x])=>`<text x="${x}" y="318" text-anchor="middle" font-size="21" fill="#34484f">${t}</text>`).join('')}
+ <line x1="215" y1="40" x2="215" y2="290" stroke="#c98a6e" stroke-dasharray="6 6"/><line x1="470" y1="90" x2="470" y2="290" stroke="#c98a6e" stroke-dasharray="6 6"/><line x1="760" y1="40" x2="760" y2="290" stroke="#c98a6e" stroke-dasharray="6 6"/>
+ </g></svg><p class="mut">A brigada orgânica atua na ignição e no começo do crescimento: o princípio de incêndio.</p>`);
+add(1,'Transferência de calor',`<div class="tag">Crescimento</div><h2>Como o calor se espalha</h2>${cards(3,[
+ {t:'Condução',c:'var(--yel)',p:'Pelo contato direto. A forma de metal no forno queima na hora, o ar quente não: o metal conduz mais rápido.'},
+ {t:'Convecção',c:'var(--cor)',p:'Pelo ar quente e pela fumaça, que sobem, acumulam no teto e procuram saída.'},
+ {t:'Irradiação',c:'var(--red)',p:'Pelo calor que viaja à distância, como o do Sol, aquecendo materiais que nem foram tocados.'}])}<p class="mut" style="margin-top:2cqh">O calor sobe, a fumaça toma o ambiente e o incêndio pode passar despercebido até se intensificar.</p>`);
+sim(1,'Transferência de calor','transferencia-calor.html','Convecção, condução e irradiação: feche a porta e veja a fumaça descer');
+add(1,'Flashover e backdraft',`<div class="tag">Desenvolvimento completo</div><h2>Fenômenos que matam</h2>${cards(2,[
+ {t:'Flashover · ignição súbita generalizada',c:'var(--red)',p:['Com oxigênio entrando livre, o calor radiante da fumaça aquece tudo no ambiente','Todos os materiais atingem a ignição ao mesmo tempo','Depois dele, não há sobrevivência no cômodo']},
+ {t:'Backdraft · incêndio limitado pela ventilação',c:'var(--yel)',p:['Fumaça densa, portas e janelas superaquecidas','Vidros escurecidos ou rachados, pouca chama visível, chamas “dançantes”','Abrir a porta dá ar ao fogo e provoca uma explosão de fumaça']}])}`);
+sim(1,'Fases do incêndio na sala de estar','fases-incendio.html','Deixe correr com a porta aberta; depois reinicie com ela fechada e abra no ILV');
+add(1,'Tipos de extintor',`<div class="tag">Sistema preventivo por extintores</div><h2>Os três extintores portáteis</h2><table class="t"><tr><th>Agente</th><th>Classes</th><th>Como age</th><th>Carga</th><th>Alcance</th><th>Duração</th></tr>
+ <tr><td>Água pressurizada</td><td>A</td><td>Resfriamento. Não usar em líquidos inflamáveis nem em equipamentos elétricos</td><td>10 L</td><td>9 a 11 m</td><td>cerca de 60 s</td></tr>
+ <tr><td>Pó químico (PQS)</td><td>B e C</td><td>Quebra da reação em cadeia e abafamento, com uma nuvem de pó</td><td>1 a 12 kg</td><td>5 m</td><td>4 kg: 15 s · 12 kg: 25 s</td></tr>
+ <tr><td>Gás carbônico (CO₂)</td><td>B e C</td><td>Abafamento e resfriamento. Não danifica aparelhos delicados</td><td>2, 4 e 6 kg</td><td>2,5 m</td><td>25 s</td></tr></table>
+ <p class="mut" style="margin-top:2cqh">Extintores sobre rodas (carretas) carregam de 20 a 150 kg ou litros e exigem pelo menos dois operadores.</p>`);
+sim(1,'Como funciona o extintor','extintor.html','Puxe o pino, mire na base, segure o gatilho e veja o manômetro cair');
+add(1,'Modo de operação',`<div class="tag">Na hora do fogo</div><h2>P.A.A.V.</h2><div class="grid g4">
+ ${[['P','Puxe','o pino e rompa o lacre. Leve o extintor até perto do fogo antes de operá-lo.'],['A','Aponte','para a base do fogo, a uma distância segura e dentro do alcance do jato.'],['A','Aperte','o gatilho. Soltou, o jato para. No CO₂, segure o difusor pela manopla.'],['V','Varra','de um lado a outro, cobrindo a base. No CO₂ e no pó, em ziguezague.']].map(([l,t,d],i)=>`<div class="c" style="--c:${['var(--red)','var(--cor)','var(--yel)','var(--grn)'][i]}"><div class="num" style="--c:${['var(--red)','var(--cor)','var(--yel)','var(--grn)'][i]};font-size:12cqh">${l}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>`);
+add(1,'Instalação e inspeção',`<div class="tag">Extintores no dia a dia</div><h2>Instalação e inspeções</h2><div class="split"><div>${ul(['Visível, sinalizado e desobstruído','Fora de escadas, portas e rotas de fuga','Entre 20 cm e 1,60 m do piso','No máximo 15 a 20 m de caminhamento até um extintor','Lacre íntegro e manômetro na faixa verde'])}</div><table class="t"><tr><th>Quando</th><th>O que verificar</th></tr><tr><td>Semanal</td><td>Acesso, visibilidade e sinalização</td></tr><tr><td>Mensal</td><td>Bico e mangueira, manômetro, lacre e pino</td></tr><tr><td>Semestral</td><td>Peso do CO₂: abaixo de 90%, recarregar</td></tr><tr><td>Anual</td><td>Danos físicos e recarga</td></tr><tr><td>A cada 5 anos</td><td>Teste hidrostático</td></tr></table></div>`);
+add(1,'Erros que matam brigadistas',`<div class="tag">Segurança do brigadista</div><h2>O que não fazer</h2>${cards(4,[
+ {t:'Excesso de confiança',c:'var(--red)',p:'Achar-se invulnerável e se colocar em risco.'},
+ {t:'Entrar onde há chamas',c:'var(--cor)',p:'O fogo cresce e fecha a rota de fuga atrás de você.'},
+ {t:'Trabalhar sozinho',c:'var(--yel)',p:'Sem ninguém sabendo onde você está nem o que está acontecendo.'},
+ {t:'Pisar em produto',c:'#6b3fa0',p:'Evite contato com inflamáveis e nunca fique sobre poças.'}])}`);
+
+/* ===== MÓDULO 2 ===== */
+add(2,'Módulo 2',`<div class="tag">Módulo 2</div><h2>Primeiros socorros</h2><p class="hrs">3 horas · cena, sinais vitais, OVACE, SBV, trauma e clínicos</p><div class="mod">2</div>`,'sec');
+add(2,'O que são primeiros socorros',`<div class="tag">Visão geral · responsabilidade</div><h2>Primeiros socorros</h2><div class="split"><div><p class="lead">Assistência imediata a uma pessoa doente ou ferida até a chegada de ajuda profissional, incluindo o apoio emocional a quem viveu ou testemunhou um trauma.</p></div><div class="c" style="--c:#a3245c"><h3>Objetivo (Cruz Vermelha)</h3><p>Estabilizar a condição da pessoa, prevenir o agravamento e dar conforto até o atendimento especializado.</p><p class="mut" style="margin-top:1.4cqh">Primeiros socorros: leigos treinados, no local. Atendimento pré-hospitalar: socorristas profissionais, com transporte.</p></div></div>`);
+add(2,'Avaliação da cena',`<div class="tag">Segurança em primeiro lugar</div><h2>Tríade da avaliação da cena</h2>${cards(3,[
+ {t:'O que aconteceu?',c:'var(--yel)',p:'Analise a situação e identifique os riscos que fariam de você mais uma vítima.'},
+ {t:'Até onde pode evoluir?',c:'var(--cor)',p:'Se passar da sua capacidade de resposta, peça recursos adicionais: tipo, número e gravidade.'},
+ {t:'O que posso fazer?',c:'var(--grn)',p:'Sempre há algo a fazer: estabilizar, prevenir o agravamento e dar conforto.'}])}<div class="c" style="--c:#1f5f8b;margin-top:2cqh"><h3>Biossegurança</h3><p>Higienização, processos bem seguidos e EPI (luvas, máscara, óculos) contra agentes biológicos e químicos.</p></div>`);
+add(2,'Sequência de atendimento',`<div class="tag">Fundamentos</div><h2>A sequência do atendimento</h2><div class="grid g5">
+ ${[['1','Avaliação da cena','segurança, riscos, recursos'],['2','Impressão geral','o que salta aos olhos'],['3','Nível de consciência','AVDI: alerta, voz, dor, inconsciente'],['4','X-A-B-C-D','hemorragia grave, vias aéreas, respiração, circulação, neurológico'],['5','Avaliação secundária','sinais vitais e exame físico detalhado']].map(([n,t,d])=>`<div class="c" style="--c:#a3245c"><div class="num" style="--c:#a3245c">${n}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>`);
+add(2,'Sinais vitais',`<div class="tag">Avaliação secundária</div><h2>Sinais vitais</h2><div class="grid g4">
+ ${[['Respiração','12 a 20 movimentos por minuto no adulto. Observe o peito e o abdômen.'],['Pulso','60 a 100 bpm no adulto. Carotídeo ou radial.'],['Pressão arterial','Em torno de 120/80 mmHg. A diferença entre as duas diz quanto sangue é empurrado.'],['Temperatura','Pele fria e úmida pode indicar choque.']].map(([t,d],i)=>`<div class="c" style="--c:${['#1f5f8b','var(--red)','#a3245c','var(--yel)'][i]}"><h3>${t}</h3><p>${d}</p></div>`).join('')}</div><p class="mut" style="margin-top:2cqh">Se a pessoa respira normalmente e não há sinal de trauma, coloque-a em posição de recuperação.</p>`);
+sim(2,'Circulação e oxigenação do sangue','circulacao-sanguinea.html','Pequena e grande circulação · mude a frequência e simule exercício');
+sim(2,'Onda de pressão arterial','onda-pressao-arterial.html','Ajuste sistólica e diastólica · veja a pressão convergente esconder o choque');
+add(2,'OVACE',`<div class="tag">Obstrução de vias aéreas por corpo estranho</div><h2>OVACE: engasgo</h2>${cards(2,[
+ {t:'Leve: tosse e emite sons',c:'var(--yel)',p:['Não interferir','Acalmar e incentivar a tosse vigorosa','Observar o tempo todo']},
+ {t:'Grave: não tosse, não fala',c:'var(--red)',p:['Pergunte: “você está engasgado?”','Intervenha e acione o 193 ou 192','Adulto e criança: manobra subdiafragmática (Heimlich)','Lactente: tapotagem nas costas e compressões no peito','Ficou inconsciente: inicie a RCP']}])}`);
+add(2,'Os 4 passos que salvam vidas',`<div class="tag">Suporte básico de vida</div><h2>Os quatro passos que salvam vidas</h2><div class="grid g4">
+ ${[['1','Reconhecer a PCR','Não responde e não respira, ou respira de forma anormal (gasping).'],['2','Acionar','193 ou 192, e peça um DEA.'],['3','RCP de qualidade','Compressões fortes, rápidas e sem parar.'],['4','Desfibrilação rápida','O DEA o quanto antes.']].map(([n,t,d],i)=>`<div class="c" style="--c:${['var(--yel)','var(--cor)','var(--red)','#a3245c'][i]}"><div class="num" style="--c:${['var(--yel)','var(--cor)','var(--red)','#a3245c'][i]}">${n}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div><p class="mut" style="margin-top:2cqh">Sinais da parada: inconsciência, ausência de movimentos respiratórios e cianose nas extremidades.</p>`);
+add(2,'RCP',`<div class="tag">Reanimação cardiopulmonar</div><h2>Compressão de alta qualidade</h2><div class="split"><div class="big">${ul(['Vítima em superfície plana e rígida','Mãos no centro do peito, braços esticados','Profundidade de 5 a 6 cm','100 a 120 compressões por minuto','Deixe o tórax voltar por completo','Não pare, a menos que seja preciso'],'var(--red)')}</div><div class="c" style="--c:var(--red)"><h3>Respiração agônica é parada</h3><p>Inicie a RCP em quem não responde e não respira, ou respira de forma anormal. Gasping, lento e trabalhoso, é sinal de parada cardíaca.</p></div></div>`);
+sim(2,'Compressão torácica e perfusão','compressao-toracica.html','Inicie a RCP e faça uma pausa de 10 s: veja o sangue perder o embalo');
+sim(2,'Ritmos cardíacos na parada','ritmos-cardiacos.html','Alterne os ritmos, use o DEA e veja a chance de sobrevivência por minuto');
+sim(2,'Chance de sobrevivência','ritmos-cardiacos.html','Minutos sem atendimento × chegada do DEA com RCP de qualidade (Larsen, 1993)','body > section:not(#sobrevida)');
+add(2,'Sinais evidentes de morte',`<div class="tag">Quando não iniciar a RCP</div><h2>Sinais evidentes de morte</h2><div class="split"><div class="big">${ul(['<b>Livor mortis</b>: manchas arroxeadas nas partes mais baixas do corpo','<b>Rigor mortis</b>: rigidez do corpo','<b>Putrefação</b>','Lesões incompatíveis com a vida: decapitação, desmembramento, mutilação grave'],'#a3245c')}</div><div class="c" style="--c:var(--yel)"><h3>Na dúvida, reanime</h3><p>Fora desses sinais, inicie a RCP e acione o 193.</p></div></div>`);
+add(2,'Hemorragias',`<div class="tag">Trauma · tecido mole</div><h2>Controle de hemorragia</h2><div class="grid g4">
+ ${[['1','Exponha e pressione','Exponha o ferimento e aplique pressão manual direta.'],['2','Cubra','Curativo estéril e compressivo sobre a ferida.'],['3','Fixe','Atadura firme e confortável, sem pontas soltas e sem apertar demais. Deixe as extremidades à vista para checar a perfusão.'],['4','Torniquete','Se o sangramento em membro não para, torniquete. Mantenha a vítima em repouso e tranquila.']].map(([n,t,d])=>`<div class="c" style="--c:var(--red)"><div class="num" style="--c:var(--red)">${n}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div><p class="mut" style="margin-top:2cqh">Material de curativo: gaze, soro fisiológico, atadura, bandagem triangular, esparadrapo, micropore, tesoura e campo operatório.</p>`);
+add(2,'Ferimentos especiais',`<div class="tag">Trauma · tecido mole</div><h2>Ferimentos especiais</h2>${cards(3,[
+ {t:'Objeto encravado',c:'var(--red)',p:'Não retire. Estabilize no lugar.'},
+ {t:'Penetrante no tórax',c:'var(--cor)',p:'Ar entrando e saindo: curativo oclusivo com plástico.'},
+ {t:'Avulsão',c:'var(--yel)',p:'Não arranque partes penduradas. Controle o sangramento e cuide da contaminação.'},
+ {t:'Amputação',c:'#a3245c',p:'Controle a hemorragia. Envolva a parte em gaze estéril, em plástico limpo e fechado, refrigerado sem gelo direto, e leve junto.'},
+ {t:'Evisceração',c:'#6b3fa0',p:'Não lave nem recoloque os órgãos. Cubra com curativo estéril úmido e plástico. Esteja pronto para o vômito.'},
+ {t:'Contusão',c:'#1f5f8b',p:'Hematoma sem romper a pele: gelo protegido e imobilização.'}])}`);
+add(2,'Cabeça, pescoço e olhos',`<div class="tag">Trauma · tecido mole</div><h2>Cabeça, pescoço e olhos</h2>${cards(3,[
+ {t:'Cabeça e face',c:'var(--yel)',p:['Pressão direta, exceto se houver suspeita de TCE','Revise a boca: corpos estranhos e sangue','Mantenha as vias aéreas livres','Nariz: cabeça para frente e compressão do septo']},
+ {t:'Pescoço',c:'var(--red)',p:['Pressão direta e curativo oclusivo com plástico','Não comprima os dois lados','Suspeite de lesão cervical e de crânio']},
+ {t:'Olhos',c:'#1f5f8b',p:['Não comprima o olho','Gaze úmida e copo plástico sobre o olho','Estabilize objetos encravados','Cubra os dois olhos']}])}`);
+add(2,'Fratura',`<div class="tag">Lesões musculoesqueléticas</div><h2>Fratura, luxação ou entorse</h2><div class="split"><div><p class="lead">Fratura é a ruptura total ou parcial de um osso: <b>aberta</b>, quando a pele se rompe, ou <b>fechada</b>, quando não.</p></div><div>${ul(['Exponha o local, cortando a roupa','Controle hemorragias e cubra feridas, sem empurrar nem retirar fragmentos','Não alinhe e não tracione','Imobilize na posição encontrada','Tala pegando a articulação antes e a depois da lesão'],'#a3245c')}</div></div>`);
+add(2,'Emergências clínicas',`<div class="tag">Clínicos</div><h2>Emergências clínicas</h2>${cards(3,[
+ {t:'Crise convulsiva',c:'var(--yel)',p:['Disfunção elétrica cerebral: febre, infecção, intoxicação, TCE, estímulos visuais','Proteja a cabeça e não contenha os movimentos','Depois, lateralize e acompanhe o pós-ictal','Diferencie da crise conversiva, de origem emocional']},
+ {t:'AVC',c:'#1f5f8b',p:['Fala enrolada, boca torta, fraqueza de um lado do corpo','Acione o 192 e anote o horário de início','Lateralize se vomitar ou perder a consciência','Ataques isquêmicos transitórios não devem ser ignorados']},
+ {t:'Infarto agudo do miocárdio',c:'var(--red)',p:['Fluxo de sangue bloqueado para parte do coração','Dor no peito, suor frio, falta de ar','Repouso, acalme a vítima e acione o 192','Se parar, inicie a RCP e use o DEA']}])}`);
+
+/* ===== MÓDULO 3 ===== */
+add(3,'Módulo 3',`<div class="tag">Módulo 3</div><h2>Sistemas preventivos</h2><p class="hrs">2 horas · INs do CBMSC, hidrantes, alarme, rotas de fuga e abandono</p><div class="mod" >3</div>`,'sec');
+add(3,'Instruções normativas',`<div class="tag">CBMSC</div><h2>As instruções normativas que o brigadista precisa conhecer</h2><table class="t" style="font-size:2.45cqh"><tr><th>IN</th><th>Assunto</th><th>O que importa para a brigada</th></tr>
+ <tr><td>IN 01</td><td>Procedimentos e exigências</td><td>Classifica os imóveis por risco e define os sistemas exigidos</td></tr>
+ <tr><td>IN 03</td><td>Carga de incêndio</td><td>Baixo até 300, médio até 1.200, alto acima de 1.200 MJ/m²</td></tr>
+ <tr><td>IN 04</td><td>Manutenção</td><td>Extintores carregados e sinalizados, hidrantes livres, portas corta-fogo fechadas</td></tr>
+ <tr><td>IN 06 e 07</td><td>Extintores e hidrantes</td><td>Dois extintores por pavimento, até 1,60 m; o jato precisa alcançar qualquer ponto</td></tr>
+ <tr><td>IN 09 e 13</td><td>Saídas e sinalização</td><td>Rotas de fuga dimensionadas pela lotação e sinalizadas até a descarga</td></tr>
+ <tr><td>IN 11 e 12</td><td>Iluminação e alarme</td><td>Iluminação de emergência de 1 a 3 h; alarme do convencional ao algorítmico</td></tr>
+ <tr><td>IN 28 e 31</td><td>Brigada e plano de emergência</td><td>Quem faz o quê, simulados e divulgação do plano</td></tr></table>`);
+add(3,'Sistema hidráulico',`<div class="tag">IN 07 · sistema hidráulico preventivo</div><h2>Hidrantes e mangueiras</h2><div class="split"><div>${ul(['Reserva técnica de incêndio, bombas, tubulação, hidrantes de parede ou coluna','Mangueiras guardadas nos abrigos, aduchadas ou em zigue-zague','Transporte sob o braço, com a junta de união para frente e para baixo','Hidrante de recalque: por onde o CBMSC abastece a rede com o caminhão','Registro aberto, abrigo desobstruído, mangueiras na validade'],'var(--yel)')}</div>${cards(1,[{t:'Acessórios',c:'#1f5f8b',p:['<b>Agulheta</b>: jato sólido, mais limitado','<b>Esguicho regulável</b>: jato sólido, plano ou neblina','<b>Chave Storz</b>: acopla e desacopla as conexões']}])}</div>`);
+add(3,'Detecção e alarme',`<div class="tag">IN 12 · SDAI</div><h2>Detecção e alarme de incêndio</h2>${cards(3,[
+ {t:'Detectores automáticos',c:'var(--yel)',p:'Medem temperatura, fumaça ou chama e avisam a central no início do incêndio.'},
+ {t:'Acionador manual',c:'var(--red)',p:'A botoeira que qualquer pessoa aperta ao identificar uma emergência.'},
+ {t:'Central de alarme',c:'#1f5f8b',p:'Ativa ao mesmo tempo os alarmes de abandono de toda a edificação.'}])}<p class="mut" style="margin-top:2cqh">Do tipo 1, convencional, ao tipo 4, algorítmico: quanto mais avançado, mais fácil localizar o foco e menos alarmes falsos.</p>`);
+add(3,'Iluminação e sinalização',`<div class="tag">IN 11 e IN 13</div><h2>Ver o caminho e saber para onde ir</h2>${cards(2,[
+ {t:'Iluminação de emergência',c:'var(--yel)',p:['Acende na falta de energia, com autonomia de 1 a 3 horas','Em escadas, rampas, mudanças de direção e portas de saída','Junto aos equipamentos de combate e às áreas de resgate de PcD']},
+ {t:'Sinalização de abandono',c:'var(--grn)',p:['Placa de saída acima das portas, a até 10 cm da verga','Setas de orientação com a base a 1,80 m ou mais do piso','Em todas as mudanças de direção, escadas e saídas']}])}`);
+add(3,'Saídas de emergência',`<div class="tag">IN 09</div><h2>Saídas de emergência</h2><div class="split"><div>${ul(['Caminho sinalizado e protegido para abandonar rápido e com segurança','Portas, escadas, rampas, corredores, elevador de emergência e área de resgate','Dimensionadas pela lotação: população e largura','Portas corta-fogo sempre fechadas, para a fumaça não entrar na escada','Rotas desobstruídas, sem material armazenado'],'var(--grn)')}</div><div class="c" style="--c:var(--red)"><h3>Nunca use o elevador</h3><p>Pode faltar energia e você fica preso. A escada é a saída mais segura de um prédio.</p></div></div>`);
+add(3,'Plano de abandono',`<div class="tag">Plano de abandono da edificação</div><h2>Ao ouvir o alarme, saia</h2><div class="grid g3">
+ ${[['Mantenha a calma','Ao sair, desligue a energia e feche portas e janelas, sem trancar.'],['Em ordem','Em fila indiana, seguindo os orientadores. Não volte para buscar nada: nada vale mais que a vida.'],['Pelas escadas','Corrimão pelo lado direito, fechando as portas. Não pare entre os andares e siga as placas de saída.'],['Funcionários','Coordenam e levam clientes e visitantes até o ponto de encontro.'],['Ponto de encontro','Local amplo e seguro, fora da edificação. Ninguém sai dele.'],['Simulados','O plano só funciona se todos o conhecem e praticam. Avise o CBMSC antes.']].map(([t,d],i)=>`<div class="c" style="--c:${['var(--grn)','var(--yel)','var(--cor)','#1f5f8b','var(--red)','#6b3fa0'][i]}"><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>`);
+add(3,'Plano de emergência',`<div class="tag">IN 31</div><h2>Plano de emergência</h2>${cards(3,[
+ {t:'Documento',c:'var(--yel)',p:'Procedimentos que todos os ocupantes devem seguir, com programa de manutenção dos sistemas.'},
+ {t:'Planta de risco',c:'var(--red)',p:'Os riscos de incêndio e pânico indicados na planta baixa.'},
+ {t:'Planta de emergência',c:'var(--grn)',p:'A planta de risco somada às características da população: rotas, saídas e ponto de encontro.'}])}<p class="q" style="font-size:3.4cqh;margin-top:3cqh">Só uma população informada pode ter verdadeiro protagonismo em um sistema de segurança.</p>`);
+add(3,'Aconteceu aqui',`<div class="tag">Ocorrências na Grande Florianópolis</div><h2>Não é coisa de outro lugar</h2><div class="tl" style="--n:5">
+ ${[['2013','Mercado Público','Fogo num box à noite. O local funcionava sem projeto aprovado desde 2010.'],['2014','Shopping Itaguaçu','Princípio de incêndio na praça de alimentação e evacuação.'],['2016','Distribuidora em São José','Incêndio de grandes proporções; oito equipes do CBMSC.'],['2017','Shopping Iguatemi','Superaquecimento no duto de exaustão de uma churrasqueira.'],['2021','Supermercado no Campeche','Cerca de 50 bombeiros; uma pessoa atendida por inalar fumaça.']].map(([a,b,c])=>`<div><b>${a}</b><strong>${b}</strong><span>${c}</span></div>`).join('')}</div>`);
+
+/* ===== ENCERRAMENTO ===== */
+add(4,'Prática e avaliação',`<div class="tag">Hora da prática</div><h2>Prática e avaliação</h2>${cards(3,[
+ {t:'Combate a incêndio',c:'var(--red)',p:'Exercícios práticos com extintores e demonstração dos fenômenos do fogo.'},
+ {t:'SBV',c:'#a3245c',p:'RCP em manequins, uso do DEA de treinamento e simulador de engasgo.'},
+ {t:'Avaliação',c:'var(--yel)',p:'Avaliação das técnicas aprendidas e pesquisa de satisfação no AVA.'}])}`);
+add(4,'Obrigado',`<div class="tag">SC Fire Engenharia &amp; Serviços</div><h1>Obrigado<br><b>pela atenção</b></h1><div class="grid g4" style="flex:0;margin-top:3cqh">
+ ${[['Telefone','+55 48 99141-2186'],['E-mail','contato@scfire.com.br'],['Instagram','@sc.fire.engenharia'],['Site','scfire.com.br']].map(([a,b])=>`<div><div class="mut" style="font-size:1.9cqh">${a}</div><div style="font:700 2.6cqh Montserrat;color:var(--tit)">${b}</div></div>`).join('')}</div>${FLAME}`,'capa');
+
+/* ===== motor ===== */
+const st=document.getElementById('stage');
+st.innerHTML=S.map((s,i)=>`<section class="slide ${s.cls}" data-i="${i}" aria-label="${s.title}">${s.html}</section>`).join('');
+const els=[...st.children];let cur=0;
+function lockKeys(fr){try{const w=fr.contentWindow;w.addEventListener('keydown',e=>{const k=e.key;
+  if(k==='PageDown'||k==='PageUp'||(k==='ArrowRight'||k==='ArrowLeft')&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();k==='PageDown'||k==='ArrowRight'?go(cur+1):go(cur-1)}
+  else if(k==='Escape'){e.preventDefault();window.focus()}});}catch{}}
+function fitSim(f,hide){try{const d=f.contentDocument;const st=d.createElement('style');st.textContent=(hide?hide+'{display:none!important}':'')+'html,body{overflow:hidden!important}';d.head.appendChild(st);
+  const run=()=>{const b=d.body;if(!b)return;let z=1;b.style.transform='';b.style.width='';for(let k=0;k<4;k++){const h=d.documentElement.scrollHeight/ (k?z:1);const nz=Math.min(1,f.clientHeight/Math.max(1,b.scrollHeight));if(Math.abs(nz-z)<.005&&k)break;z=nz;b.style.transformOrigin='0 0';b.style.transform=z<1?'scale('+z+')':'';b.style.width=z<1?(100/z)+'%':''}};
+  run();setTimeout(run,400);setTimeout(run,1500);f.contentWindow.addEventListener('resize',run)}catch{}}
+function go(n){n=Math.max(0,Math.min(S.length-1,n));
+  const old=els[cur];if(old&&S[cur].sim&&n!==cur){const f=old.querySelector('iframe');if(f)f.remove();old.querySelector('.ph').style.display=''}
+  cur=n;els.forEach((e,i)=>e.classList.toggle('on',i===n));
+  if(S[n].sim){const e=els[n];if(!e.querySelector('iframe')){const f=document.createElement('iframe');f.src='sims/'+S[n].sim;f.title=S[n].title;f.onload=()=>{e.querySelector('.ph').style.display='none';lockKeys(f);fitSim(f,S[n].hide)};e.appendChild(f)}}
+  const m=M[S[n].m];document.getElementById('cnt').textContent=(n+1)+' / '+S.length;
+  document.getElementById('where').textContent=m[0]+' · '+S[n].title;document.querySelector('#prog i').style.width=((n+1)/S.length*100)+'%';
+  if(location.hash!=='#s'+(n+1))history.replaceState(null,'','#s'+(n+1));
+  try{localStorage.setItem('scf-curso-slide',n)}catch{}}
+// sumário
+document.getElementById('tocCols').innerHTML=Object.keys(M).map(k=>`<div><h3>${M[k][0]}</h3>${S.map((s,i)=>s.m==k?`<a href="#s${i+1}" data-go="${i}"><small>${i+1}</small>${s.sim?'▶ ':''}${s.title}</a>`:'').join('')}</div>`).join('');
+const toc=document.getElementById('toc'),black=document.getElementById('black');
+const tocT=v=>{toc.classList.toggle('on',v);if(v){const a=toc.querySelector(`[data-go="${cur}"]`);a&&a.focus()}};
+toc.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){e.preventDefault();go(+a.dataset.go);tocT(false)}});
+document.getElementById('bToc').onclick=()=>tocT(!toc.classList.contains('on'));
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+const fs=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch{}};
+document.getElementById('bFs').onclick=fs;
+black.onclick=()=>black.style.display='none';
+document.addEventListener('keydown',e=>{const k=e.key;
+  if(toc.classList.contains('on')){if(k==='Escape'||k==='s'||k==='S'){tocT(false);e.preventDefault()}return}
+  if(black.style.display==='block'){black.style.display='none';e.preventDefault();return}
+  if(['ArrowRight','PageDown',' ','Enter','ArrowDown'].includes(k)){if(k==='Enter'&&e.target.tagName==='BUTTON')return;e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp','ArrowUp','Backspace'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='s'||k==='S'){e.preventDefault();tocT(true)}
+  else if(k==='f'||k==='F')fs();
+  else if(k==='b'||k==='B'||k==='.'){black.style.display='block'}});
+let tx=null;st.addEventListener('touchstart',e=>{if(S[cur].sim)return;tx=e.touches[0].clientX},{passive:true});
+st.addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50)go(cur+(d<0?1:-1))});
+window.addEventListener('hashchange',()=>{const m=/^#s(\d+)$/.exec(location.hash);if(m&&+m[1]-1!==cur)go(+m[1]-1)});
+let start=0;const h=/^#s(\d+)$/.exec(location.hash);if(h)start=+h[1]-1;else{try{start=+(localStorage.getItem('scf-curso-slide')||0)}catch{}}
+go(start||0);
+}
+</script>
+</body>
+</html>

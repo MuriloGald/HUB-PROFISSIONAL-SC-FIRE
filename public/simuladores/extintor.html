@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como funciona o extintor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: didático e prático, treinamento de brigada.
+   IDEA: um extintor cortado ao meio, como peça de bancada de manutenção, ao lado de um foco de incêndio.
+   PICTURE: cilindro em corte com gás e agente, tubo sifão, manômetro, mangueira e jato até o fogo.
+   COLOUR and TYPE: vermelho de extintor dominante, chão grafite, laranja das chamas, verde/vermelho do manômetro; Barlow + Barlow Condensed.
+   LAYOUT: cena grande no topo com leitura ao lado, controles e passos abaixo, explicação no fim; empilha no celular. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ef,#14100f);--ink:light-dark(#1d1716,#f1ebe8);--mut:light-dark(#6b605d,#a99d99);--card:light-dark(#fff,#1f1918);--line:light-dark(#e3dbd6,#332927);--red:#c8102e;--red2:light-dark(#9e0b23,#ff5a74);--mon:#0b0f0e;--amb:#ffb020;--ok:#4fd1a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.num{font-family:"Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top h1{font-size:clamp(30px,4.4vw,46px)}
+.top p{margin:6px 0 14px;color:var(--mut);max-width:74ch}
+.row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.seg button{min-height:46px;padding:0 14px;border:0;background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
+.seg button.on{background:var(--red);color:#fff}
+.lbl{font-size:13px;color:var(--mut);font-weight:600}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.art{position:relative;height:clamp(300px,36vw,420px);background:linear-gradient(light-dark(#fff8f2,#1c1413) 70%,light-dark(#e7ddd5,#120d0c) 70%)}
+.art canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;border-top:1px solid var(--line)}
+.btn{min-height:46px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.on{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+#trig{min-width:190px}
+#trig.press{background:#8a0a1f;border-color:#8a0a1f}
+.dist{display:flex;align-items:center;gap:8px;flex:1 1 220px}
+.dist input{flex:1;height:44px;accent-color:var(--red)}
+.read{background:var(--mon);color:#e8f2ef;border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.read .k{font-size:13px;color:#93a6a1}
+.read .v{font-size:28px;line-height:1;font-weight:600}
+.read .v small{font-size:14px;color:#93a6a1;font-weight:500;margin-left:3px}
+.read .big{grid-column:1/-1;border-bottom:1px solid #22302c;padding-bottom:10px}
+.read .big .v{font-size:clamp(42px,6vw,54px)}
+.meter{grid-column:1/-1}
+.meter .tr{height:12px;border-radius:6px;background:#1c2724;overflow:hidden;margin-top:6px}
+.meter .fl{height:100%;border-radius:6px;background:linear-gradient(90deg,#ff8a1f,#ff4d3a)}
+.msg{grid-column:1/-1;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4;background:#16211e;border-left:4px solid var(--ok)}
+.msg.warn{border-color:var(--amb)}.msg.bad{border-color:#ff4d68}
+.msg b{display:block;font-size:16px;margin-bottom:2px}
+.pass{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(max-width:600px){.pass{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pass div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.pass div.ok{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.pass b{font-family:"Barlow Condensed",sans-serif;font-size:22px;color:var(--red2);display:block;line-height:1}
+.pass span{font-size:14px;color:var(--mut)}
+</style>
+<section class="band">
+<div class="wrap">
+  <div class="top">
+    <h1>Como funciona o extintor por dentro</h1>
+    <p>O gás comprimido fica em cima do agente extintor. Quando você aperta o gatilho, a válvula abre e o gás empurra o agente pelo tubo sifão até a mangueira, como a bomba de uma garrafa térmica de café empurra o café pelo tubinho até o bico.</p>
+  </div>
+  <div class="row">
+    <span class="lbl">Extintor</span>
+    <div class="seg" id="tipo" role="group" aria-label="Tipo de extintor"></div>
+    <span class="lbl">Fogo</span>
+    <div class="seg" id="classe" role="group" aria-label="Classe do fogo"></div>
+  </div>
+  <div class="stage">
+    <div class="scene">
+      <div class="art"><canvas id="cv" role="img" aria-label="Extintor em corte, manômetro, jato e foco de incêndio"></canvas></div>
+      <div class="bar">
+        <button class="btn" id="pino">1. Puxar o pino</button>
+        <div class="seg" id="mira" role="group" aria-label="Mirar"><button data-a="base" class="on">Mirar na base</button><button data-a="topo">Mirar nas chamas</button></div>
+        <button class="btn go" id="trig" disabled>Segure para apertar</button>
+        <button class="btn" id="varrer" aria-pressed="false">Varrer</button>
+        <button class="btn" id="inv" aria-pressed="false">Virar de cabeça para baixo</button>
+        <button class="btn" id="rec">Recarregar e reacender</button>
+        <label class="dist"><span class="lbl">Distância do fogo</span><input type="range" id="dist" min="1" max="8" step="0.5" value="3"><b class="num" id="vDist">3 m</b></label>
+      </div>
+    </div>
+    <aside class="read" aria-live="polite">
+      <div class="big"><div class="k" id="kP">Pressão no manômetro</div><div class="v num" id="rP">12<small>bar</small></div></div>
+      <div><div class="k">Carga restante</div><div class="v num" id="rC">100<small>%</small></div></div>
+      <div><div class="k">Tempo de jato</div><div class="v num" id="rT">0<small>s</small></div></div>
+      <div><div class="k">Alcance do jato</div><div class="v num" id="rA">0<small>m</small></div></div>
+      <div><div class="k">Agente que sai</div><div class="v" id="rS" style="font-size:20px">nada</div></div>
+      <div class="meter"><div class="k">Intensidade do fogo</div><div class="tr"><div class="fl" id="mF" style="width:100%"></div></div></div>
+      <div class="msg" id="msg"></div>
+    </aside>
+  </div>
+  <div class="pass" id="pass">
+    <div id="p1"><b>P</b><span>Puxe o pino e rompa o lacre</span></div>
+    <div id="p2"><b>A</b><span>Aponte para a base do fogo</span></div>
+    <div id="p3"><b>A</b><span>Aperte o gatilho</span></div>
+    <div id="p4"><b>V</b><span>Varra de um lado a outro</span></div>
+  </div>
+</div>
+</section>
+
+<style>
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}}
+.ex h3{font-size:22px;margin-bottom:6px;color:var(--red2)}
+.ex p{margin:0 0 8px;max-width:65ch}
+.note{font-size:13px;color:var(--mut);margin:18px 0 0}
+</style>
+<section class="band" style="background:light-dark(#efe6e1,#1a1413)">
+<div class="wrap">
+  <h2 style="font-size:clamp(26px,3vw,34px);margin-bottom:18px">Gás empurra, tubo leva, gatilho libera</h2>
+  <div class="ex">
+    <div><h3>A garrafa térmica de café</h3><p>Na garrafa de bomba, você aperta a tampa, o ar comprimido empurra o café para baixo e ele sobe pelo tubinho até o bico. No extintor pressurizado, o nitrogênio já está comprimido lá dentro (a “bomba” já foi apertada na fábrica). O gatilho só abre a válvula, e o gás empurra o pó ou a água pelo tubo sifão, que vai até o fundo do cilindro.</p></div>
+    <div><h3>O manômetro conta a história</h3><p>Ele mostra a pressão do gás. Na faixa verde, o extintor está pronto. Na vermelha, à esquerda, está descarregado ou vazando. Na faixa de cima, sobrecarregado. Durante o uso, o ponteiro cai: quanto mais agente sai, mais espaço o gás ocupa e menor fica a pressão. O extintor de CO₂ não tem manômetro, e a carga é conferida pelo peso.</p></div>
+    <div><h3>Por que manter em pé e chegar perto</h3><p>O tubo sifão capta o agente no fundo. De cabeça para baixo, ele fica no gás, que escapa sozinho e deixa o pó lá dentro. A descarga dura só uns 10 a 15 segundos e o alcance é de poucos metros, por isso se aproxima até uma distância segura antes de apertar e mira na base, onde está o combustível.</p></div>
+  </div>
+  <p class="note">Modelo didático: pressões, tempos e alcances são valores típicos aproximados de extintores portáteis. Siga o manual do fabricante, as normas vigentes e o treinamento prático.</p>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>v.toFixed(d).replace('.',',');
+const T={
+ pqs:{n:'Pó químico (PQS)',gas:'Nitrogênio',p0:12,ag:'pó',col:'#f2ead2',reach:5,k:0.032,cls:{A:0.35,B:1,C:1}},
+ ap:{n:'Água pressurizada',gas:'Nitrogênio',p0:10,ag:'água',col:'#5fb4ff',reach:9,k:0.04,cls:{A:1,B:-1,C:0}},
+ co2:{n:'CO₂',gas:'CO₂ liquefeito',p0:57,ag:'CO₂ (gás frio)',col:'#e9f2f7',reach:2.5,k:0.085,cls:{A:0.35,B:1,C:1}}};
+const C={A:'Classe A: madeira e papel',B:'Classe B: líquido inflamável',C:'Classe C: equipamento energizado'};
+$('tipo').innerHTML=Object.entries(T).map(([k,v])=>`<button data-t="${k}">${v.n}</button>`).join('');
+$('classe').innerHTML=Object.entries(C).map(([k,v])=>`<button data-c="${k}" title="${v}">${k}</button>`).join('');
+let tipo='pqs',cls='B',aim='base',sweep=false,inv=false,pin=false,press=false;
+let a=1,n=1,tJet=0,fire=1,used=false,warn='',swPh=0;
+const gauge=()=>{const t=T[tipo];if(tipo==='co2')return a>0?t.p0:Math.max(0,t.p0*n);const vg=1-0.7*a;return Math.max(0,(t.p0+1)*n*0.3/vg-1)};
+function reset(){a=1;n=1;tJet=0;fire=1;pin=false;press=false;used=false;warn='';$('trig').disabled=true;$('pino').disabled=false;$('pino').textContent='1. Puxar o pino';ui()}
+function sel(){document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tipo));
+  document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===cls));
+  document.querySelectorAll('[data-a]').forEach(b=>b.classList.toggle('on',b.dataset.a===aim))}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.t){tipo=b.dataset.t;sel();reset()}
+  if(b.dataset.c){cls=b.dataset.c;fire=1;warn='';sel();ui()}
+  if(b.dataset.a){aim=b.dataset.a;sel();ui()}});
+$('pino').onclick=()=>{pin=true;$('pino').disabled=true;$('pino').textContent='Pino retirado';$('trig').disabled=false;ui()};
+$('varrer').onclick=()=>{sweep=!sweep;$('varrer').classList.toggle('on',sweep);$('varrer').setAttribute('aria-pressed',sweep);ui()};
+$('inv').onclick=()=>{inv=!inv;$('inv').classList.toggle('on',inv);$('inv').setAttribute('aria-pressed',inv);$('inv').textContent=inv?'Voltar a ficar em pé':'Virar de cabeça para baixo';ui()};
+$('rec').onclick=reset;
+$('dist').oninput=e=>{$('vDist').textContent=fmt(+e.target.value,(+e.target.value)%1?1:0)+' m'};
+const tb=$('trig');
+const down=e=>{if(tb.disabled)return;e.preventDefault();press=true;tb.classList.add('press');try{tb.setPointerCapture(e.pointerId)}catch{}};
+const up=()=>{press=false;tb.classList.remove('press')};
+tb.addEventListener('pointerdown',down);tb.addEventListener('pointerup',up);tb.addEventListener('pointercancel',up);tb.addEventListener('lostpointercapture',up);
+tb.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!tb.disabled){e.preventDefault();press=true;tb.classList.add('press')}});
+tb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()});
+
+function outflow(){ // o que está saindo: 'agente' | 'gas' | null
+  if(!press||!pin)return null;const g=gauge();if(g<0.2)return null;
+  if(tipo==='co2')return a>0?'agente':'gas';
+  if(inv)return 'gas';return a>0.001?'agente':'gas'}
+const reach=()=>{const o=outflow();if(o!=='agente')return 0;const t=T[tipo];return tipo==='co2'?t.reach:t.reach*Math.sqrt(gauge()/t.p0)};
+
+function step(dt){
+  const o=outflow(),t=T[tipo],g=gauge();
+  if(o){tJet+=dt;used=true}
+  if(o==='agente'){
+    if(tipo==='co2'){a=Math.max(0,a-t.k*dt)}
+    else{a=Math.max(0,a-t.k*Math.sqrt(g)*dt);n=Math.max(0,n-0.004*Math.sqrt(g)*dt)}
+  }else if(o==='gas'){n=Math.max(0,n-(tipo==='co2'?0.5:0.18)*Math.sqrt(Math.max(g,0.01))*dt*(tipo==='co2'?0.15:1))}
+  if(sweep)swPh+=dt*2.2;
+  // fogo
+  const dist=+$('dist').value,r=reach(),hit=o==='agente'&&r>=dist;
+  warn='';
+  if(hit){let eff=t.cls[cls];
+    if(eff<0){fire=Math.min(1.25,fire+0.25*dt);warn='agua-b'}
+    else if(eff===0){warn='agua-c'}
+    else{let m=aim==='base'?1:0.3;if(sweep)m*=1.35;fire=Math.max(0,fire-0.16*eff*m*dt)}
+  }else if(o==='agente'&&r<dist&&r>0)warn='longe';
+  if(!hit&&fire>0&&fire<1)fire=Math.min(1,fire+(tipo==='co2'&&cls==='A'?0.09:0.03)*dt);
+}
+
+function ui(){
+  const t=T[tipo],g=gauge(),o=outflow();
+  $('kP').textContent=tipo==='co2'?'Pressão interna (não há manômetro)':'Pressão no manômetro';
+  $('rP').innerHTML=fmt(g,g<10?1:0)+'<small>bar</small>';
+  $('rP').style.color=tipo==='co2'?'':g<t.p0*0.75?'#ff4d68':'#4fd1a0';
+  $('rC').innerHTML=Math.round(a*100)+'<small>%</small>';$('rT').innerHTML=fmt(tJet,1)+'<small>s</small>';
+  $('rA').innerHTML=fmt(reach(),1)+'<small>m</small>';
+  $('rS').textContent=o==='agente'?t.ag:o==='gas'?(tipo==='co2'?'só gás':'só '+t.gas.toLowerCase()):'nada';
+  $('mF').style.width=Math.min(100,fire*100)+'%';
+  $('p1').classList.toggle('ok',pin);$('p2').classList.toggle('ok',aim==='base');$('p3').classList.toggle('ok',used);$('p4').classList.toggle('ok',sweep);
+  let c='',h='',b='';
+  if(fire<=0.001){h='Fogo apagado';b=`Usou ${fmt(tJet,1)} s de jato e sobrou ${Math.round(a*100)}% da carga. Fique de olho: o foco pode reacender.`}
+  else if(warn==='agua-b'){c='bad';h='Água em líquido inflamável';b='A água afunda, ferve e espalha o líquido em chamas. Nunca use água em classe B.'}
+  else if(warn==='agua-c'){c='bad';h='Risco de choque elétrico';b='Água conduz eletricidade. Em equipamento energizado, use CO₂ ou pó, ou desligue a energia antes.'}
+  else if(o==='gas'&&inv&&tipo!=='co2'){c='bad';h='Só sai gás';b='De cabeça para baixo, o tubo sifão fica no gás. A pressão vai embora e o pó fica preso no cilindro.'}
+  else if(o==='gas'&&a<=0.001){c='warn';h='Agente acabou';b='O que sai agora é só o gás que restou. A descarga de um portátil dura poucos segundos.'}
+  else if(warn==='longe'){c='warn';h='Longe demais';b=`O jato alcança ${fmt(reach(),1)} m e o fogo está a ${$('dist').value.replace('.',',')} m. Aproxime-se com segurança.`}
+  else if(!pin){h='Comece pelo pino';b='Sem retirar o pino de segurança, o gatilho não aperta. Ele evita disparo acidental.'}
+  else if(!used){h='Pronto para usar';b=(tipo==='co2'?'O CO₂ fica liquefeito sob alta pressão. ':'O manômetro está na faixa verde. ')+'Segure o botão para apertar o gatilho.'}
+  else if(o==='agente'){h='Descarregando';b=aim==='base'?'O gás empurra o agente pelo tubo sifão. Veja a pressão caindo enquanto a carga sai.':'Mirando nas chamas, o agente passa por cima do combustível. Mire na base.'}
+  else{h='Gatilho solto';b=`A válvula fechou e a pressão restante (${fmt(g,1)} bar) fica guardada. Um extintor usado, mesmo que pouco, precisa ser recarregado.`}
+  if(t.cls[cls]<1&&t.cls[cls]>0&&!warn&&fire>0.001)b+=' Este agente é pouco eficiente nesta classe de fogo.';
+  $('msg').className='msg '+c;$('msg').innerHTML='<b>'+h+'</b>'+b;
+}
+
+function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
+  const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
+const gasDots=Array.from({length:40},()=>({x:Math.random(),y:Math.random(),vx:Math.random()-0.5,vy:Math.random()-0.5}));
+const grains=Array.from({length:120},()=>({x:Math.random(),y:Math.random()}));
+const jet=[];let tAcc=0;
+
+function draw(){
+  const [x,W,H]=fit($('cv'));x.clearRect(0,0,W,H);
+  const t=T[tipo],g=gauge(),o=outflow(),ground=H*0.7;
+  const s=Math.min(1,H/420,W/700);const cw=78*s,ch=200*s,cx=Math.max(24,W*0.06)+cw/2,cy=ground-ch/2-6;
+  // cilindro
+  x.save();x.translate(cx,cy);if(inv)x.rotate(Math.PI);
+  x.fillStyle='#c8102e';x.beginPath();x.roundRect(-cw/2,-ch/2,cw,ch,cw*0.35);x.fill();
+  // janela de corte
+  const wx=-cw/2+8*s,ww=cw-16*s,wy=-ch/2+18*s,wh=ch-30*s;
+  x.save();x.beginPath();x.roundRect(wx,wy,ww,wh,10*s);x.clip();
+  x.fillStyle='#fdf6ef';x.fillRect(wx,wy,ww,wh);
+  const lvl=wh*0.7*(tipo==='co2'?0.75:1)*a,gy=wy+wh-lvl;
+  // gás
+  const dens=Math.min(1,g/t.p0);
+  x.fillStyle=`rgba(150,200,255,${0.15+0.35*dens})`;x.fillRect(wx,wy,ww,gy-wy);
+  for(const d of gasDots){const px=wx+d.x*ww,py=wy+d.y*(gy-wy);if(d.y*(gy-wy)>2){x.beginPath();x.arc(px,py,2.2*s,0,7);x.fillStyle=`rgba(40,90,200,${0.25+0.6*dens})`;x.fill()}}
+  // agente
+  x.fillStyle=t.col;x.fillRect(wx,gy,ww,lvl);
+  if(tipo==='pqs'){x.fillStyle='rgba(160,140,90,.5)';for(const gr of grains){const py=gy+gr.y*lvl;x.fillRect(wx+gr.x*ww,py,1.6*s,1.6*s)}}
+  // tubo sifão
+  x.strokeStyle='#5b6670';x.lineWidth=5*s;x.beginPath();x.moveTo(0,-ch/2-4*s);x.lineTo(0,wy+wh-8*s);x.stroke();
+  if(o){x.strokeStyle=o==='agente'?(tipo==='ap'?'#1c7fd6':tipo==='co2'?'#b9d4e3':'#c9b98a'):'rgba(40,90,200,.8)';x.lineWidth=2.5*s;x.setLineDash([6*s,6*s]);x.lineDashOffset=performance.now()/30;x.beginPath();x.moveTo(0,wy+wh-8*s);x.lineTo(0,-ch/2-4*s);x.stroke();x.setLineDash([])}
+  x.restore();
+  x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;x.beginPath();x.roundRect(wx,wy,ww,wh,10*s);x.stroke();
+  // válvula e gatilho
+  x.fillStyle='#3a3f45';x.fillRect(-12*s,-ch/2-22*s,24*s,22*s);
+  x.fillStyle='#22262a';x.beginPath();x.moveTo(-10*s,-ch/2-24*s);x.lineTo(34*s,-ch/2-(press?20:30)*s);x.lineTo(34*s,-ch/2-(press?16:26)*s);x.lineTo(-10*s,-ch/2-16*s);x.fill();
+  if(!pin){x.strokeStyle='#ffd23f';x.lineWidth=3*s;x.beginPath();x.arc(-18*s,-ch/2-14*s,7*s,0,7);x.stroke()}
+  x.restore();
+  // manômetro
+  if(tipo!=='co2'){const mx=cx+(inv?-1:1)*0,my=inv?cy+ch/2+30*s:cy-ch/2-46*s,mr=22*s;
+    x.fillStyle='#fff';x.beginPath();x.arc(mx,my,mr,0,7);x.fill();x.strokeStyle='#333';x.lineWidth=2;x.stroke();
+    const A0=Math.PI*0.8,A1=Math.PI*2.2,ang=v=>A0+(A1-A0)*Math.min(1,v/(t.p0*1.6));
+    const arc=(v0,v1,c)=>{x.strokeStyle=c;x.lineWidth=5*s;x.beginPath();x.arc(mx,my,mr-5*s,ang(v0),ang(v1));x.stroke()};
+    arc(0,t.p0*0.75,'#e23b3b');arc(t.p0*0.75,t.p0*1.25,'#2fb36b');arc(t.p0*1.25,t.p0*1.6,'#e8a317');
+    const av=ang(g);x.strokeStyle='#111';x.lineWidth=2.5;x.beginPath();x.moveTo(mx,my);x.lineTo(mx+Math.cos(av)*(mr-6*s),my+Math.sin(av)*(mr-6*s));x.stroke();
+    x.fillStyle=getComputedStyle(document.body).color;x.font=`600 ${Math.max(11,12*s)}px Barlow,sans-serif`;x.textAlign='center';x.fillText('manômetro',mx,my-mr-6)}
+  // mangueira até o bico
+  const top=inv?cy+ch/2+12*s:cy-ch/2-12*s,nzx=cx+cw/2+60*s,nzy=ground-ch*0.55+(sweep?Math.sin(swPh)*12*s:0)+(aim==='topo'?-28*s:0);
+  x.strokeStyle='#1f2326';x.lineWidth=7*s;x.beginPath();x.moveTo(cx+6*s,top);x.bezierCurveTo(cx+cw,top-10*s,nzx-50*s,nzy+60*s,nzx-18*s,nzy);x.stroke();
+  x.fillStyle='#1f2326';x.save();x.translate(nzx-18*s,nzy);x.fillRect(0,-5*s,tipo==='co2'?28*s:18*s,10*s);x.restore();
+  const nozX=nzx+(tipo==='co2'?10:0)*s;
+  // escala de distância
+  const pxm=(W-nozX-30)/8.5;x.fillStyle=getComputedStyle(document.body).getPropertyValue('--mut')||'#888';x.font='12px Barlow,sans-serif';x.textAlign='center';
+  for(let m=0;m<=8;m+=W<520?2:1){x.fillRect(nozX+m*pxm,ground,1,6);x.fillText(m+' m',nozX+m*pxm,ground+18)}
+  // fogo
+  const dist=+$('dist').value,fx=nozX+dist*pxm,f=Math.min(1.25,fire);
+  if(f>0.01){const fh=(40+90*f)*s*(H/420+0.4),tt=performance.now()/1000;
+    for(let i=0;i<7;i++){const ox=(i-3)*9*s*(0.6+f*0.6),h=fh*(0.55+0.45*Math.sin(tt*6+i*1.7)**2);
+      const grd=x.createLinearGradient(0,ground,0,ground-h);grd.addColorStop(0,'rgba(255,90,20,.95)');grd.addColorStop(0.6,'rgba(255,170,40,.8)');grd.addColorStop(1,'rgba(255,230,120,0)');
+      x.fillStyle=grd;x.beginPath();x.moveTo(fx+ox-12*s,ground);x.quadraticCurveTo(fx+ox-10*s,ground-h*0.6,fx+ox,ground-h);x.quadraticCurveTo(fx+ox+10*s,ground-h*0.6,fx+ox+12*s,ground);x.fill()}}
+  x.fillStyle=cls==='B'?'#3a2b10':cls==='C'?'#4a5560':'#6b4a2a';
+  if(cls==='C'){x.fillRect(fx-22*s,ground-26*s,44*s,26*s);x.fillStyle='#ffd23f';x.font=`700 ${16*s}px Barlow,sans-serif`;x.fillText('⚡',fx,ground-8*s)}
+  else if(cls==='B'){x.beginPath();x.ellipse(fx,ground-2,40*s,6*s,0,0,7);x.fill()}
+  else{x.fillRect(fx-30*s,ground-10*s,60*s,10*s)}
+  // jato
+  if(o)for(let i=0;i<(tipo==='ap'?3:5);i++)jet.push({x:nozX,y:nzy,vx:1,life:0,ty:aim==='base'?ground-6*s:ground-60*s,kind:o});
+  const R=reach()*pxm;
+  for(let i=jet.length-1;i>=0;i--){const p=jet[i];p.life+=0.016;const maxL=o==='agente'||p.kind==='agente'?Math.max(R,20):30;
+    const u=Math.min(1,p.life*2.2);p.px=p.x+u*maxL+(Math.random()-0.5)*6*s;p.py=p.y+(p.ty-p.y)*u*u+(Math.random()-0.5)*(6+u*28)*s;
+    if(p.life>0.6){jet.splice(i,1);continue}
+    const al=1-p.life/0.6;x.fillStyle=p.kind==='gas'?`rgba(120,170,255,${al*0.5})`:tipo==='ap'?`rgba(40,140,255,${al})`:tipo==='co2'?`rgba(240,248,255,${al*0.85})`:`rgba(245,236,205,${al})`;
+    x.beginPath();x.arc(p.px,p.py,(tipo==='co2'?4+u*9:2+u*5)*s,0,7);x.fill()}
+  if(jet.length>500)jet.splice(0,jet.length-500);
+}
+
+let last=performance.now(),uiT=0;
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  step(dt);
+  for(const d of gasDots){const sp=0.3+gauge()/T[tipo].p0;d.x+=d.vx*dt*sp;d.y+=d.vy*dt*sp;if(d.x<0||d.x>1)d.vx*=-1;if(d.y<0||d.y>1)d.vy*=-1;d.x=Math.min(1,Math.max(0,d.x));d.y=Math.min(1,Math.max(0,d.y))}
+  draw();if(now-uiT>100){ui();uiT=now}
+  requestAnimationFrame(loop)}
+sel();reset();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
