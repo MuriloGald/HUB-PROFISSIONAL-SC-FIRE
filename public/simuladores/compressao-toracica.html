@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compressão torácica e perfusão</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: didático e direto, sala de treinamento de RCP.
+   IDEA: um tórax de manequim ligado a um monitor de pressão de perfusão.
+   PICTURE: mãos comprimindo o tórax, coração espremido, aorta com hemácias que ganham e perdem embalo + curva de PPC com pausas marcadas.
+   COLOUR and TYPE: vermelho-sangue dominante, monitor quase preto, âmbar para pausas, verde para o limiar de RCE; Barlow + Barlow Condensed.
+   LAYOUT: cena e leitura no topo, controles em faixa abaixo, explicação no fim; empilha no celular. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ef,#14100f);--ink:light-dark(#1d1716,#f1ebe8);--mut:light-dark(#6b605d,#a99d99);--card:light-dark(#fff,#1f1918);--line:light-dark(#e3dbd6,#332927);--red:#c8102e;--red2:light-dark(#9e0b23,#ff5a74);--mon:#0b0f0e;--amb:#ffb020;--ok:#4fd1a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.num{font-family:"Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top h1{font-size:clamp(30px,4.4vw,46px)}
+.top p{margin:6px 0 14px;color:var(--mut);max-width:72ch}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.art{position:relative;height:clamp(200px,26vw,270px);background:linear-gradient(light-dark(#fff8f4,#1c1413),light-dark(#f5e9e3,#170f0e))}
+.mon{position:relative;height:clamp(190px,24vw,250px);background:var(--mon)}
+.art canvas,.mon canvas{position:absolute;inset:0;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;border-top:1px solid var(--line)}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.pz{background:var(--amb);border-color:var(--amb);color:#231a00}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{min-height:44px;padding:0 12px;border:0;background:transparent;color:var(--ink);cursor:pointer;font-weight:600}
+.seg button.on{background:var(--ink);color:var(--bg)}
+#tap{display:none;flex:1 1 100%;min-height:64px;font-size:20px;touch-action:manipulation;user-select:none}
+.manual #tap{display:block}
+.read{background:var(--mon);color:#e8f2ef;border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.read .k{font-size:13px;color:#93a6a1}
+.read .v{font-size:28px;line-height:1;font-weight:600}
+.read .v small{font-size:14px;color:#93a6a1;font-weight:500;margin-left:3px}
+.read .big{grid-column:1/-1;border-bottom:1px solid #22302c;padding-bottom:10px}
+.read .big .v{font-size:clamp(44px,6vw,58px);color:#ff4d68}
+.meter{grid-column:1/-1}
+.meter .tr{height:12px;border-radius:6px;background:#1c2724;overflow:hidden;position:relative;margin-top:6px}
+.meter .fl{height:100%;background:linear-gradient(90deg,#c8102e,#ff5a74);border-radius:6px}
+.meter .ref{position:absolute;top:-3px;bottom:-3px;width:2px;background:#4fd1a0}
+.msg{grid-column:1/-1;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4;background:#16211e;border-left:4px solid var(--ok)}
+.msg.warn{border-color:var(--amb)}.msg.bad{border-color:#ff4d68}
+.msg b{display:block;font-size:16px;margin-bottom:2px}
+</style>
+<section class="band">
+<div class="wrap">
+  <div class="top">
+    <h1>Compressão torácica: o sangue precisa de embalo</h1>
+    <p>Cada compressão soma um pouco de pressão de perfusão coronariana. Basta parar alguns segundos para ela despencar, e depois são precisas umas 15 compressões só para voltar onde estava. Faça uma pausa de 10 s e veja o custo.</p>
+  </div>
+  <div class="stage">
+    <div class="scene" id="scene">
+      <div class="art"><canvas id="cArt" role="img" aria-label="Tórax sendo comprimido e sangue circulando pela aorta"></canvas></div>
+      <div class="mon"><canvas id="cMon" role="img" aria-label="Pressão de perfusão coronariana ao longo do tempo"></canvas></div>
+      <div class="bar">
+        <button class="btn go" id="run">▶ Iniciar RCP</button>
+        <div class="seg" role="group" aria-label="Modo">
+          <button data-m="cont" class="on">Contínuo</button><button data-m="30">30:2</button><button data-m="man">Manual</button>
+        </div>
+        <button class="btn pz" id="pause">Pausa p/ reavaliação</button>
+        <button class="btn" id="rst">Zerar</button>
+        <button class="btn go" id="tap">Comprimir (toque ou barra de espaço)</button>
+      </div>
+    </div>
+    <aside class="read" aria-live="polite">
+      <div class="big"><div class="k">Pressão de perfusão coronariana</div><div class="v num"><span id="rP">0</span><small>mmHg</small></div></div>
+      <div><div class="k">Compressões</div><div class="v num" id="rN">0</div></div>
+      <div><div class="k">Frequência</div><div class="v num" id="rF">–<small>/min</small></div></div>
+      <div><div class="k">Fração de compressão</div><div class="v num" id="rC">–<small>%</small></div></div>
+      <div><div class="k">Sem comprimir</div><div class="v num" id="rS">0<small>s</small></div></div>
+      <div class="meter"><div class="k">PPC atual vs. limiar de retorno da circulação (15 mmHg)</div><div class="tr"><div class="fl" id="mP" style="width:0"></div><div class="ref" style="left:50%"></div></div></div>
+      <div class="msg" id="msg"><b>Pronto</b>Toque em Iniciar RCP.</div>
+    </aside>
+  </div>
+</div>
+</section>
+
+<style>
+.ctl{background:light-dark(#efe6e1,#1a1413)}
+.sl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media(max-width:900px){.sl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.sl{grid-template-columns:minmax(0,1fr)}}
+.s{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.s .h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.s .h span{font-weight:600}
+.s .h .num{font-size:24px;color:var(--red2)}
+.s .row{display:flex;align-items:center;gap:6px;margin-top:6px}
+.s .row button{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+input[type=range]{flex:1;height:44px;accent-color:var(--red);background:transparent}
+.s p{margin:4px 0 0;font-size:13px;color:var(--mut);line-height:1.35}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}
+.chk input{width:24px;height:24px;accent-color:var(--red)}
+.note{font-size:13px;color:var(--mut);margin:14px 0 0}
+</style>
+<section class="band ctl">
+<div class="wrap">
+  <div class="sl" id="sliders"></div>
+  <div class="s" style="margin-top:14px"><label class="chk"><input type="checkbox" id="recoil" checked> Retorno completo do tórax</label><p>Sem retorno completo (apoiar o peso no tórax), o coração enche menos entre as compressões.</p></div>
+  <p class="note">Modelo didático: valores aproximados de pressão de perfusão coronariana para mostrar o efeito das pausas. Não substitui as diretrizes nem o treinamento prático.</p>
+</div>
+</section>
+
+<style>
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}}
+.ex h3{font-size:22px;margin-bottom:6px;color:var(--red2)}
+.ex p{margin:0 0 8px;max-width:65ch}
+</style>
+<section class="band">
+<div class="wrap">
+  <h2 style="font-size:clamp(26px,3vw,34px);margin-bottom:18px">Pausa é necessária, mas cada segundo parado custa compressões</h2>
+  <div class="ex">
+    <div><h3>O sangue tem inércia</h3><p>Na parada, o coração não bate: quem empurra o sangue são as suas mãos. As primeiras compressões só vencem a inércia e vão enchendo a pressão na aorta, compressão após compressão, até chegar a um platô.</p></div>
+    <div><h3>Parou, despencou</h3><p>Sem compressão, a pressão de perfusão cai em poucos segundos. Numa pausa de 10 s, quase todo o embalo se perde. Ao recomeçar, você paga de novo: cerca de 15 compressões até voltar ao platô.</p></div>
+    <div><h3>Pausas curtas e planejadas</h3><p>Reavaliar e ventilar são necessários, por isso as pausas existem. O objetivo é que sejam curtas (menos de 10 s) e que as mãos fiquem no tórax mais de 80% do tempo, a fração de compressão torácica.</p></div>
+  </div>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>v.toFixed(d).replace('.',',');
+const S={rate:110,depth:5.5,pz:10,vent:5};
+const defs=[
+ {k:'rate',n:'Frequência',u:'/min',min:60,max:160,st:5,d:'Alvo: 100 a 120 por minuto'},
+ {k:'depth',n:'Profundidade',u:'cm',min:2,max:8,st:0.5,d:'Alvo: 5 a 6 cm no adulto'},
+ {k:'pz',n:'Pausa de reavaliação',u:'s',min:2,max:20,st:1,d:'Diretriz: menos de 10 s'},
+ {k:'vent',n:'Pausa para 2 ventilações',u:'s',min:2,max:12,st:1,d:'Usada no modo 30:2'}];
+$('sliders').innerHTML=defs.map(d=>`<div class="s"><div class="h"><span>${d.n}</span><b class="num" id="v_${d.k}"></b></div>
+<div class="row"><button data-k="${d.k}" data-s="-1" aria-label="Diminuir ${d.n}">−</button>
+<input type="range" id="i_${d.k}" min="${d.min}" max="${d.max}" step="${d.st}" aria-label="${d.n}">
+<button data-k="${d.k}" data-s="1" aria-label="Aumentar ${d.n}">+</button></div><p>${d.d}</p></div>`).join('');
+function sync(){for(const d of defs){$('i_'+d.k).value=S[d.k];$('v_'+d.k).textContent=fmt(S[d.k],d.st<1?1:0)+' '+d.u}
+  $('pause').textContent='Pausa p/ reavaliação ('+S.pz+' s)'}
+function set(k,v){const d=defs.find(x=>x.k===k);S[k]=Math.min(d.max,Math.max(d.min,+v));sync()}
+document.addEventListener('input',e=>{if(e.target.id.startsWith('i_'))set(e.target.id.slice(2),e.target.value)});
+
+// estado
+let mode='cont',running=false,t=0,ppc=0,n=0,lastC=-99,pauseUntil=0,pauseKind='',cycle=0;
+let phase=1,cDur=0.25,taps=[],hist=[],act=[],pauseStart=null,prePause=0,recov=null,lastRecov=null,lastPauseLen=0,v=0;
+const target=()=>{const r=S.rate;let fr=r<100?0.55+0.45*(r-60)/40:r<=120?1:Math.max(0.55,1-(r-120)/90);
+  const fd=Math.min(1,S.depth/5.5)*(S.depth>6.5?0.97:1);return 26*fr*fd*($('recoil').checked?1:0.72)};
+const paused=()=>t<pauseUntil;
+
+function compress(){
+  if(paused())return;
+  if(pauseStart!==null){lastPauseLen=t-pauseStart;pauseStart=null;recov={need:prePause*0.9,count:0,len:lastPauseLen}}
+  ppc+=(target()-ppc)*0.14;n++;lastC=t;phase=0;cDur=Math.min(0.3,0.5*60/S.rate);v+=0.35*Math.min(1,S.depth/5.5);
+  taps.push(t);taps=taps.filter(x=>t-x<6);
+  if(recov){recov.count++;if(ppc>=recov.need||recov.count>40){lastRecov=recov;recov=null}}
+  if(mode==='30'){cycle++;if(cycle>=30){cycle=0;startPause(S.vent,'vent')}}
+}
+function startPause(sec,kind){if(!running&&mode!=='man')return;if(pauseStart===null){pauseStart=t;prePause=ppc}pauseUntil=t+sec;pauseKind=kind;recov=null}
+
+$('run').onclick=()=>{running=!running;$('run').textContent=running?'■ Parar RCP':'▶ Iniciar RCP';$('run').classList.toggle('go',!running);
+  if(running&&pauseStart===null&&n>0&&t-lastC>1.5){pauseStart=lastC;prePause=ppc}};
+$('pause').onclick=()=>startPause(S.pz,'reav');
+$('rst').onclick=()=>{ppc=0;n=0;hist=[];act=[];lastRecov=null;recov=null;pauseStart=null;pauseUntil=0;cycle=0;v=0;t=0;lastC=-99;taps=[]};
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;cycle=0;
+  document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));
+  $('scene').classList.toggle('manual',mode==='man');$('run').style.display=mode==='man'?'none':'';
+  if(mode==='man'){running=false;$('run').textContent='▶ Iniciar RCP';$('run').classList.add('go')}});
+$('tap').addEventListener('pointerdown',e=>{e.preventDefault();if(mode==='man')compress()});
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&mode==='man'&&e.target.tagName!=='INPUT'){e.preventDefault();compress()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){const d=defs.find(x=>x.k===b.dataset.k);set(d.k,+(S[d.k]+b.dataset.s*d.st).toFixed(1))}});
+
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
+const dark=()=>document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+const cells=Array.from({length:70},()=>({x:Math.random(),y:Math.random()*1.5-0.75,s:0.7+Math.random()*0.5}));
+
+function drawArt(){
+  const [x,W,H]=fit($('cArt'));x.clearRect(0,0,W,H);const dk=dark();
+  const cx=Math.min(W*0.24,170),cy=H*0.58,rw=Math.min(cx*0.85,130),rh=H*0.26;
+  const comp=phase<1?Math.sin(Math.PI*phase):0, maxD=S.depth/8*rh*0.55, recoilLoss=$('recoil').checked?0:0.25*maxD;
+  const dz=comp*maxD+(n>0&&!paused()&&(running||mode==='man')?recoilLoss:0);
+  // tórax
+  x.beginPath();x.ellipse(cx,cy+4,rw,rh-dz*0.5,0,0,7);x.fillStyle=dk?'#3a2b28':'#f1d3c3';x.fill();x.lineWidth=3;x.strokeStyle=dk?'#6e534d':'#c99c86';x.stroke();
+  // coração
+  const hs=rh*0.42*(1-0.28*comp*Math.min(1,S.depth/5.5));
+  x.save();x.translate(cx,cy+8);x.beginPath();x.moveTo(0,hs*0.55);
+  x.bezierCurveTo(-hs*1.3,-hs*0.2,-hs*0.55,-hs*1.1,0,-hs*0.4);x.bezierCurveTo(hs*0.55,-hs*1.1,hs*1.3,-hs*0.2,0,hs*0.55);
+  x.fillStyle='#c8102e';x.fill();x.restore();
+  // mãos
+  const hy=cy-rh+dz-6;x.fillStyle=dk?'#8a6a5c':'#d9a58a';
+  x.beginPath();x.roundRect(cx-26,hy-22,52,22,10);x.fill();x.fillRect(cx-12,hy-70,24,50);
+  x.fillStyle=dk?'#a99d99':'#6b605d';x.font='600 12px Barlow,sans-serif';x.textAlign='center';
+  x.fillText(fmt(S.depth,1)+' cm',cx+48,hy-6);
+  // aorta
+  const ax0=cx+rw*0.35,ax1=W-14,ay=H*0.3,ar=Math.max(10,H*0.07);
+  x.beginPath();x.moveTo(cx,cy-hs*0.4);x.quadraticCurveTo(cx+10,ay,ax0+20,ay);x.lineWidth=ar*1.6;x.strokeStyle=dk?'#4a1a20':'#f6a3ae';x.stroke();
+  x.fillStyle=dk?'#4a1a20':'#f6a3ae';x.fillRect(ax0+20,ay-ar,ax1-ax0-20,ar*2);
+  x.strokeStyle='#b3263c';x.lineWidth=3;x.beginPath();x.moveTo(ax0+20,ay-ar);x.lineTo(ax1,ay-ar);x.moveTo(ax0+20,ay+ar);x.lineTo(ax1,ay+ar);x.stroke();
+  const L=ax1-ax0-20;
+  for(const c of cells){const px=ax0+20+c.x*L,py=ay+c.y*ar*0.8;
+    x.beginPath();x.ellipse(px,py,5*c.s,3.4*c.s,0,0,7);x.fillStyle='#c8102e';x.fill();
+    x.beginPath();x.ellipse(px,py,2.2*c.s,1.4*c.s,0,0,7);x.fillStyle='#8a0a1f';x.fill()}
+  x.textAlign='left';x.fillStyle=dk?'#a99d99':'#6b605d';x.font='600 13px Barlow,sans-serif';
+  x.fillText('Aorta → coronárias e cérebro',ax0+24,ay-ar-8);
+  if(paused()){x.fillStyle='#ffb020';x.font='700 16px "Barlow Condensed",sans-serif';x.textAlign='right';
+    x.fillText((pauseKind==='vent'?'VENTILANDO':'PAUSA')+'  '+fmt(Math.max(0,pauseUntil-t),1)+' s',W-16,H-14)}
+}
+
+function drawMon(){
+  const [x,W,H]=fit($('cMon'));x.fillStyle='#0b0f0e';x.fillRect(0,0,W,H);
+  const pl=36,pr=10,pt=14,pb=18,win=W<520?25:40,ymax=30;
+  const y=p=>pt+(H-pt-pb)*(1-p/ymax),X=tt=>pl+(tt-(t-win))/win*(W-pl-pr);
+  x.font='12px Barlow,sans-serif';x.textAlign='right';
+  for(let p=0;p<=30;p+=10){x.strokeStyle='#18231f';x.beginPath();x.moveTo(pl,y(p));x.lineTo(W-pr,y(p));x.stroke();x.fillStyle='#5f726d';x.fillText(p,pl-6,y(p)+4)}
+  // pausas sombreadas
+  x.fillStyle='rgba(255,176,32,.16)';
+  for(let i=0;i<hist.length;i++){const h=hist[i];if(h.pz&&h.t>t-win){const nx=i+1<hist.length?hist[i+1].t:t;x.fillRect(X(h.t),pt,Math.max(1,X(nx)-X(h.t)+1),H-pt-pb)}}
+  // limiar
+  x.strokeStyle='#4fd1a0';x.setLineDash([4,4]);x.beginPath();x.moveTo(pl,y(15));x.lineTo(W-pr,y(15));x.stroke();x.setLineDash([]);
+  x.fillStyle='#4fd1a0';x.textAlign='left';x.fillText('limiar RCE 15',pl+6,y(15)-5);
+  // curva
+  x.strokeStyle='#ff4d68';x.lineWidth=2.4;x.beginPath();let st=false;
+  for(const h of hist){if(h.t<t-win)continue;const px=X(h.t),py=y(Math.min(ymax,h.p));st?x.lineTo(px,py):(x.moveTo(px,py),st=true)}x.stroke();
+  x.fillStyle='#ff4d68';x.font='600 13px Barlow,sans-serif';x.fillText('PPC  mmHg',pl+6,pt+12);
+  x.fillStyle='#93a6a1';x.font='12px Barlow,sans-serif';x.fillText('Faixa âmbar = sem compressão · últimos '+win+' s',pl+6,H-4);
+}
+
+function readout(){
+  $('rP').textContent=fmt(ppc,0);$('rN').textContent=n;
+  const f=taps.length>1?60*(taps.length-1)/(taps[taps.length-1]-taps[0]):0;
+  $('rF').innerHTML=(f?Math.round(f):'–')+'<small>/min</small>';
+  const span=act.length?Math.min(60,t-act[0].t):0;const on=act.filter(a=>a.on).length,ccf=act.length?on/act.length*100:0;
+  $('rC').innerHTML=(span>3?Math.round(ccf):'–')+'<small>%</small>';$('rC').style.color=span>3&&ccf<60?'#ff4d68':span>3&&ccf<80?'#ffb020':'';
+  const off=n?Math.max(0,t-lastC):0;$('rS').innerHTML=fmt(off,off<10?1:0)+'<small>s</small>';$('rS').style.color=off>=10?'#ff4d68':off>=5?'#ffb020':'';
+  $('mP').style.width=Math.min(100,ppc/30*100)+'%';
+  const m=$('msg');let c='',h='',b='';
+  if(paused()){const lost=prePause>0?100*(1-ppc/prePause):0;c='warn';h=pauseKind==='vent'?'Ventilando':'Pausa para reavaliação';
+    b=`Sem compressão há ${fmt(t-pauseStart,1)} s. A perfusão já caiu ${Math.round(lost)}%.`}
+  else if(recov){c='bad';h='Recuperando o embalo';b=`${recov.count} compressões desde a pausa de ${fmt(recov.len,0)} s, e ainda abaixo do nível de antes.`}
+  else if(n&&off>2&&(mode==='man'||!running)){c='bad';h='Mãos fora do tórax';b=`Parado há ${fmt(off,0)} s: a perfusão está despencando.`}
+  else if(lastRecov){c='';h='Custo da última pausa';b=`A pausa de ${fmt(lastRecov.len,0)} s exigiu ${lastRecov.count} compressões (≈${Math.round(lastRecov.count*60/S.rate)} s) para recuperar a perfusão.`}
+  else if(n===0){h='Pronto';b=mode==='man'?'Toque em Comprimir no ritmo de 100 a 120 por minuto.':'Toque em Iniciar RCP e observe a perfusão subir compressão após compressão.'}
+  else{h=ppc>=15?'Acima do limiar':'Construindo pressão';b=ppc>=15?'Mantenha as compressões sem interromper.':'Cada compressão soma um pouco. Não pare agora.'}
+  const warn=[];if(S.rate<100)warn.push('frequência baixa');if(S.rate>120)warn.push('frequência alta: o coração não enche');if(S.depth<5)warn.push('profundidade rasa');if(S.depth>6)warn.push('acima de 6 cm: risco de lesão');if(!$('recoil').checked)warn.push('sem retorno completo');
+  if(warn.length&&!paused()){b+=' Atenção: '+warn.join(', ')+'.';if(!c)c='warn'}
+  m.className='msg '+c;m.innerHTML='<b>'+h+'</b>'+b;
+}
+
+let last=performance.now(),acc=0,lastRead=0;
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;t+=dt;
+  if(running&&mode!=='man'&&!paused()){acc+=dt;const T=60/S.rate;while(acc>=T){acc-=T;compress()}}else acc=0;
+  if(pauseStart===null&&n>0&&t-lastC>1.5){pauseStart=lastC;prePause=ppc}
+  if(t-lastC>Math.max(0.8,1.3*60/S.rate))ppc*=Math.exp(-dt/2.2);
+  phase=Math.min(1,phase+dt/cDur);v*=Math.exp(-dt/0.6);
+  const flow=ppc/26*0.6+v*0.25;
+  for(const c of cells){c.x+=flow*dt*0.5*(1-c.y*c.y*0.4);if(c.x>1){c.x-=1;c.y=Math.random()*1.5-0.75}}
+  const on=n>0&&t-lastC<=Math.max(0.8,1.3*60/S.rate);
+  hist.push({t,p:ppc,pz:!on&&n>0});act.push({t,on});
+  while(hist.length&&hist[0].t<t-45)hist.shift();while(act.length&&act[0].t<t-60)act.shift();
+  drawArt();drawMon();if(now-lastRead>120){readout();lastRead=now}
+  requestAnimationFrame(loop)}
+sync();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
