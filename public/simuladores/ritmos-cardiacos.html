@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ritmos cardíacos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: didático, beira-leito, emergência.
+   IDEA: um monitor cardíaco ao lado de um coração que mostra a parte mecânica que o ECG não mostra.
+   PICTURE: coração animado (bate, acelera, tremula, para, ou acende sem contrair) + ECG verde e curva de pulso no monitor.
+   COLOUR and TYPE: vermelho-sangue, monitor quase preto com traçados verde e vermelho, âmbar e verde para chocável/não chocável; Barlow + Barlow Condensed.
+   LAYOUT: seletor de ritmo no topo, cena e leitura lado a lado, explicação abaixo; empilha no celular. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ef,#14100f);--ink:light-dark(#1d1716,#f1ebe8);--mut:light-dark(#6b605d,#a99d99);--card:light-dark(#fff,#1f1918);--line:light-dark(#e3dbd6,#332927);--red:#c8102e;--red2:light-dark(#9e0b23,#ff5a74);--mon:#0b0f0e;--amb:#ffb020;--ok:#4fd1a0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,40px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.num{font-family:"Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+button,input{font:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top h1{font-size:clamp(30px,4.4vw,46px)}
+.top p{margin:6px 0 14px;color:var(--mut);max-width:72ch}
+.rit{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.rit button{min-height:48px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:600;cursor:pointer}
+.rit button.on{background:var(--red);border-color:var(--red);color:#fff}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:48px;font-weight:600;cursor:pointer;padding:0 6px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:14px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.art{position:relative;height:clamp(190px,24vw,250px);background:linear-gradient(light-dark(#fff8f4,#1c1413),light-dark(#f5e9e3,#170f0e))}
+.mon{position:relative;height:clamp(230px,30vw,310px);background:var(--mon)}
+.art canvas,.mon canvas{position:absolute;inset:0;width:100%;height:100%}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:10px 12px;border-top:1px solid var(--line)}
+.btn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-weight:600}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff}
+.btn.amb{background:var(--amb);border-color:var(--amb);color:#231a00}
+.btn:disabled{opacity:.4;cursor:default}
+.read{background:var(--mon);color:#e8f2ef;border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.read .k{font-size:13px;color:#93a6a1}
+.read .v{font-size:26px;line-height:1.05;font-weight:600}
+.read .big{grid-column:1/-1;border-bottom:1px solid #22302c;padding-bottom:10px}
+.read .big .v{font-size:clamp(30px,4vw,38px)}
+.chip{display:inline-block;padding:4px 10px;border-radius:999px;font-size:16px;font-weight:700}
+.chip.y{background:#ffb020;color:#231a00}.chip.n{background:#1f3a31;color:#4fd1a0}
+.msg{grid-column:1/-1;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.4;background:#16211e;border-left:4px solid var(--ok)}
+.msg.warn{border-color:var(--amb)}.msg.bad{border-color:#ff4d68}
+.msg b{display:block;font-size:16px;margin-bottom:2px}
+.msg ul{margin:4px 0 0;padding-left:18px}
+</style>
+<section class="band">
+<div class="wrap">
+  <div class="top">
+    <h1>Ritmos cardíacos: o que o monitor mostra e o que o coração faz</h1>
+    <p>Troque o ritmo e compare o ECG (a parte elétrica) com o pulso e o coração (a parte mecânica). Repare na AESP: o monitor parece organizado, mas não há pulso.</p>
+  </div>
+  <div class="rit" role="group" aria-label="Ritmo" id="rit"></div>
+  <div class="stage">
+    <div class="scene">
+      <div class="art"><canvas id="cArt" role="img" aria-label="Coração e fluxo de sangue"></canvas></div>
+      <div class="mon"><canvas id="cMon" role="img" aria-label="Monitor com ECG e curva de pulso"></canvas></div>
+      <div class="bar">
+        <label class="chk" id="tvp"><input type="checkbox" id="pulsoTV"> TV com pulso</label>
+        <button class="btn amb" id="dea">Analisar ritmo (DEA)</button>
+        <button class="btn go" id="shock" disabled>⚡ Aplicar choque</button>
+        <button class="btn" id="frz">❚❚ Congelar traçado</button>
+      </div>
+    </div>
+    <aside class="read" aria-live="polite">
+      <div class="big"><div class="k">Ritmo</div><div class="v" id="rNome">Sinusal normal</div></div>
+      <div><div class="k">FC no monitor</div><div class="v num" id="rFC">75</div></div>
+      <div><div class="k">Pulso central</div><div class="v" id="rPul">Presente</div></div>
+      <div style="grid-column:1/-1"><div class="k">Ritmo chocável?</div><div class="v" id="rCh"></div></div>
+      <div class="msg" id="msg"></div>
+    </aside>
+  </div>
+  <div class="what" id="what" aria-live="polite"></div>
+</div>
+</section>
+
+<style>
+.what{margin-top:14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--red);border-radius:12px;padding:14px 16px;max-width:none}
+.what h3{font-size:22px;margin-bottom:4px}
+.what p{margin:0;max-width:80ch}
+.sv{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:900px){.sv{grid-template-columns:minmax(0,1fr)}}
+.svc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.svc .k{font-size:13px;color:var(--mut)}
+.svbig{font-family:"Barlow Condensed",sans-serif;font-size:clamp(56px,8vw,76px);line-height:1;font-weight:700;color:var(--red2)}
+.svrow{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:10px}
+.svrow b{font-family:"Barlow Condensed",sans-serif;font-size:24px}
+.ctl2{margin-top:12px}
+.ctl2 .h{display:flex;justify-content:space-between;font-weight:600}
+.ctl2 .h b{font-family:"Barlow Condensed",sans-serif;font-size:22px;color:var(--red2)}
+.ctl2 .row{display:flex;align-items:center;gap:6px}
+.ctl2 .row button{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+input[type=range]{flex:1;height:44px;accent-color:var(--red);background:transparent}
+.fig{position:relative;min-height:300px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.svnote{font-size:14px;color:var(--mut);margin:10px 0 0;max-width:80ch}
+.svwarn{margin-top:10px;padding:10px 12px;border-radius:10px;background:light-dark(#fff3dc,#2a2110);border-left:4px solid var(--amb);font-size:15px;display:none}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px}
+.lg span::before{content:"";display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+</style>
+<section class="band" id="sobrevida">
+<div class="wrap">
+  <h2 style="font-size:clamp(26px,3vw,34px);margin-bottom:6px">Cada minuto parado custa vida</h2>
+  <p style="margin:0 0 16px;color:var(--mut);max-width:80ch">Escolha há quantos minutos a vítima está em parada sem ninguém fazer nada. A chance mostrada é a de sobreviver até a alta do hospital se, nesse minuto, chegar alguém com DEA e fizer RCP de alta qualidade.</p>
+  <div class="sv">
+    <div class="svc">
+      <div class="k">Chance de sobrevivência</div>
+      <div class="svbig num" id="svA">67%</div>
+      <div class="svrow"><span>Só RCP, sem DEA no local</span><b class="num" id="svB">–</b></div>
+      <div class="svrow"><span>Ninguém faz nada até o suporte avançado</span><b class="num" id="svC">–</b></div>
+      <div class="ctl2"><div class="h"><span>Minutos sem atendimento</span><b class="num" id="vMin"></b></div>
+        <div class="row"><button data-s="min" data-d="-0.5" aria-label="Menos tempo">−</button><input type="range" id="iMin" min="0" max="15" step="0.5" value="4" aria-label="Minutos sem atendimento"><button data-s="min" data-d="0.5" aria-label="Mais tempo">+</button></div></div>
+      <div class="ctl2"><div class="h"><span>Suporte avançado chega depois de</span><b class="num" id="vSav"></b></div>
+        <div class="row"><button data-s="sav" data-d="-1" aria-label="Menos tempo">−</button><input type="range" id="iSav" min="0" max="20" step="1" value="8" aria-label="Tempo até o suporte avançado"><button data-s="sav" data-d="1" aria-label="Mais tempo">+</button></div></div>
+      <div class="svwarn" id="svWarn"></div>
+    </div>
+    <div>
+      <div class="fig"><svg id="svChart" role="img" aria-label="Chance de sobrevivência por minuto sem atendimento"></svg></div>
+      <div class="lg"><span style="--c:#c8102e">DEA + RCP chegam no minuto</span><span style="--c:#ffb020">Só RCP; DEA chega com o suporte avançado</span><span style="--c:#8a8f8d">Nada até o suporte avançado</span></div>
+      <p class="svnote">Modelo de Larsen e colaboradores (Annals of Emergency Medicine, 1993), feito com paradas presenciadas por FV fora do hospital: sobrevivência = 67% − 2,3% por minuto até a RCP − 1,1% por minuto até o choque − 2,1% por minuto até o suporte avançado. Sem nenhuma intervenção, a queda é de 5,5% por minuto. É uma estimativa populacional, não um prognóstico individual.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<style>
+.ex{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media(max-width:900px){.ex{grid-template-columns:minmax(0,1fr)}}
+.ex h3{font-size:22px;margin-bottom:6px;color:var(--red2)}
+.ex p{margin:0 0 8px;max-width:65ch}
+.note{font-size:13px;color:var(--mut);margin:18px 0 0}
+</style>
+<section class="band" style="background:light-dark(#efe6e1,#1a1413)">
+<div class="wrap">
+  <h2 style="font-size:clamp(26px,3vw,34px);margin-bottom:18px">Na parada, são quatro ritmos e duas decisões</h2>
+  <div class="ex">
+    <div><h3>Chocáveis: FV e TV sem pulso</h3><p>Existe atividade elétrica, mas caótica (FV) ou rápida demais para encher o coração (TV). O choque “zera” o coração para o marcapasso natural tentar reassumir. Choque o quanto antes e volte à RCP na hora.</p></div>
+    <div><h3>Não chocáveis: assistolia e AESP</h3><p>Na assistolia não há atividade elétrica, e na AESP há eletricidade sem contração eficaz. Choque não ajuda: o tratamento é RCP de qualidade, adrenalina e procurar a causa reversível.</p></div>
+    <div><h3>A pergunta que decide: tem pulso?</h3><p>O monitor mostra só a eletricidade. Quem confirma se o coração está bombeando é o pulso central, checado em até 10 segundos. TV com pulso não é parada e não se usa o DEA.</p></div>
+  </div>
+  <p class="note">Modelo didático: os traçados são desenhados para ensino e não substituem o treinamento prático nem as diretrizes de ressuscitação.</p>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const R={
+ nsr:{n:'Sinusal normal',fc:75,pulse:true,shock:false},
+ tv:{n:'Taquicardia ventricular',fc:180,pulse:false,shock:true},
+ fv:{n:'Fibrilação ventricular',fc:null,pulse:false,shock:true},
+ ass:{n:'Assistolia',fc:0,pulse:false,shock:false},
+ aesp:{n:'Atividade elétrica sem pulso',fc:55,pulse:false,shock:false}};
+const labels=[['nsr','Normal'],['tv','Taquicardia ventricular'],['fv','Fibrilação ventricular'],['ass','Assistolia'],['aesp','AESP']];
+$('rit').innerHTML=labels.map(l=>`<button data-r="${l[0]}">${l[1]}</button>`).join('');
+let cur='nsr',t=0,frozen=false,analyzed=false,note='';
+const tvPulse=()=>cur==='tv'&&$('pulsoTV').checked;
+const pulse=()=>cur==='nsr'||tvPulse();
+const shockable=()=>R[cur].shock&&!tvPulse();
+
+function setR(r){cur=r;analyzed=false;note='';$('shock').disabled=true;
+  document.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('on',b.dataset.r===r));
+  $('tvp').style.display=r==='tv'?'':'none';ui()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)setR(b.dataset.r)});
+$('pulsoTV').onchange=()=>{analyzed=false;note='';$('shock').disabled=true;ui()};
+$('frz').onclick=()=>{frozen=!frozen;$('frz').textContent=frozen?'▶ Retomar':'❚❚ Congelar traçado'};
+$('dea').onclick=()=>{
+  if(pulse()){note=cur==='nsr'?'Paciente com pulso e ritmo normal: o DEA não é indicado.':'Paciente com pulso: não use o DEA. Avalie sinais de instabilidade; cardioversão sincronizada é do suporte avançado.';analyzed=false;$('shock').disabled=true}
+  else if(shockable()){note='Choque recomendado. Afaste todos do paciente.';analyzed=true;$('shock').disabled=false}
+  else{note='Choque não recomendado. Reinicie a RCP imediatamente.';analyzed=true;$('shock').disabled=true}
+  ui()};
+$('shock').onclick=()=>{$('shock').disabled=true;note='Choque aplicado. Retome a RCP imediatamente por 2 minutos, sem checar pulso. Nesta simulação o ritmo voltou a sinusal.';
+  const keep=note;setR('nsr');note=keep;ui()};
+
+function ui(){
+  const r=R[cur];$('rNome').textContent=cur==='tv'?(tvPulse()?'TV com pulso':'TV sem pulso'):r.n;
+  $('rFC').textContent=r.fc===null?'---':r.fc===0?'0':r.fc;
+  $('rPul').textContent=pulse()?'Presente':'Ausente';$('rPul').style.color=pulse()?'#4fd1a0':'#ff4d68';
+  $('rCh').innerHTML=pulse()?'<span class="chip n">Não se aplica: tem pulso</span>':shockable()?'<span class="chip y">Sim: choque</span>':'<span class="chip n">Não: RCP e adrenalina</span>';
+  const C={
+   nsr:['','Circulação presente','Atividade elétrica organizada e contração eficaz: cada QRS gera um pulso.'],
+   tv:tvPulse()?['warn','TV com pulso: não é parada','O coração bate rápido demais e enche pouco, mas ainda gera pulso. Monitorize, avalie instabilidade e acione o suporte avançado.']:['bad','Parada: ritmo chocável','<ul><li>RCP de qualidade sem parar</li><li>DEA: choque o quanto antes</li><li>Após o choque, 2 min de RCP antes de reavaliar</li></ul>'],
+   fv:['bad','Parada: ritmo chocável','<ul><li>RCP de qualidade sem parar</li><li>DEA: choque o quanto antes</li><li>Após o choque, 2 min de RCP antes de reavaliar</li></ul>'],
+   ass:['bad','Parada: ritmo não chocável','<ul><li>RCP de qualidade</li><li>Adrenalina o quanto antes (suporte avançado)</li><li>Confirme cabos e ganho: linha reta pode ser eletrodo solto</li></ul>'],
+   aesp:['bad','Parada: ritmo não chocável','O monitor engana: há QRS, mas sem pulso.<ul><li>RCP de qualidade e adrenalina</li><li>Busque os 5H e 5T: hipovolemia, hipóxia, H⁺, hipo/hipercalemia, hipotermia; tensão no tórax, tamponamento, toxinas, trombose coronária e pulmonar</li></ul>']}[cur];
+  const w=WHAT[cur];$('what').innerHTML='<h3>'+w[0]+'</h3><p>'+w[1]+'</p>';
+  if(typeof svUpdate==='function')svUpdate();
+  $('msg').className='msg '+C[0];$('msg').innerHTML='<b>'+C[1]+'</b>'+C[2]+(note?'<div style="margin-top:8px;color:#ffd27a"><b style="display:inline">DEA:</b> '+note+'</div>':'');
+}
+
+const WHAT={
+ nsr:['Ritmo sinusal normal','O estímulo nasce no nó sinusal, passa pelos átrios (onda P), desce pelos ventrículos (QRS estreito) e cada batimento gera uma contração que empurra sangue. Por isso cada QRS no monitor tem um pulso correspondente.'],
+ tv:['Taquicardia ventricular','O estímulo nasce no próprio ventrículo e dispara muito rápido, acima de 150 por minuto, com QRS largo e sem onda P. O coração não tem tempo de encher entre um batimento e outro. Pode haver pulso fraco ou nenhum pulso: sem pulso, é parada e o ritmo é chocável.'],
+ fv:['Fibrilação ventricular','Milhares de pontos do ventrículo disparam ao mesmo tempo, sem coordenação. O coração só tremula e não bombeia nada. No monitor aparece uma linha irregular, sem QRS. É o ritmo mais comum no início da parada súbita no adulto e o que mais responde ao choque, por isso o DEA precisa chegar rápido.'],
+ ass:['Assistolia','Não há atividade elétrica e, portanto, nenhuma contração. O monitor mostra uma linha quase reta. Costuma ser o fim de uma parada que não foi tratada a tempo, quando a FV se esgota. Não é chocável. Antes de concluir, confira os eletrodos e o ganho do monitor.'],
+ aesp:['Atividade elétrica sem pulso','O monitor mostra complexos organizados, às vezes até com frequência normal, mas o coração não contrai com força para gerar pulso. A eletricidade está lá, a bomba não. É a armadilha do monitor: só a checagem de pulso revela a parada. Geralmente tem uma causa por trás, os 5H e 5T.']};
+
+// Sobrevida (Larsen et al., 1993)
+const SV={min:4,sav:8};
+const clamp0=v=>Math.max(0,v);
+const sA=m=>clamp0(67-2.3*m-1.1*m-2.1*(m+SV.sav));
+const sB=m=>clamp0(67-2.3*m-1.1*(m+SV.sav)-2.1*(m+SV.sav));
+const sC=m=>clamp0(67-5.5*(m+SV.sav));
+const pct=v=>(v<1&&v>0?'<1':Math.round(v))+'%';
+function svUpdate(){
+  $('iMin').value=SV.min;$('iSav').value=SV.sav;
+  $('vMin').textContent=String(SV.min).replace('.',',')+' min';$('vSav').textContent='+'+SV.sav+' min';
+  $('svA').textContent=pct(sA(SV.min));$('svB').textContent=pct(sB(SV.min));$('svC').textContent=pct(sC(SV.min));
+  const w=$('svWarn');
+  if(cur==='ass'||cur==='aesp'){w.style.display='block';w.textContent='Este modelo vale para FV e TV sem pulso. Em assistolia e AESP o DEA não dá choque e a chance real é bem menor que a mostrada.'}
+  else if(SV.min>=4){w.style.display='block';w.textContent='A partir de uns 4 a 6 minutos sem circulação, o cérebro começa a sofrer lesão. Quem sobrevive tem mais risco de sequela.'}
+  else w.style.display='none';
+  svDraw()}
+function svDraw(){
+  const s=$('svChart'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  const pl=W<520?34:42,pr=14,pt=16,pb=34,X=m=>pl+m/15*(W-pl-pr),Y=v=>pt+(1-v/70)*(H-pt-pb);
+  const path=f=>{let d='';for(let m=0;m<=15;m+=0.25)d+=(m?'L':'M')+X(m).toFixed(1)+','+Y(f(m)).toFixed(1);return d};
+  let g='';
+  for(let v=0;v<=60;v+=20)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" stroke-opacity=".12"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" fill-opacity=".6">${v}%</text>`;
+  for(let m=0;m<=15;m+=W<520?5:3)g+=`<text x="${X(m)}" y="${H-pb+18}" text-anchor="middle" font-size="12" fill="currentColor" fill-opacity=".6">${m}</text>`;
+  g+=`<text x="${W-pr}" y="${H-4}" text-anchor="end" font-size="12" fill="currentColor" fill-opacity=".6">minutos sem atendimento</text>`;
+  g+=`<path d="${path(sC)}" fill="none" stroke="#8a8f8d" stroke-width="2" stroke-dasharray="5 4"/>`;
+  g+=`<path d="${path(sB)}" fill="none" stroke="#ffb020" stroke-width="2.5"/>`;
+  g+=`<path d="${path(sA)}" fill="none" stroke="#c8102e" stroke-width="3.5"/>`;
+  const mx=X(SV.min),my=Y(sA(SV.min));
+  g+=`<line x1="${mx}" x2="${mx}" y1="${pt}" y2="${H-pb}" stroke="#c8102e" stroke-opacity=".35" stroke-dasharray="3 3"/><circle cx="${mx}" cy="${my}" r="7" fill="#c8102e" stroke="#fff" stroke-width="2"/>`;
+  s.innerHTML=g;s.style.color='var(--ink)'}
+$('iMin').oninput=e=>{SV.min=+e.target.value;svUpdate()};
+$('iSav').oninput=e=>{SV.sav=+e.target.value;svUpdate()};
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;
+  const k=b.dataset.s,lim=k==='min'?[0,15]:[0,20];SV[k]=Math.min(lim[1],Math.max(lim[0],SV[k]+ +b.dataset.d));svUpdate()});
+const svRO=new ResizeObserver(svDraw);svRO.observe($('svChart'));
+
+// ECG
+const g=(x,m,w,a)=>a*Math.exp(-((x-m)**2)/(2*w*w));
+function beatECG(p,wide){ // p = tempo desde o R (s)
+  if(wide)return g(p,0,0.045,1.0)+g(p,0.07,0.05,-0.45)+g(p,0.32,0.08,-0.3);
+  return g(p,-0.17,0.025,0.15)+g(p,-0.03,0.01,-0.12)+g(p,0,0.012,1.15)+g(p,0.035,0.012,-0.28)+g(p,0.28,0.05,0.3);
+}
+function rr(){const fc=R[cur].fc;return fc?60/fc:1}
+function sinceBeat(tt){const T=rr();return ((tt%T)+T)%T}
+function nearest(tt){const T=rr(),s=sinceBeat(tt);return s>T/2?s-T:s}
+function ecg(tt){
+  const nz=0.012*Math.sin(tt*37.1)+0.008*Math.sin(tt*91.7);
+  switch(cur){
+   case 'nsr':return beatECG(nearest(tt),false)+nz;
+   case 'aesp':return beatECG(nearest(tt),true)*0.8+nz;
+   case 'tv':{const sv=Math.sin(2*Math.PI*sinceBeat(tt)/rr());return 0.95*Math.sign(sv)*Math.abs(sv)**0.75+nz}
+   case 'fv':{const a=0.32+0.18*Math.sin(tt*0.9)+0.08*Math.sin(tt*2.3);
+     return a*(Math.sin(2*Math.PI*4.7*tt)+0.6*Math.sin(2*Math.PI*6.3*tt+1.3)+0.4*Math.sin(2*Math.PI*3.1*tt+0.4))/1.6}
+   case 'ass':return 0.03*Math.sin(tt*0.8)+nz*0.6;
+  }
+}
+function pleth(tt){ // pulso arterial 0..1
+  if(!pulse())return 0;
+  const s=sinceBeat(tt)-0.18;if(s<0)return 0;
+  const amp=cur==='tv'?0.35:1,T=rr()-0.18;
+  const u=s/T;return amp*(u<0.25?Math.sin(Math.PI/2*u/0.25):Math.exp(-3*(u-0.25))*(1+0.12*Math.sin(Math.PI*(u-0.25)/0.15)*(u<0.4?1:0)));
+}
+
+function fit(c){const r=c.getBoundingClientRect(),d=devicePixelRatio||1;
+  if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}
+  const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
+const dark=()=>document.documentElement.dataset.theme==='dark'||(document.documentElement.dataset.theme!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);
+const cells=Array.from({length:60},()=>({x:Math.random(),y:Math.random()*1.5-0.75,s:0.7+Math.random()*0.5}));
+let flow=1;
+
+function drawArt(){
+  const [x,W,H]=fit($('cArt'));x.clearRect(0,0,W,H);const dk=dark();
+  const hx=Math.min(W*0.2,150),hy=H*0.55,base=Math.min(H*0.3,hx*0.62);
+  // contração e eletricidade
+  let sq=0,elec=0,jx=0,jy=0;
+  if(cur==='nsr'||cur==='tv'){const s=sinceBeat(t);sq=s<0.3?Math.sin(Math.PI*s/0.3):0;if(cur==='tv')sq*=0.45;elec=Math.max(0,1-Math.abs(nearest(t))/0.08)}
+  if(cur==='aesp'){elec=Math.max(0,1-Math.abs(nearest(t))/0.1);sq=0.04*elec}
+  if(cur==='fv'){jx=(Math.sin(t*61)+Math.sin(t*43))*1.6;jy=(Math.sin(t*53)+Math.sin(t*71))*1.6;elec=0.35+0.25*Math.sin(t*29)}
+  const hs=base*(1-0.16*sq);
+  x.save();x.translate(hx+jx,hy+jy);
+  if(elec>0){x.shadowColor='rgba(255,210,60,'+(0.9*elec)+')';x.shadowBlur=30*elec}
+  x.beginPath();x.moveTo(0,hs*0.6);
+  x.bezierCurveTo(-hs*1.35,-hs*0.15,-hs*0.6,-hs*1.15,0,-hs*0.42);x.bezierCurveTo(hs*0.6,-hs*1.15,hs*1.35,-hs*0.15,0,hs*0.6);
+  x.fillStyle=cur==='ass'?(dk?'#5a2a30':'#a8737b'):'#c8102e';x.fill();x.shadowBlur=0;
+  if(elec>0.05){x.strokeStyle='rgba(255,210,60,'+elec+')';x.lineWidth=3;x.beginPath();
+    x.moveTo(-hs*0.25,-hs*0.6);x.lineTo(-hs*0.05,-hs*0.2);x.lineTo(-hs*0.2,-hs*0.1);x.lineTo(hs*0.05,hs*0.3);x.stroke()}
+  x.restore();
+  // vaso
+  const ax0=hx+base*1.1,ax1=W-14,ay=H*0.42,ar=Math.max(10,H*0.07);
+  x.fillStyle=dk?'#4a1a20':'#f6a3ae';x.fillRect(ax0,ay-ar,ax1-ax0,ar*2);
+  x.strokeStyle='#b3263c';x.lineWidth=3;x.beginPath();x.moveTo(ax0,ay-ar);x.lineTo(ax1,ay-ar);x.moveTo(ax0,ay+ar);x.lineTo(ax1,ay+ar);x.stroke();
+  const L=ax1-ax0;
+  for(const c of cells){const px=ax0+c.x*L,py=ay+c.y*ar*0.8;x.beginPath();x.ellipse(px,py,5*c.s,3.4*c.s,0,0,7);x.fillStyle='#c8102e';x.fill();
+    x.beginPath();x.ellipse(px,py,2.2*c.s,1.4*c.s,0,0,7);x.fillStyle='#8a0a1f';x.fill()}
+  x.fillStyle=dk?'#a99d99':'#6b605d';x.font='600 13px Barlow,sans-serif';x.textAlign='left';
+  const lbl={nsr:'Contração coordenada: sangue circula',tv:tvPulse()?'Contração rápida e fraca: pouco fluxo':'Rápido demais para encher: sem fluxo eficaz',fv:'Tremor caótico: o coração não bombeia',ass:'Sem eletricidade, sem contração',aesp:'Eletricidade presente, sem contração eficaz'}[cur];
+  x.fillText(lbl,ax0+4,ay+ar+22);
+  if(!pulse()){x.fillStyle='#ff4d68';x.font='700 15px "Barlow Condensed",sans-serif';x.fillText('SEM PULSO',ax0+4,ay-ar-10)}
+}
+
+function drawMon(){
+  const [x,W,H]=fit($('cMon'));x.fillStyle='#0b0f0e';x.fillRect(0,0,W,H);
+  const pl=12,pr=12,win=W<520?4:6,eh=H*0.58;
+  // grade
+  x.strokeStyle='#121b18';x.lineWidth=1;for(let gx=pl;gx<W-pr;gx+=(W-pl-pr)/(win*5)){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,H);x.stroke()}
+  const X=tt=>pl+(tt-(t-win))/win*(W-pl-pr);
+  // ECG
+  const ey=v=>eh*0.62-v*eh*0.36;
+  x.strokeStyle='#39e58c';x.lineWidth=2.2;x.beginPath();
+  for(let px=pl;px<W-pr;px++){const tt=t-win+(px-pl)/(W-pl-pr)*win;px===pl?x.moveTo(px,ey(ecg(tt))):x.lineTo(px,ey(ecg(tt)))}x.stroke();
+  x.fillStyle='#39e58c';x.font='600 13px Barlow,sans-serif';x.textAlign='left';x.fillText('ECG  II',pl+4,16);
+  x.textAlign='right';x.font='700 28px "Barlow Condensed",sans-serif';const fc=R[cur].fc;x.fillText(fc===null?'---':fc,W-pr-4,30);
+  x.font='12px Barlow,sans-serif';x.fillText('FC',W-pr-4,44);
+  // pleth / pulso
+  const top=eh+6,ph=H-top-16,py=v=>top+ph-v*ph*0.85;
+  x.strokeStyle='#1d2a26';x.beginPath();x.moveTo(pl,top);x.lineTo(W-pr,top);x.stroke();
+  x.strokeStyle='#ff4d68';x.lineWidth=2.2;x.beginPath();
+  for(let px=pl;px<W-pr;px++){const tt=t-win+(px-pl)/(W-pl-pr)*win;px===pl?x.moveTo(px,py(pleth(tt))):x.lineTo(px,py(pleth(tt)))}x.stroke();
+  x.textAlign='left';x.fillStyle='#ff4d68';x.font='600 13px Barlow,sans-serif';x.fillText('PULSO (curva arterial)',pl+4,top+16);
+  if(!pulse()){x.textAlign='right';x.font='700 16px "Barlow Condensed",sans-serif';x.fillText('SEM PULSO',W-pr-4,top+18)}
+}
+
+let last=performance.now();
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(!frozen){t+=dt;
+    const target=cur==='nsr'?1:tvPulse()?0.35:0;flow+=(target-flow)*Math.min(1,dt/0.8);
+    const kick=cur==='nsr'||tvPulse()?(sinceBeat(t)<0.35?1.6:0.6):1;
+    for(const c of cells){c.x+=flow*kick*dt*0.22*(1-c.y*c.y*0.4);if(c.x>1){c.x-=1;c.y=Math.random()*1.5-0.75}}}
+  drawArt();drawMon();requestAnimationFrame(loop)}
+setR('nsr');requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

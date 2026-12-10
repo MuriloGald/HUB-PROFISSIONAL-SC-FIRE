@@ -204,8 +204,8 @@ function drawArt(){
   // mãos
   const hy=cy-rh+dz-6;x.fillStyle=dk?'#8a6a5c':'#d9a58a';
   x.beginPath();x.roundRect(cx-26,hy-22,52,22,10);x.fill();x.fillRect(cx-12,hy-70,24,50);
-  x.fillStyle=dk?'#a99d99':'#6b605d';x.font='600 12px Barlow,sans-serif';x.textAlign='center';
-  x.fillText(fmt(S.depth,1)+' cm',cx+48,hy-6);
+  x.fillStyle=dk?'#a99d99':'#6b605d';x.font='600 12px Barlow,sans-serif';x.textAlign='right';
+  x.fillText(fmt(S.depth,1)+' cm',cx-34,hy-6);
   // aorta
   const ax0=cx+rw*0.35,ax1=W-14,ay=H*0.3,ar=Math.max(10,H*0.07);
   x.beginPath();x.moveTo(cx,cy-hs*0.4);x.quadraticCurveTo(cx+10,ay,ax0+20,ay);x.lineWidth=ar*1.6;x.strokeStyle=dk?'#4a1a20':'#f6a3ae';x.stroke();
