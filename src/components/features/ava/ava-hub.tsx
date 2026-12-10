@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BookOpen, CheckCircle2, ClipboardList, Flame, Loader2, MapPin, MessageSquareText, TriangleAlert } from "lucide-react";
+import { Activity, BookOpen, CheckCircle2, ClipboardList, Flame, Loader2, MapPin, MessageSquareText, TriangleAlert } from "lucide-react";
 import { autoCadastrarAluno, buscarAlunoPorCpf, registrarPresenca, situacaoAlunoNaTurma } from "@/app/actions/turmas";
 import { buscarTurmaParaAva } from "@/app/actions/ava";
 import { ApostilaViewer } from "./apostila-viewer";
 import { AvaliacaoPanel } from "./avaliacao-panel";
 import { PesquisaPanel } from "./pesquisa-panel";
+import { SimuladoresPanel } from "./simuladores-panel";
 import type { TurmaAva } from "@/lib/ava/types";
 
 type Etapa = "carregando" | "invalido" | "cpf" | "cadastro" | "identificando" | "hub";
-type View = "apostila" | "presenca" | "avaliacao" | "pesquisa";
+type View = "apostila" | "presenca" | "avaliacao" | "pesquisa" | "simuladores";
 
 const inputClass =
   "w-full px-4 py-3 text-sm text-foreground bg-muted border border-border rounded-xl focus:outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/10 transition-all placeholder:text-muted-foreground/60";
@@ -230,6 +231,7 @@ export function AvaHub({ token }: { token: string }) {
     { id: "presenca", label: "Presença", icon: MapPin },
     { id: "avaliacao", label: "Avaliação", icon: ClipboardList },
     { id: "pesquisa", label: "Pesquisa", icon: MessageSquareText },
+    { id: "simuladores", label: "Simuladores", icon: Activity },
   ];
 
   return (
@@ -324,6 +326,8 @@ export function AvaHub({ token }: { token: string }) {
         {view === "pesquisa" && turma && aluno && !(encerrada && presencaStatus === "encerrada") && (
           <PesquisaPanel classId={turma.id} studentId={aluno.id} />
         )}
+
+        {view === "simuladores" && <SimuladoresPanel />}
       </div>
     </div>
   );

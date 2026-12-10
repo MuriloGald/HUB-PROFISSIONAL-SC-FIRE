@@ -1,0 +1,30 @@
+export interface Simulador {
+  /** Identificador estável (também é o nome do arquivo, sem .html). */
+  id: string;
+  titulo: string;
+  descricao: string;
+  /** Assunto, mostrado como etiqueta no card. */
+  tema: string;
+}
+
+/** Pasta pública onde ficam as páginas HTML dos simuladores. */
+export const SIMULADORES_BASE_PATH = "/simuladores";
+
+/**
+ * Simuladores interativos do AVA. Cada um é uma página HTML independente em
+ * public/simuladores/<id>.html. Para incluir um novo, copie o arquivo para lá
+ * e acrescente uma entrada nesta lista.
+ */
+export const SIMULADORES: Simulador[] = [
+  {
+    id: "onda-pressao-arterial",
+    titulo: "Onda de pressão arterial",
+    descricao:
+      "Ajuste sistólica, diastólica, FC e complacência e veja quanto sangue é empurrado a cada batimento. Mostra pressão convergente, divergente e as hipóteses de cada padrão.",
+    tema: "Suporte de vida",
+  },
+];
+
+export function urlSimulador(id: string): string {
+  return `${SIMULADORES_BASE_PATH}/${id}.html`;
+}
