@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GraduationCap, BookOpen, Users, Presentation, Library, Clock } from "lucide-react";
+import { GraduationCap, BookOpen, Users, Presentation, Library, Clock, MonitorSmartphone } from "lucide-react";
 import { listarCursosTreinador } from "@/app/actions/treinador";
 import { listarSubtemas } from "@/app/actions/subtemas";
 import { listarTurmas } from "@/app/actions/turmas";
@@ -45,6 +45,13 @@ export default async function TreinamentosDashboardPage() {
       desc: "Cockpit do instrutor — conduz a aula em tela cheia, avulso ou com turma cadastrada.",
       icon: Presentation,
       href: "/apresentacao",
+      color: "from-red-600 to-orange-400",
+    },
+    {
+      title: "AVA",
+      desc: "Ambiente Virtual de Aprendizagem como o aluno vê — conteúdo e simuladores, sem precisar do QR Code.",
+      icon: MonitorSmartphone,
+      href: "/treinamentos/ava",
       color: "from-red-600 to-orange-400",
     },
   ];

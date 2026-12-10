@@ -91,6 +91,7 @@ export async function updateSession(request: NextRequest) {
       role === "professor" &&
       isProtected &&
       !pathname.startsWith("/treinador") &&
+      !pathname.startsWith("/treinamentos/ava") &&
       !pathname.startsWith("/agenda") &&
       !pathname.startsWith("/meu-perfil")
     ) {
