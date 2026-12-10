@@ -125,7 +125,7 @@ function heat(t){ // °C -> cor
   const st=[[20,[59,111,216]],[45,[127,198,230]],[90,[242,227,106]],[200,[242,155,56]],[500,[214,43,31]]];
   if(t<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++)if(t<=st[i][0]){const a=st[i-1],b=st[i],u=(t-a[0])/(b[0]-a[0]);return a[1].map((v,k)=>Math.round(v+(b[1][k]-v)*u))}return st[st.length-1][1]}
 const rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
-function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(4,(devicePixelRatio||1)*2);
   if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
   const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
 const flame=(x,X,Y,h,w)=>{const t=performance.now()/1000;for(let i=0;i<5;i++){const ox=(i-2)*w*.22,hh=h*(.6+.4*Math.sin(t*7+i*1.9)**2);

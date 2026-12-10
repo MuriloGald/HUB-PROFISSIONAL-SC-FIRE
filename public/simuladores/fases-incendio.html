@@ -153,7 +153,7 @@ function step(dt){ // dt em segundos simulados
   if(S.t>900)run&&($('play').click());
 }
 
-function fit(cv){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;
+function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(4,(devicePixelRatio||1)*2);
   if(cv.width!==Math.round(r.width*d)||cv.height!==Math.round(r.height*d)){cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d)}
   const x=cv.getContext('2d');x.setTransform(d,0,0,d,0,0);return [x,r.width,r.height]}
 const W=10,DD=8,HH=5;
@@ -194,13 +194,13 @@ function draw(){
   // chamas
   const fl=[];ITEMS.forEach((it,i)=>{if(S.burn[i]&&S.fuel>0)fl.push([it,S.burn[i]])});
   const intensity=S.fo?1:Math.min(1,S.F*2.2);
-  fl.forEach(([it,b])=>{const n=Math.round(2+b*intensity*5);for(let k=0;k<n;k++)if(Math.random()<.6)parts.push({X:it.x+Math.random()*it.w,Y:it.y+Math.random()*it.d,Z:it.z+it.h,v:.8+Math.random()*1.6*intensity,life:0,max:.5+intensity*.9,sz:.25+intensity*.5})});
+  fl.forEach(([it,b])=>{const n=Math.round(4+b*intensity*9);for(let k=0;k<n;k++)if(Math.random()<.6)parts.push({X:it.x+Math.random()*it.w,Y:it.y+Math.random()*it.d,Z:it.z+it.h,v:.8+Math.random()*1.6*intensity,life:0,max:.5+intensity*.9,sz:.16+intensity*.36})});
   if(S.fo&&S.fuel>.35)for(let k=0;k<6;k++)parts.push({X:Math.random()*W,Y:Math.random()*DD*.7,Z:HH*(1-S.D)+Math.random()*S.D*HH,v:.3,life:0,max:.6,sz:.5,roll:1});
   if(S.bd>0){const dc=P(7.5,0,1.9);const r=(1-S.bd)*Hd*.6;const g=x.createRadialGradient(dc[0],dc[1],0,dc[0],dc[1],r+1);g.addColorStop(0,'rgba(255,240,150,.95)');g.addColorStop(.5,'rgba(255,120,30,.8)');g.addColorStop(1,'rgba(255,60,0,0)');x.fillStyle=g;x.beginPath();x.arc(dc[0],dc[1],r+1,0,7);x.fill()}
   for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life+=.016;p.Z+=p.v*.03;if(p.life>p.max){parts.splice(i,1);continue}
     const q=P(p.X,p.Y,Math.min(HH,p.Z)),u=p.life/p.max,r=p.sz*s*(1-u*.6);
     const g=x.createRadialGradient(q[0],q[1],0,q[0],q[1],r);g.addColorStop(0,`rgba(255,${p.roll?150:220},80,${.9*(1-u)})`);g.addColorStop(1,'rgba(255,80,20,0)');x.fillStyle=g;x.beginPath();x.arc(q[0],q[1],r,0,7);x.fill()}
-  if(parts.length>700)parts.splice(0,parts.length-700);
+  if(parts.length>1400)parts.splice(0,parts.length-1400);
   // camada de fumaça
   if(S.D>.02){const zt=HH*(1-S.D);const dark=Math.min(.92,.35+S.D*.55+(S.phase==='ilv'?.15:0));
     poly([[0,0,zt],[W,0,zt],[W,0,HH],[0,0,HH]],`rgba(30,26,24,${dark})`);poly([[0,0,zt],[0,DD,zt],[0,DD,HH],[0,0,HH]],`rgba(30,26,24,${dark})`);
