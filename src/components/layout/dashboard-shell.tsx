@@ -28,6 +28,7 @@ import {
   UserPlus,
   UserRound,
   Wallet,
+  MonitorSmartphone,
 } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -42,6 +43,7 @@ function getNavItems(role: AppRole): NavItem[] {
   if (role === "professor") {
     return [
       { label: "Treinador", href: "/treinador", icon: BookMarked },
+      { label: "AVA", href: "/treinamentos/ava", icon: MonitorSmartphone },
       { label: "Minha agenda", href: "/agenda", icon: CalendarDays },
       { label: "Meu perfil", href: "/meu-perfil", icon: UserRound },
     ];
@@ -56,6 +58,7 @@ function getNavItems(role: AppRole): NavItem[] {
     { label: "Cursos", href: "/treinamentos/cursos", icon: GraduationCap },
     { label: "Subtemas", href: "/treinamentos/subtemas", icon: BookOpen },
     { label: "Apresentação", href: "/apresentacao", icon: Presentation },
+    { label: "AVA", href: "/treinamentos/ava", icon: MonitorSmartphone },
     { label: "Treinador", href: "/treinador", icon: BookMarked },
 
     { type: "section", label: "Meu trabalho" },
