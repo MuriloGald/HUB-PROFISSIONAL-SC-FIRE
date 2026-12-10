@@ -23,6 +23,9 @@ import {
   UserCog,
   Building2,
   ShieldCheck,
+  Briefcase,
+  CalendarDays,
+  UserPlus,
 } from "lucide-react";
 import { logout } from "@/app/actions/auth";
 import { BniModal } from "@/components/features/bni-modal";
@@ -36,7 +39,10 @@ type NavItem = NavLink | NavSection | NavGroup;
 
 function getNavItems(role: AppRole): NavItem[] {
   if (role === "professor") {
-    return [{ label: "Treinador", href: "/treinador", icon: BookMarked }];
+    return [
+      { label: "Treinador", href: "/treinador", icon: BookMarked },
+      { label: "Minha agenda", href: "/agenda", icon: CalendarDays },
+    ];
   }
 
   const items: NavItem[] = [
@@ -49,6 +55,11 @@ function getNavItems(role: AppRole): NavItem[] {
     { label: "Subtemas", href: "/treinamentos/subtemas", icon: BookOpen },
     { label: "Apresentação", href: "/apresentacao", icon: Presentation },
     { label: "Treinador", href: "/treinador", icon: BookMarked },
+
+    { type: "section", label: "Meu trabalho" },
+    { label: "Meus Serviços", href: "/servicos", icon: Briefcase, exact: true },
+    { label: "Calendário", href: "/servicos/calendario", icon: CalendarDays },
+    ...(role === "diretor" ? [{ label: "Lançar para instrutor", href: "/servicos/designar", icon: UserPlus } as NavLink] : []),
 
     { type: "section", label: "Documentos" },
     {

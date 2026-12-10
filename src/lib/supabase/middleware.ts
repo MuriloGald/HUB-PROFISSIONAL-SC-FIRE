@@ -8,11 +8,13 @@ import type { AppRole } from "@/lib/auth/roles";
  */
 const PROTECTED_SEGMENTS = [
   "/admin",
+  "/agenda",
   "/apresentacao",
   "/clientes",
   "/identidade-visual",
   "/plano-ensino",
   "/profissionais",
+  "/servicos",
   "/treinador",
   "/treinamentos",
 ];
@@ -83,7 +85,7 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(redirectUrl);
     }
 
-    if (role === "professor" && isProtected && !pathname.startsWith("/treinador")) {
+    if (role === "professor" && isProtected && !pathname.startsWith("/treinador") && !pathname.startsWith("/agenda")) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = "/treinador";
       return NextResponse.redirect(redirectUrl);
