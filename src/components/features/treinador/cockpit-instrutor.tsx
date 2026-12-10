@@ -19,10 +19,12 @@ import {
   QrCode,
   Users,
   Copy,
+  Activity,
 } from "lucide-react";
 import { limparUrlCanvaParaEmbed } from "@/lib/treinador/canva";
 import { finalizarTurma, listarPresencas } from "@/app/actions/turmas";
 import type { AulaResumo, CursoTreinador } from "@/lib/treinador/types";
+import { SimuladoresPanel } from "@/components/features/ava/simuladores-panel";
 
 function formatarTempo(segundos: number): string {
   const h = Math.floor(segundos / 3600);
@@ -50,6 +52,11 @@ export function CockpitInstrutor({ curso, aulas, turma }: CockpitInstrutorProps)
   const [segundos, setSegundos] = useState(0);
   const [sidebarAberta, setSidebarAberta] = useState(true);
   const [qrModalAberto, setQrModalAberto] = useState(false);
+  const [simModalAberto, setSimModalAberto] = useState(false);
+  const simModalRef = useRef(false);
+  useEffect(() => {
+    simModalRef.current = simModalAberto;
+  }, [simModalAberto]);
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
   const [totalPresentes, setTotalPresentes] = useState(0);
   const [linkCopiado, setLinkCopiado] = useState(false);
@@ -67,6 +74,11 @@ export function CockpitInstrutor({ curso, aulas, turma }: CockpitInstrutorProps)
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
+      // Com o catálogo de simuladores aberto, as setas não trocam de slide; Esc fecha o catálogo.
+      if (simModalRef.current) {
+        if (e.key === "Escape") setSimModalAberto(false);
+        return;
+      }
       if (e.key === "ArrowRight" || e.key === ".") {
         setAguardandoTelaCheia(false);
         setIndex((i) => Math.min(i + 1, aulas.length - 1));
@@ -189,6 +201,12 @@ export function CockpitInstrutor({ curso, aulas, turma }: CockpitInstrutorProps)
               </button>
             </>
           )}
+          <button
+            onClick={() => setSimModalAberto(true)}
+            className="h-9 px-3 rounded-lg bg-surface border border-border text-xs font-semibold text-foreground hover:bg-muted transition-colors flex items-center gap-1.5"
+          >
+            <Activity className="w-3.5 h-3.5 text-primary" /> Simuladores
+          </button>
           <div className="flex items-center gap-2 px-3 py-1 rounded-lg bg-surface border border-border">
             <Timer className="w-4 h-4 text-muted-foreground" />
             <span className="text-xs font-bold font-mono tracking-wider">{formatarTempo(segundos)}</span>
@@ -376,6 +394,29 @@ export function CockpitInstrutor({ curso, aulas, turma }: CockpitInstrutorProps)
           </div>
         </main>
       </div>
+
+      {/* Catálogo de simuladores */}
+      {simModalAberto && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 backdrop-blur-sm p-3 sm:p-6">
+          <div className="relative w-full max-w-6xl h-full max-h-[94dvh] bg-card border border-border rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+            <div className="flex items-center justify-between gap-3 px-5 py-3 border-b border-border flex-shrink-0">
+              <h3 className="text-base font-bold text-foreground flex items-center gap-2">
+                <Activity className="w-4 h-4 text-primary" /> Simuladores
+              </h3>
+              <button
+                onClick={() => setSimModalAberto(false)}
+                aria-label="Fechar simuladores"
+                className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="flex-1 min-h-0 overflow-y-auto p-4 select-text">
+              <SimuladoresPanel />
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* QR de presença */}
       {qrModalAberto && turma && (
