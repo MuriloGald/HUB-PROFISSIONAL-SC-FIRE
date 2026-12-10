@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador da circulação sanguínea</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f1ec;--bg2:#ebe6de;--card:#ffffffcc;--cardS:#fff;--ink:#17202b;--mute:#5d6975;--line:#17202b14;--acc:#e5484d;--acc2:#ff8a4c;--chip:#17202b0a;--stage:#fffaf5;--stage2:#f3e9e0;--lungA:#ffd7dc;--lungB:#f6a9b6;--tisA:#ffe3d2;--tisB:#f7b996;--gutA:#fff0b8;--gutB:#f3cf62;--hBa:#d9e7ff;--hBb:#7fa8f2;--hRa:#ffd9d6;--hRb:#f08a86;--tB:#6f9cf0;--tR:#f27c78;--tC:#c9a5d6;--halo:#fffaf5;--shadow:0 1px 0 #fff inset,0 10px 30px -12px #3a2a1e33}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1217;--bg2:#141a21;--card:#171d25cc;--cardS:#171d25;--ink:#eaeef2;--mute:#97a4b1;--line:#ffffff14;--chip:#ffffff0d;--stage:#131920;--stage2:#0d1116;--lungA:#4a2a36;--lungB:#7a3b50;--tisA:#4a3326;--tisB:#8a5a3c;--gutA:#4b4325;--gutB:#9a8431;--hBa:#26456f;--hBb:#3d73c4;--hRa:#6a3330;--hRb:#c0524d;--tB:#3d73c4;--tR:#d9605b;--tC:#8f6aa0;--halo:#131920;--shadow:0 1px 0 #ffffff0d inset,0 14px 34px -14px #000a}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(1200px 600px at 12% -10%,#e5484d1f,transparent 60%),radial-gradient(900px 500px at 100% 0,#2f6fe41a,transparent 55%),linear-gradient(var(--bg),var(--bg2));min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{max-width:1240px;margin:0 auto;padding:30px 22px 8px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.logo{width:54px;height:54px;border-radius:16px;background:linear-gradient(135deg,var(--acc),var(--acc2));display:grid;place-items:center;box-shadow:0 10px 24px -8px #e5484d99;flex:none}
+.logo svg{width:30px;height:30px;animation:bt 1.1s ease-in-out infinite}
+@keyframes bt{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}}
+h1{margin:0;font:700 clamp(26px,4vw,38px)/1.1 Fraunces,Georgia,serif;letter-spacing:-.02em}
+.lead{margin:6px 0 0;color:var(--mute);max-width:72ch}
+.hero>div:not(.logo){flex:1 1 420px}
+.wrap{max-width:1240px;margin:0 auto;padding:14px 22px 30px;display:grid;gap:18px;align-items:start;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+@media(max-width:960px){.wrap{grid-template-columns:minmax(0,1fr)}.sticky{position:static!important}}
+.card{background:var(--card);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.stage{padding:10px 10px 14px;background:linear-gradient(180deg,var(--stage),var(--stage2));overflow:hidden}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--mute);margin:6px 10px 2px;font-weight:500}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+svg#sim{width:100%;height:auto;display:block}
+</style>
+<header class="hero">
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8 2.9 4.5 6.4 4.5c2 0 3.6 1 5.6 3 2-2 3.6-3 5.6-3 3.5 0 5.5 3.5 4 7.1C19.5 16.4 12 21 12 21z"/></svg></div>
+  <div>
+    <h1>Simulador da circulação sanguínea</h1>
+    <p class="lead">Acompanhe o sangue na <b>pequena circulação</b> (coração → pulmões → coração) e na <b>grande circulação</b> (coração → corpo → coração): troca de gases, entrega de nutrientes e o efeito do exercício.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card stage sticky" style="position:sticky;top:12px" aria-label="Esquema animado da circulação">
+    <div class="legend">
+      <span><i style="background:#e0383e"></i>Rico em O₂</span>
+      <span><i style="background:#2f6fe4"></i>Pobre em O₂</span>
+      <span><i style="background:#fff;border:3px solid #f0b429;width:9px;height:9px"></i>Leva nutrientes</span>
+      <span><i style="background:#fff;border:2px solid var(--ink);width:9px;height:9px"></i>Hemácia acompanhada</span>
+    </div>
+    <svg id="sim" viewBox="140 -4 520 834" role="img" aria-label="Esquema do coração com quatro câmaras, pulmões no alto e corpo embaixo, com o sangue circulando">
+      <defs>
+        <linearGradient id="gLung" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--lungA)"/><stop offset="1" stop-color="var(--lungB)"/></linearGradient>
+        <linearGradient id="gTis" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--tisA)"/><stop offset="1" stop-color="var(--tisB)"/></linearGradient>
+        <linearGradient id="gGut" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--gutA)"/><stop offset="1" stop-color="var(--gutB)"/></linearGradient>
+        <linearGradient id="gHB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--hBa)"/><stop offset="1" stop-color="var(--hBb)"/></linearGradient>
+        <linearGradient id="gHR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--hRa)"/><stop offset="1" stop-color="var(--hRb)"/></linearGradient>
+        <radialGradient id="gGlow"><stop offset="0" stop-color="#e5484d" stop-opacity=".55"/><stop offset="1" stop-color="#e5484d" stop-opacity="0"/></radialGradient>
+        <radialGradient id="gHi" cx=".35" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+        <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="6" flood-color="#2a1a14" flood-opacity=".22"/></filter>
+      </defs>
+      <g id="bg">
+        <circle id="pulse" cx="400" cy="305" r="150" fill="url(#gGlow)" opacity=".2"/>
+        <g id="lungbg" data-info="lung" tabindex="0" role="button" aria-label="Pulmões" filter="url(#sh)">
+          <path d="M 420,52 C 380,40 330,40 285,52 C 230,68 205,115 212,150 C 218,176 250,178 290,172 C 340,165 395,160 408,140 C 414,120 416,86 420,52 Z" fill="url(#gLung)"/>
+          <path d="M 420,52 C 460,40 510,40 555,52 C 610,68 635,115 628,150 C 622,176 590,178 550,172 C 500,165 445,160 432,140 C 426,120 424,86 420,52 Z" fill="url(#gLung)"/>
+          <path d="M 420,26 L 420,98 M 420,98 C 400,112 372,114 346,112 M 420,98 C 440,112 468,114 494,112" fill="none" stroke="var(--tC)" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+          <g id="alv" fill="#fff" opacity=".42"></g>
+        </g>
+        <text x="420" y="18" text-anchor="middle" class="zl">PULMÕES · TROCA DE GASES</text>
+
+        <rect x="296" y="196" width="208" height="236" rx="46" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="3 6"/>
+        <g filter="url(#sh)">
+          <g id="ch-ra" data-info="ra" tabindex="0" role="button" aria-label="Átrio direito"><rect x="315" y="215" width="80" height="70" rx="30" fill="url(#gHB)"/><rect x="315" y="215" width="80" height="70" rx="30" fill="url(#gHi)"/></g>
+          <g id="ch-rv" data-info="rv" tabindex="0" role="button" aria-label="Ventrículo direito"><rect x="315" y="292" width="80" height="95" rx="34" fill="url(#gHB)"/><rect x="315" y="292" width="80" height="95" rx="34" fill="url(#gHi)"/></g>
+          <g id="ch-la" data-info="la" tabindex="0" role="button" aria-label="Átrio esquerdo"><rect x="405" y="215" width="80" height="70" rx="30" fill="url(#gHR)"/><rect x="405" y="215" width="80" height="70" rx="30" fill="url(#gHi)"/></g>
+          <g id="ch-lv" data-info="lv" tabindex="0" role="button" aria-label="Ventrículo esquerdo"><rect x="405" y="292" width="80" height="95" rx="34" fill="url(#gHR)"/><rect x="405" y="292" width="80" height="95" rx="34" fill="url(#gHi)"/></g>
+        </g>
+        <text x="400" y="452" text-anchor="middle" class="zl">CORAÇÃO</text>
+
+        <g id="gutbg" data-info="gut" tabindex="0" role="button" aria-label="Intestino" filter="url(#sh)">
+          <rect x="435" y="722" width="165" height="64" rx="24" fill="url(#gGut)"/>
+          <path d="M 455,758 C 470,738 484,778 499,758 S 528,738 543,758 S 572,778 584,752" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+        </g>
+        <g id="tisbg" data-info="tis" tabindex="0" role="button" aria-label="Tecidos" filter="url(#sh)">
+          <rect id="tisrect" x="240" y="722" width="165" height="64" rx="24" fill="url(#gTis)"/>
+          <g fill="#fff" opacity=".35"><circle cx="262" cy="745" r="7"/><circle cx="280" cy="765" r="5"/><circle cx="378" cy="748" r="6"/><circle cx="392" cy="768" r="4"/><circle cx="256" cy="772" r="4"/></g>
+          <rect id="tisglow" x="240" y="722" width="165" height="64" rx="24" fill="#ffb060" opacity="0" pointer-events="none"/>
+        </g>
+        <text x="517" y="760" text-anchor="middle" class="zl2">Intestino</text>
+        <text x="517" y="776" text-anchor="middle" class="zs">absorve nutrientes</text>
+        <text x="322" y="760" text-anchor="middle" class="zl2">Tecidos</text>
+        <text x="322" y="776" text-anchor="middle" class="zs">músculos, cérebro…</text>
+        <text x="400" y="818" text-anchor="middle" class="zl">CORPO · ENTREGA DE O₂ E NUTRIENTES</text>
+      </g>
+      <g id="vessels" style="pointer-events:none"></g>
+      <g id="valves" style="pointer-events:none"></g>
+      <g id="cells" style="pointer-events:none"></g>
+      <g id="sprites" style="pointer-events:none"></g>
+      <g id="labels">
+        <text transform="translate(172,470) rotate(-90)" text-anchor="middle" class="vl" data-info="vc" tabindex="0" role="button">Veias cavas</text>
+        <text transform="translate(230,330) rotate(-90)" text-anchor="middle" class="vl" data-info="pa" tabindex="0" role="button">Artéria pulmonar</text>
+        <text transform="translate(562,205) rotate(-90)" text-anchor="middle" class="vl" data-info="pv" tabindex="0" role="button">Veias pulmonares</text>
+        <text transform="translate(638,520) rotate(-90)" text-anchor="middle" class="vl" data-info="aorta" tabindex="0" role="button">Aorta</text>
+        <text x="369" y="237" class="ch">AD</text><text x="369" y="314" class="ch">VD</text>
+        <text x="412" y="237" class="ch">AE</text><text x="412" y="314" class="ch">VE</text>
+      </g>
+      <g visibility="hidden"><path id="route" d=""/></g>
+    </svg>
+    <style>
+      .zl{font:700 10.5px Inter,system-ui,sans-serif;fill:var(--mute);letter-spacing:.14em}
+      .zl2{font:700 14px Inter,system-ui,sans-serif;fill:#2a1a14}
+      .zs{font:500 10.5px Inter,system-ui,sans-serif;fill:#2a1a14;opacity:.65}
+      .vl{font:600 11.5px Inter,system-ui,sans-serif;fill:var(--mute);cursor:pointer;paint-order:stroke;stroke:var(--halo);stroke-width:4px;stroke-linejoin:round}
+      .ch{font:700 12.5px Inter,system-ui,sans-serif;fill:#fff;opacity:.95;pointer-events:none;letter-spacing:.04em}
+      .tube{fill:none;stroke-linecap:round;stroke-linejoin:round}
+      .tube.b{stroke:var(--tB)}.tube.r{stroke:var(--tR)}.tube.c{stroke:var(--tC)}
+      .tube.u{stroke:var(--halo);opacity:.9}
+      .gas{font:700 11px Inter,system-ui,sans-serif;text-anchor:middle;paint-order:stroke;stroke:var(--halo);stroke-width:3px;stroke-linejoin:round}
+      [data-info]{cursor:pointer;outline:none}
+      [data-info].sel>rect:not(#tisglow),[data-info].sel>path{stroke:#f0b429;stroke-width:3.5}
+      .vl.sel{fill:#f0b429}
+      [data-info]:focus-visible>rect,[data-info]:focus-visible>path{stroke:#f0b429;stroke-width:3.5}
+    </style>
+  </section>
+
+  <aside style="display:grid;gap:18px;align-content:start">
+    <section class="card" aria-label="Controles">
+      <style>
+        h2{font:600 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.14em;color:var(--mute);margin:0 0 10px}
+        .sect+.sect{margin-top:18px}
+        button{font:inherit;cursor:pointer;color:var(--ink);border:1px solid var(--line);background:var(--chip);padding:8px 14px;border-radius:12px;font-weight:600;font-size:13.5px;transition:.15s}
+        button:hover{background:#17202b14}
+        button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+        .seg{display:flex;padding:4px;background:var(--chip);border:1px solid var(--line);border-radius:14px;gap:4px}
+        .seg button{flex:1;border:0;background:transparent;padding:8px 6px;border-radius:10px;font-size:13px;color:var(--mute)}
+        .seg button[aria-pressed=true]{background:var(--cardS);color:var(--ink);box-shadow:0 2px 8px -2px #0003}
+        .btns{display:flex;gap:8px;flex-wrap:wrap}
+        button.primary{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border:0;box-shadow:0 8px 18px -8px #e5484dcc}
+        button.primary:hover{filter:brightness(1.06)}
+        .hrrow{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:6px}
+        .hrrow b{font:700 34px/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+        .hrrow small{color:var(--mute);font-weight:600;font-size:12px;margin-left:4px}
+        input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:99px;background:linear-gradient(90deg,var(--acc2),var(--acc)) 0/var(--p,30%) 100% no-repeat,var(--chip);outline:none;margin:6px 0 12px}
+        input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 3px 10px #0004;cursor:pointer}
+        input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 3px 10px #0004;cursor:pointer}
+        #ecg{width:100%;height:54px;display:block;border-radius:12px;background:var(--chip);border:1px solid var(--line)}
+        .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+        @media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+        .tile{background:var(--chip);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+        .tile small{display:block;color:var(--mute);font-size:11px;font-weight:600;line-height:1.25}
+        .tile b{font:700 20px/1.3 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+        .tile u{text-decoration:none;font:500 11px Inter,sans-serif;color:var(--mute);margin-left:3px}
+        .note{font-size:11.5px;color:var(--mute);margin:10px 0 0}
+      </style>
+      <div class="sect">
+        <h2>Ver circulação</h2>
+        <div class="seg" id="modes">
+          <button data-mode="all" aria-pressed="true">As duas</button>
+          <button data-mode="p" aria-pressed="false">Pequena</button>
+          <button data-mode="g" aria-pressed="false">Grande</button>
+        </div>
+        <p id="modeText" style="margin:10px 2px 0;font-size:13.5px;color:var(--mute)"></p>
+      </div>
+
+      <div class="sect">
+        <h2>Coração</h2>
+        <div class="hrrow"><span style="color:var(--mute);font-weight:500">Frequência cardíaca</span><span><b id="bpmv">70</b><small>bpm</small></span></div>
+        <input type="range" id="bpm" min="40" max="180" value="70" aria-label="Frequência cardíaca em batimentos por minuto">
+        <svg id="ecg" viewBox="0 0 300 54" preserveAspectRatio="none" aria-hidden="true"><path id="ecgp" d="" fill="none" stroke="var(--acc)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+        <div class="btns" style="margin-top:12px">
+          <button class="primary" id="play" aria-pressed="false">⏸ Pausar</button>
+          <button id="rest">Repouso</button>
+          <button id="ex">Exercício</button>
+        </div>
+      </div>
+
+      <div class="sect">
+        <h2>Alimentação</h2>
+        <div class="seg" id="meal">
+          <button data-meal="0" aria-pressed="true">Em jejum</button>
+          <button data-meal="1" aria-pressed="false">Após refeição</button>
+        </div>
+      </div>
+
+      <div class="sect">
+        <h2>Painel</h2>
+        <div class="tiles">
+          <div class="tile"><small>Volume por batimento</small><b id="sv">70</b><u>mL</u></div>
+          <div class="tile"><small>Débito cardíaco</small><b id="co">4,9</b><u>L/min</u></div>
+          <div class="tile"><small>Respiração</small><b id="rr">14</b><u>/min</u></div>
+          <div class="tile"><small>Consumo de O₂</small><b id="vo">250</b><u>mL/min</u></div>
+          <div class="tile"><small>Nutrientes absorvidos</small><b id="nabs">0</b></div>
+          <div class="tile"><small>Entregues aos tecidos</small><b id="ndel">0</b></div>
+        </div>
+        <p class="note">Valores aproximados para um adulto saudável. Os contadores contam hemácias nesta simulação.</p>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Percurso da hemácia acompanhada">
+      <style>
+        ol.steps{margin:0;padding:0;list-style:none;position:relative}
+        ol.steps::before{content:"";position:absolute;left:15px;top:12px;bottom:12px;width:2px;background:var(--line)}
+        ol.steps li{position:relative;display:grid;grid-template-columns:32px 1fr;gap:12px;padding:8px 10px 8px 0;border-radius:14px;font-size:13.5px;color:var(--mute);transition:.2s}
+        ol.steps li .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;background:var(--cardS);border:2px solid var(--line);color:var(--mute);position:relative;z-index:1;transition:.2s}
+        ol.steps li.on{color:var(--ink);background:linear-gradient(90deg,#e5484d14,transparent)}
+        ol.steps li.on .n{background:linear-gradient(135deg,var(--acc),var(--acc2));border-color:transparent;color:#fff;box-shadow:0 0 0 5px #e5484d26}
+        .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--chip);border:1px solid var(--line);color:var(--ink);margin-left:6px;vertical-align:1px;letter-spacing:.02em}
+      </style>
+      <h2>Siga a hemácia destacada <span id="laps" style="text-transform:none;letter-spacing:0;font-weight:500"></span></h2>
+      <ol class="steps" id="steps"></ol>
+    </section>
+
+    <section class="card" aria-label="Sobre a estrutura selecionada">
+      <style>
+        .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+        .chips button{padding:5px 11px;font-size:12.5px;border-radius:99px;font-weight:500}
+        .chips button[aria-pressed=true]{background:var(--ink);color:var(--cardS);border-color:var(--ink)}
+        #infoT{margin:0 0 4px;font:700 20px Fraunces,Georgia,serif}
+        #infoB{margin:0;font-size:14px;color:var(--mute)}
+      </style>
+      <h2>Explorar estruturas</h2>
+      <div class="chips" id="chips"></div>
+      <h3 id="infoT">Toque numa estrutura</h3>
+      <p id="infoB">Clique no coração, nos pulmões, nos tecidos ou num vaso do esquema (ou use os botões acima) para ler o que cada parte faz.</p>
+    </section>
+  </aside>
+</main>
+<style>
+  footer{max-width:1240px;margin:0 auto;padding:0 22px 36px;color:var(--mute);font-size:12.5px}
+</style>
+<footer>Esquema didático: proporções e cores são simplificadas (o sangue venoso real ainda guarda cerca de 75% de O₂ em repouso), a circulação está desenhada em série única e os nutrientes do intestino passam antes pelo fígado (veia porta), que não aparece aqui. Material de apoio para estudo, não substitui orientação médica.</footer>
+
+<script>
+(function(){
+const NS='http://www.w3.org/2000/svg',$=s=>document.querySelector(s);
+const SEGS=[
+ {id:'ra_rv',d:'M 355,250 L 355,370',k:'b',w:12,c:'x'},
+ {id:'pa',d:'M 355,370 L 245,370 L 245,110',k:'b',w:12,c:'p'},
+ {id:'lung',d:'M 245,110 C 285,60 315,160 360,110 S 435,160 480,110 L 545,110',k:'c',w:6,c:'p'},
+ {id:'pv',d:'M 545,110 L 545,250 L 445,250',k:'r',w:12,c:'p'},
+ {id:'la_lv',d:'M 445,250 L 445,370',k:'r',w:12,c:'x'},
+ {id:'aorta',d:'M 445,370 L 620,370 L 620,690',k:'r',w:14,c:'g'},
+ {id:'gut',d:'M 620,690 L 590,690 C 565,640 540,740 515,690 S 465,740 440,690',k:'c',w:6,c:'g'},
+ {id:'gap',d:'M 440,690 L 400,690',k:'c',w:6,c:'g'},
+ {id:'tis',d:'M 400,690 C 375,640 350,740 325,690 S 275,740 250,690',k:'c',w:6,c:'g'},
+ {id:'vc',d:'M 250,690 L 185,690 L 185,250 L 355,250',k:'b',w:12,c:'g'}
+];
+const STEPS=[
+ ['ra_rv','1','O sangue pobre em O₂ chega ao átrio direito pelas veias cavas e passa ao ventrículo direito (válvula tricúspide).',''],
+ ['pa','2','O ventrículo direito bombeia o sangue pela artéria pulmonar, a única artéria que leva sangue pobre em O₂.','Pequena circulação começa'],
+ ['lung','3','Nos capilares dos alvéolos acontece a hematose: o sangue solta CO₂ (que sai na expiração) e capta O₂ (da inspiração).',''],
+ ['pv','4','As veias pulmonares, as únicas veias com sangue rico em O₂, levam o sangue ao átrio esquerdo.',''],
+ ['la_lv','5','Do átrio esquerdo o sangue passa ao ventrículo esquerdo (válvula mitral).','Pequena circulação termina'],
+ ['aorta','6','O ventrículo esquerdo, a câmara mais forte, lança o sangue na aorta, que o distribui ao corpo.','Grande circulação começa'],
+ ['gut','7','No intestino, os nutrientes digeridos (glicose, aminoácidos, gorduras) passam para o sangue.',''],
+ ['tis','8','Nos tecidos o sangue entrega O₂ e nutrientes e recolhe CO₂ e resíduos do metabolismo.',''],
+ ['vc','9','As veias cavas trazem o sangue de volta ao átrio direito e o ciclo recomeça.','Grande circulação termina']
+];
+const INFO={
+ ra:['Átrio direito','Recebe o sangue pobre em O₂ que volta do corpo pelas veias cavas superior e inferior. A válvula tricúspide o separa do ventrículo direito.'],
+ rv:['Ventrículo direito','Bombeia o sangue para os pulmões pela artéria pulmonar, com pressão relativamente baixa. Tem parede mais fina que o ventrículo esquerdo.'],
+ la:['Átrio esquerdo','Recebe o sangue rico em O₂ vindo dos pulmões pelas veias pulmonares. A válvula mitral o separa do ventrículo esquerdo.'],
+ lv:['Ventrículo esquerdo','Tem a parede mais espessa do coração: precisa vencer a pressão alta da aorta para enviar sangue a todo o corpo.'],
+ lung:['Pulmões','Nos alvéolos, o O₂ do ar passa por difusão para o sangue dos capilares e o CO₂ faz o caminho inverso. Esse processo é a hematose. Respirar mais rápido renova o ar com mais frequência.'],
+ gut:['Intestino','Os nutrientes da digestão são absorvidos para o sangue dos capilares. Depois de uma refeição a absorção aumenta. Na realidade esse sangue passa pelo fígado antes de seguir ao resto do corpo.'],
+ tis:['Tecidos','Músculos, cérebro e demais órgãos recebem O₂ e nutrientes (como a glicose) para produzir energia e devolvem CO₂. No exercício, extraem mais O₂ de cada hemácia e o coração acelera para entregar mais.'],
+ pa:['Artéria pulmonar','Leva sangue pobre em O₂ do ventrículo direito aos pulmões. É artéria porque sai do coração, não por carregar sangue oxigenado.'],
+ pv:['Veias pulmonares','Trazem sangue rico em O₂ dos pulmões ao átrio esquerdo. São veias porque chegam ao coração.'],
+ aorta:['Aorta','Maior artéria do corpo. Recebe o sangue do ventrículo esquerdo e o distribui por ramos até os capilares de todos os órgãos.'],
+ vc:['Veias cavas','Superior (cabeça e braços) e inferior (tronco e pernas) devolvem ao átrio direito o sangue que já entregou O₂ e nutrientes.'],
+ valv:['Válvulas cardíacas','Quatro válvulas garantem o fluxo num só sentido: tricúspide (AD→VD), pulmonar (VD→artéria pulmonar), mitral (AE→VE) e aórtica (VE→aorta). O "tum-tá" do coração é o som do fechamento delas.']
+};
+const MODETXT={
+ all:'Pequena e grande circulação acontecem ao mesmo tempo: o coração direito alimenta os pulmões e o esquerdo alimenta o corpo.',
+ p:'Pequena (pulmonar): ventrículo direito → artéria pulmonar → pulmões → veias pulmonares → átrio esquerdo. Função: trocar CO₂ por O₂ (hematose).',
+ g:'Grande (sistêmica): ventrículo esquerdo → aorta → tecidos → veias cavas → átrio direito. Função: levar O₂ e nutrientes e recolher CO₂ e resíduos.'
+};
+const S={bpm:70,mode:'all',meal:0,play:true,phase:0,bph:0,nabs:0,ndel:0,laps:0,glow:0};
+const gV=$('#vessels'),gC=$('#cells'),gS=$('#sprites'),route=$('#route');
+let L=0;
+SEGS.forEach(s=>{
+ const u=document.createElementNS(NS,'path');u.setAttribute('d',s.d);u.setAttribute('class','tube u');u.setAttribute('stroke-width',s.w+5);gV.appendChild(u);
+ const p=document.createElementNS(NS,'path');p.setAttribute('d',s.d);p.setAttribute('class','tube '+s.k);p.setAttribute('stroke-width',s.w);gV.appendChild(p);
+ s.len=p.getTotalLength();s.start=L;L+=s.len;s.el=p;s.eu=u;});
+route.setAttribute('d',SEGS.map((s,i)=>i?s.d.replace(/^M/,'L'):s.d).join(' '));
+const segAt=x=>{for(let i=SEGS.length-1;i>=0;i--)if(x>=SEGS[i].start)return i;return 0;};
+const IX={};SEGS.forEach((s,i)=>IX[s.id]=i);
+
+// alvéolos decorativos
+(function(){const g=$('#alv');[[262,76],[290,66],[318,72],[346,66],[372,76],[262,152],[292,158],[324,150],[354,156],[382,146],[470,76],[498,66],[526,72],[554,66],[580,78],[470,150],[500,158],[530,152],[560,156],[590,148]].forEach(([x,y])=>{const c=document.createElementNS(NS,'circle');c.setAttribute('cx',x);c.setAttribute('cy',y);c.setAttribute('r',6+((x*7+y)%4));g.appendChild(c);});})();
+// válvulas
+(function(){const g=$('#valves');
+ [[355,289],[445,289]].forEach(([x,y])=>{const l=document.createElementNS(NS,'path');l.setAttribute('d','M '+(x-15)+','+y+' L '+(x-4)+','+(y+7)+' M '+(x+15)+','+y+' L '+(x+4)+','+(y+7));l.setAttribute('stroke','#fff');l.setAttribute('stroke-width',3.2);l.setAttribute('stroke-linecap','round');l.setAttribute('fill','none');l.setAttribute('opacity','.9');g.appendChild(l);});})();
+
+// hemácias (grupo: corpo + concavidade + brilho)
+const N=64,P=[];
+for(let i=0;i<N;i++){
+ const g=document.createElementNS(NS,'g'),r=i?4.4:7;
+ const c=document.createElementNS(NS,'circle');c.setAttribute('r',r);
+ const d=document.createElementNS(NS,'circle');d.setAttribute('r',r*.42);d.setAttribute('fill','#000');d.setAttribute('opacity','.16');
+ const h=document.createElementNS(NS,'circle');h.setAttribute('r',r*.3);h.setAttribute('cx',-r*.38);h.setAttribute('cy',-r*.4);h.setAttribute('fill','#fff');h.setAttribute('opacity','.55');
+ g.appendChild(c);g.appendChild(d);g.appendChild(h);gC.appendChild(g);
+ if(!i){c.setAttribute('stroke','var(--ink)');c.setAttribute('stroke-width',2.4);}
+ const s=(i+.5)*L/N;const k=segAt(s);P.push({s,o:(k>=IX.pv&&k<=IX.tis)?.97:.38,n:false,c,g});}
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+function col(o){const t=cl((o-.2)/.78);return 'rgb('+Math.round(lerp(43,224,t))+','+Math.round(lerp(108,50,t))+','+Math.round(lerp(228,62,t))+')';}
+
+// gases e nutrientes
+const SP=[];
+function spawn(x0,y0,x1,y1,txt,color,dur){if(SP.length>44)return;const e=document.createElementNS(NS,'text');e.textContent=txt;e.setAttribute('class','gas');e.setAttribute('fill',color);gS.appendChild(e);SP.push({e,x0,y0,x1,y1,t:0,dur:dur||1.5});}
+const acc={lung:0,tis:0,gut:0};
+
+// modo
+const dimmed=c=>S.mode!=='all'&&c!=='x'&&c!==S.mode;
+function applyMode(){SEGS.forEach(s=>{s.el.style.opacity=dimmed(s.c)?.16:1;s.eu.style.opacity=dimmed(s.c)?.1:.9;});$('#lungbg').style.opacity=S.mode==='g'?.4:1;$('#gutbg').style.opacity=$('#tisbg').style.opacity=S.mode==='p'?.4:1;
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===S.mode));$('#modeText').textContent=MODETXT[S.mode];}
+
+// passos
+const ol=$('#steps');STEPS.forEach(st=>{const li=document.createElement('li');li.id='st-'+st[0];li.innerHTML='<span class="n">'+st[1]+'</span><span>'+st[2]+(st[3]?'<span class="tag">'+st[3]+'</span>':'')+'</span>';ol.appendChild(li);});
+let curStep='';
+function setStep(id){if(id==='gap')id='gut';if(id===curStep)return;curStep=id;ol.querySelectorAll('li').forEach(l=>l.classList.toggle('on',l.id==='st-'+id));}
+
+// informações
+const chips=$('#chips');
+[['ra','Átrio direito'],['rv','Ventrículo direito'],['la','Átrio esquerdo'],['lv','Ventrículo esquerdo'],['valv','Válvulas'],['pa','Artéria pulmonar'],['lung','Pulmões'],['pv','Veias pulmonares'],['aorta','Aorta'],['gut','Intestino'],['tis','Tecidos'],['vc','Veias cavas']].forEach(([k,t])=>{const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.onclick=()=>show(k);chips.appendChild(b);});
+function show(k){const i=INFO[k];if(!i)return;$('#infoT').textContent=i[0];$('#infoB').textContent=i[1];
+ document.querySelectorAll('[data-info]').forEach(e=>e.classList.toggle('sel',e.dataset.info===k));chips.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));}
+document.querySelectorAll('[data-info]').forEach(e=>{e.addEventListener('click',()=>show(e.dataset.info));e.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();show(e.dataset.info);}});});
+
+// controles
+const bpmEl=$('#bpm');
+function derived(){const b=S.bpm,sv=b<=70?70+(b-70)*.1:Math.min(110,70+(b-70)*.4);
+ $('#bpmv').textContent=b;bpmEl.style.setProperty('--p',((b-40)/140*100)+'%');
+ $('#sv').textContent=Math.round(sv);$('#co').textContent=(b*sv/1000).toFixed(1).replace('.',',');
+ $('#rr').textContent=Math.round(12+(b-60)*.15);$('#vo').textContent=Math.round(250+(b-70)*13);}
+bpmEl.oninput=()=>{S.bpm=+bpmEl.value;derived();};
+$('#rest').onclick=()=>{bpmEl.value=S.bpm=70;derived();};
+$('#ex').onclick=()=>{bpmEl.value=S.bpm=150;derived();};
+const playB=$('#play');
+function setPlay(v){S.play=v;playB.textContent=v?'⏸ Pausar':'▶ Reproduzir';playB.setAttribute('aria-pressed',!v);}
+playB.onclick=()=>setPlay(!S.play);
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.mode;applyMode();});
+document.querySelectorAll('#meal button').forEach(b=>b.onclick=()=>{S.meal=+b.dataset.meal;document.querySelectorAll('#meal button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+
+// coração
+const CH={ra:[355,250,'#ch-ra',0],rv:[355,340,'#ch-rv',1],la:[445,250,'#ch-la',0],lv:[445,340,'#ch-lv',1]};
+Object.values(CH).forEach(c=>c.push($(c[2])));
+function beat(ph){const a=ph<.15?Math.sin(Math.PI*ph/.15):0,v=(ph>=.15&&ph<.45)?Math.sin(Math.PI*(ph-.15)/.3):0;
+ for(const k in CH){const [cx,cy,,ven,el]=CH[k];const q=ven?(1-(k==='lv'?.13:.1)*v):(1-.1*a);el.setAttribute('transform','translate('+cx+','+cy+') scale('+q+') translate('+(-cx)+','+(-cy)+')');}
+ return v;}
+
+// ECG
+const ECGN=240,ecg=new Array(ECGN).fill(0);let ecgAcc=0;
+const gau=(x,m,w)=>Math.exp(-((x-m)*(x-m))/(2*w*w));
+const ecgV=ph=>.12*gau(ph,.06,.02)-.12*gau(ph,.155,.006)+gau(ph,.175,.007)-.28*gau(ph,.195,.007)+.22*gau(ph,.38,.035);
+const ecgP=$('#ecgp');
+function drawEcg(){let d='';for(let i=0;i<ECGN;i++){d+=(i?'L':'M')+(i*300/(ECGN-1)).toFixed(1)+','+(42-ecg[i]*32).toFixed(1);}ecgP.setAttribute('d',d);}
+
+let last=performance.now();
+function frame(t){
+ const dt=Math.min(.05,(t-last)/1000);last=t;
+ const run=S.play&&dt>0;
+ const hf=cl((S.bpm-70)/90),tarT=lerp(.38,.12,hf),rr=12+(S.bpm-60)*.15;
+ if(run){S.phase+=dt*S.bpm/60;S.bph+=dt*rr/60;
+  ecgAcc+=dt*60;while(ecgAcc>=1){ecgAcc--;ecg.shift();ecg.push(ecgV(S.phase%1)+(Math.random()-.5)*.02);}
+  drawEcg();}
+ const ph=S.phase%1,pulse=beat(ph);
+ $('#pulse').setAttribute('opacity',(.12+.5*pulse).toFixed(2));
+ $('#lungbg').setAttribute('transform','translate(420,110) scale(1,'+(1+.05*Math.sin(S.bph*6.283))+') translate(-420,-110)');
+ const v0=110*S.bpm/70;
+ for(let i=0;i<N;i++){const p=P[i],k=segAt(p.s),sg=SEGS[k];
+  if(run){let f=1;if(sg.k==='c')f=.5;else if(sg.id==='pa'||sg.id==='aorta')f=.45+1.3*pulse;
+   p.s+=v0*f*dt;if(p.s>=L){p.s-=L;if(!i)S.laps++;}
+   if(sg.id==='lung')p.o+=(.98-p.o)*(1-Math.exp(-dt*1.9));
+   else if(sg.id==='tis')p.o+=(tarT-p.o)*(1-Math.exp(-dt*1.3));
+   else if(sg.id==='gut'){p.o+=(.78*Math.min(p.o,1)-p.o)*(1-Math.exp(-dt*.3));if(!p.n&&Math.random()<dt*(S.meal?1.5:.3)){p.n=true;S.nabs++;}}
+   if(sg.id==='tis'&&p.n&&Math.random()<dt*.9){p.n=false;S.ndel++;S.glow=Math.min(1,S.glow+.12);}
+  }
+  const pt=route.getPointAtLength(p.s);
+  p.g.setAttribute('transform','translate('+pt.x.toFixed(1)+','+pt.y.toFixed(1)+')');p.c.setAttribute('fill',col(p.o));
+  if(p.n){p.c.setAttribute('stroke','#f0b429');p.c.setAttribute('stroke-width',i?2.8:3.2);}else if(i){p.c.removeAttribute('stroke');}else{p.c.setAttribute('stroke','var(--ink)');p.c.setAttribute('stroke-width',2.4);}
+  p.g.style.opacity=dimmed(sg.c)?.15:1;
+ }
+ setStep(SEGS[segAt(P[0].s)].id);
+ if(run){
+  const lr=2+rr/6,tr2=1.6+Math.max(0,S.bpm-70)/35,gr=S.meal?3:.8;
+  if(S.mode!=='g'){acc.lung+=dt*lr;while(acc.lung>1){acc.lung--;const x=270+Math.random()*250;if(Math.random()<.5)spawn(x,72,x,106,'O₂','#e0383e');else spawn(x,108,x+(Math.random()*20-10),64,'CO₂','#6b7a8a');}}
+  if(S.mode!=='p'){acc.tis+=dt*tr2;while(acc.tis>1){acc.tis--;const x=265+Math.random()*125;if(Math.random()<.5)spawn(x,696,x,738,'O₂','#e0383e');else spawn(x,738,x+(Math.random()*20-10),696,'CO₂','#6b7a8a');}
+   acc.gut+=dt*gr;while(acc.gut>1){acc.gut--;const x=455+Math.random()*125;spawn(x,745,x,700,'●','#f0b429',1.6);}}
+ }
+ for(let i=SP.length-1;i>=0;i--){const s=SP[i];if(run)s.t+=dt;const u=s.t/s.dur;if(u>=1){s.e.remove();SP.splice(i,1);continue;}
+  s.e.setAttribute('x',lerp(s.x0,s.x1,u));s.e.setAttribute('y',lerp(s.y0,s.y1,u));s.e.setAttribute('opacity',Math.sin(Math.PI*u).toFixed(2));}
+ S.glow*=run?Math.pow(.6,dt):1;
+ $('#tisglow').setAttribute('opacity',(S.glow*.55).toFixed(2));
+ $('#nabs').textContent=S.nabs;$('#ndel').textContent=S.ndel;$('#laps').textContent=S.laps?'· voltas completas: '+S.laps:'';
+ requestAnimationFrame(frame);
+}
+applyMode();derived();show('lv');
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)setPlay(false);
+drawEcg();
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
