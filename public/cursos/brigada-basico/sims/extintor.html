@@ -72,7 +72,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-of
 <div class="wrap">
   <div class="top">
     <h1>Como funciona o extintor por dentro</h1>
-    <p>O gás comprimido fica em cima do agente extintor. Quando você aperta o gatilho, a válvula abre e o gás empurra o agente pelo tubo sifão até a mangueira, como a bomba de uma garrafa térmica de café empurra o café pelo tubinho até o bico.</p>
+    <p>No pó e na água, o nitrogênio comprimido fica em cima do agente. No CO₂ não há nitrogênio: o próprio CO₂ liquefeito se empurra. Quando você aperta o gatilho, a válvula abre e o gás empurra o agente pelo tubo sifão até a mangueira, como a bomba de uma garrafa térmica de café empurra o café pelo tubinho até o bico.</p>
   </div>
   <div class="row">
     <span class="lbl">Extintor</span>
@@ -95,7 +95,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-of
     </div>
     <aside class="read" aria-live="polite">
       <div class="big"><div class="k" id="kP">Pressão no manômetro</div><div class="v num" id="rP">12<small>bar</small></div></div>
-      <div><div class="k">Carga restante</div><div class="v num" id="rC">100<small>%</small></div></div>
+      <div><div class="k" id="kC">Carga restante</div><div class="v num" id="rC">100<small>%</small></div></div>
       <div><div class="k">Tempo de jato</div><div class="v num" id="rT">0<small>s</small></div></div>
       <div><div class="k">Alcance do jato</div><div class="v num" id="rA">0<small>m</small></div></div>
       <div><div class="k">Agente que sai</div><div class="v" id="rS" style="font-size:20px">nada</div></div>
@@ -123,7 +123,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-of
 <div class="wrap">
   <h2 style="font-size:clamp(26px,3vw,34px);margin-bottom:18px">Gás empurra, tubo leva, gatilho libera</h2>
   <div class="ex">
-    <div><h3>A garrafa térmica de café</h3><p>Na garrafa de bomba, você aperta a tampa, o ar comprimido empurra o café para baixo e ele sobe pelo tubinho até o bico. No extintor pressurizado, o nitrogênio já está comprimido lá dentro (a “bomba” já foi apertada na fábrica). O gatilho só abre a válvula, e o gás empurra o pó ou a água pelo tubo sifão, que vai até o fundo do cilindro.</p></div>
+    <div><h3>A garrafa térmica de café</h3><p>Na garrafa de bomba, você aperta a tampa, o ar comprimido empurra o café para baixo e ele sobe pelo tubinho até o bico. No extintor pressurizado, o nitrogênio já está comprimido lá dentro (a “bomba” já foi apertada na fábrica). O gatilho só abre a válvula, e o gás empurra o pó ou a água pelo tubo sifão, que vai até o fundo do cilindro.</p><p><b>O CO₂ é diferente:</b> não tem nitrogênio. O cilindro de alta pressão guarda CO₂ líquido a cerca de 57 bar, e o vapor dele, em cima, empurra o líquido pelo sifão. Ao sair, o CO₂ expande, esfria a −78 °C e vira gás e neve carbônica, que abafam o fogo. Por isso o difusor congela e só se segura pela manopla.</p></div>
     <div><h3>O manômetro conta a história</h3><p>Ele mostra a pressão do gás. Na faixa verde, o extintor está pronto. Na vermelha, à esquerda, está descarregado ou vazando. Na faixa de cima, sobrecarregado. Durante o uso, o ponteiro cai: quanto mais agente sai, mais espaço o gás ocupa e menor fica a pressão. O extintor de CO₂ não tem manômetro, e a carga é conferida pelo peso.</p></div>
     <div><h3>Por que manter em pé e chegar perto</h3><p>O tubo sifão capta o agente no fundo. De cabeça para baixo, ele fica no gás, que escapa sozinho e deixa o pó lá dentro. A descarga dura só uns 10 a 15 segundos e o alcance é de poucos metros, por isso se aproxima até uma distância segura antes de apertar e mira na base, onde está o combustível.</p></div>
   </div>
@@ -138,13 +138,13 @@ const fmt=(v,d=0)=>v.toFixed(d).replace('.',',');
 const T={
  pqs:{n:'Pó químico (PQS)',gas:'Nitrogênio',p0:12,ag:'pó',col:'#f2ead2',reach:5,k:0.032,cls:{A:0.35,B:1,C:1}},
  ap:{n:'Água pressurizada',gas:'Nitrogênio',p0:10,ag:'água',col:'#5fb4ff',reach:9,k:0.04,cls:{A:1,B:-1,C:0}},
- co2:{n:'CO₂',gas:'CO₂ liquefeito',p0:57,ag:'CO₂ (gás frio)',col:'#e9f2f7',reach:2.5,k:0.085,cls:{A:0.35,B:1,C:1}}};
+ co2:{n:'CO₂',gas:'vapor de CO₂',p0:57,ag:'gás e neve carbônica',col:'#cfe3ee',reach:2.5,k:0.04,cls:{A:0.3,B:1,C:1}}};
 const C={A:'Classe A: madeira e papel',B:'Classe B: líquido inflamável',C:'Classe C: equipamento energizado'};
 $('tipo').innerHTML=Object.entries(T).map(([k,v])=>`<button data-t="${k}">${v.n}</button>`).join('');
 $('classe').innerHTML=Object.entries(C).map(([k,v])=>`<button data-c="${k}" title="${v}">${k}</button>`).join('');
 let tipo='pqs',cls='B',aim='base',sweep=false,inv=false,pin=false,press=false;
 let a=1,n=1,tJet=0,fire=1,used=false,warn='',swPh=0;
-const gauge=()=>{const t=T[tipo];if(tipo==='co2')return a>0?t.p0:Math.max(0,t.p0*n);const vg=1-0.7*a;return Math.max(0,(t.p0+1)*n*0.3/vg-1)};
+const gauge=()=>{const t=T[tipo];if(tipo==='co2')return a>0?t.p0-14*(1-a):Math.max(0,43*n);const vg=1-0.7*a;return Math.max(0,(t.p0+1)*n*0.3/vg-1)};
 function reset(){a=1;n=1;tJet=0;fire=1;pin=false;press=false;used=false;warn='';$('trig').disabled=true;$('pino').disabled=false;$('pino').textContent='1. Puxar o pino';ui()}
 function sel(){document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tipo));
   document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c===cls));
@@ -167,7 +167,7 @@ tb.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()});
 
 function outflow(){ // o que está saindo: 'agente' | 'gas' | null
   if(!press||!pin)return null;const g=gauge();if(g<0.2)return null;
-  if(tipo==='co2')return a>0?'agente':'gas';
+  if(tipo==='co2')return inv?'gas':a>0?'agente':'gas';
   if(inv)return 'gas';return a>0.001?'agente':'gas'}
 const reach=()=>{const o=outflow();if(o!=='agente')return 0;const t=T[tipo];return tipo==='co2'?t.reach:t.reach*Math.sqrt(gauge()/t.p0)};
 
@@ -177,7 +177,7 @@ function step(dt){
   if(o==='agente'){
     if(tipo==='co2'){a=Math.max(0,a-t.k*dt)}
     else{a=Math.max(0,a-t.k*Math.sqrt(g)*dt);n=Math.max(0,n-0.004*Math.sqrt(g)*dt)}
-  }else if(o==='gas'){n=Math.max(0,n-(tipo==='co2'?0.5:0.18)*Math.sqrt(Math.max(g,0.01))*dt*(tipo==='co2'?0.15:1))}
+  }else if(o==='gas'){if(tipo==='co2'){if(a>0)a=Math.max(0,a-0.012*dt);else n=Math.max(0,n-0.35*dt)}else n=Math.max(0,n-0.18*Math.sqrt(Math.max(g,0.01))*dt)}
   if(sweep)swPh+=dt*2.2;
   // fogo
   const dist=+$('dist').value,r=reach(),hit=o==='agente'&&r>=dist;
@@ -195,7 +195,7 @@ function ui(){
   $('kP').textContent=tipo==='co2'?'Pressão interna (não há manômetro)':'Pressão no manômetro';
   $('rP').innerHTML=fmt(g,g<10?1:0)+'<small>bar</small>';
   $('rP').style.color=tipo==='co2'?'':g<t.p0*0.75?'#ff4d68':'#4fd1a0';
-  $('rC').innerHTML=Math.round(a*100)+'<small>%</small>';$('rT').innerHTML=fmt(tJet,1)+'<small>s</small>';
+  $('kC').textContent=tipo==='co2'?'Peso da carga':'Carga restante';$('rC').innerHTML=tipo==='co2'?fmt(6*a,1)+'<small>de 6 kg</small>':Math.round(a*100)+'<small>%</small>';$('rT').innerHTML=fmt(tJet,1)+'<small>s</small>';
   $('rA').innerHTML=fmt(reach(),1)+'<small>m</small>';
   $('rS').textContent=o==='agente'?t.ag:o==='gas'?(tipo==='co2'?'só gás':'só '+t.gas.toLowerCase()):'nada';
   $('mF').style.width=Math.min(100,fire*100)+'%';
@@ -204,11 +204,13 @@ function ui(){
   if(fire<=0.001){h='Fogo apagado';b=`Usou ${fmt(tJet,1)} s de jato e sobrou ${Math.round(a*100)}% da carga. Fique de olho: o foco pode reacender.`}
   else if(warn==='agua-b'){c='bad';h='Água em líquido inflamável';b='A água afunda, ferve e espalha o líquido em chamas. Nunca use água em classe B.'}
   else if(warn==='agua-c'){c='bad';h='Risco de choque elétrico';b='Água conduz eletricidade. Em equipamento energizado, use CO₂ ou pó, ou desligue a energia antes.'}
+  else if(o==='gas'&&inv&&tipo==='co2'){c='bad';h='Só sai vapor';b='De cabeça para baixo, o tubo sifão fica no vapor de CO₂. Sai um gás fraco, sem a neve carbônica, e o líquido fica no cilindro.'}
   else if(o==='gas'&&inv&&tipo!=='co2'){c='bad';h='Só sai gás';b='De cabeça para baixo, o tubo sifão fica no gás. A pressão vai embora e o pó fica preso no cilindro.'}
   else if(o==='gas'&&a<=0.001){c='warn';h='Agente acabou';b='O que sai agora é só o gás que restou. A descarga de um portátil dura poucos segundos.'}
   else if(warn==='longe'){c='warn';h='Longe demais';b=`O jato alcança ${fmt(reach(),1)} m e o fogo está a ${$('dist').value.replace('.',',')} m. Aproxime-se com segurança.`}
   else if(!pin){h='Comece pelo pino';b='Sem retirar o pino de segurança, o gatilho não aperta. Ele evita disparo acidental.'}
-  else if(!used){h='Pronto para usar';b=(tipo==='co2'?'O CO₂ fica liquefeito sob alta pressão. ':'O manômetro está na faixa verde. ')+'Segure o botão para apertar o gatilho.'}
+  else if(!used){h='Pronto para usar';b=tipo==='co2'?'Aqui não há nitrogênio: o CO₂ fica liquefeito a cerca de 57 bar e o próprio vapor dele empurra o líquido pelo tubo. Sem manômetro, a carga é conferida pelo peso. Segure o difusor só pela manopla.':'O manômetro está na faixa verde. Segure o botão para apertar o gatilho.'}
+  else if(o==='agente'&&tipo==='co2'){h='Descarregando CO₂';b='O líquido sai, expande de uma vez e esfria a −78 °C: vira gás e neve carbônica, que abafam o fogo. O difusor congela. A pressão cai um pouco porque o cilindro esfria.'}
   else if(o==='agente'){h='Descarregando';b=aim==='base'?'O gás empurra o agente pelo tubo sifão. Veja a pressão caindo enquanto a carga sai.':'Mirando nas chamas, o agente passa por cima do combustível. Mire na base.'}
   else{h='Gatilho solto';b=`A válvula fechou e a pressão restante (${fmt(g,1)} bar) fica guardada. Um extintor usado, mesmo que pouco, precisa ser recarregado.`}
   if(t.cls[cls]<1&&t.cls[cls]>0&&!warn&&fire>0.001)b+=' Este agente é pouco eficiente nesta classe de fogo.';
@@ -225,7 +227,7 @@ const jet=[];let tAcc=0;
 function draw(){
   const [x,W,H]=fit($('cv'));x.clearRect(0,0,W,H);
   const t=T[tipo],g=gauge(),o=outflow(),ground=H*0.7;
-  const s=Math.min(1,H/420,W/700);const cw=78*s,ch=200*s,cx=Math.max(24,W*0.06)+cw/2,cy=ground-ch/2-6;
+  const s=Math.min(1,H/420,W/700);const co2=tipo==='co2';const cw=(co2?60:78)*s,ch=(co2?232:200)*s,cx=Math.max(24,W*0.06)+cw/2,cy=ground-ch/2-6;
   // cilindro
   x.save();x.translate(cx,cy);if(inv)x.rotate(Math.PI);
   x.fillStyle='#c8102e';x.beginPath();x.roundRect(-cw/2,-ch/2,cw,ch,cw*0.35);x.fill();
@@ -233,13 +235,15 @@ function draw(){
   const wx=-cw/2+8*s,ww=cw-16*s,wy=-ch/2+18*s,wh=ch-30*s;
   x.save();x.beginPath();x.roundRect(wx,wy,ww,wh,10*s);x.clip();
   x.fillStyle='#fdf6ef';x.fillRect(wx,wy,ww,wh);
-  const lvl=wh*0.7*(tipo==='co2'?0.75:1)*a,gy=wy+wh-lvl;
+  const lvl=wh*0.7*(co2?0.92:1)*a,gy=wy+wh-lvl;
   // gás
   const dens=Math.min(1,g/t.p0);
-  x.fillStyle=`rgba(150,200,255,${0.15+0.35*dens})`;x.fillRect(wx,wy,ww,gy-wy);
-  for(const d of gasDots){const px=wx+d.x*ww,py=wy+d.y*(gy-wy);if(d.y*(gy-wy)>2){x.beginPath();x.arc(px,py,2.2*s,0,7);x.fillStyle=`rgba(40,90,200,${0.25+0.6*dens})`;x.fill()}}
+  x.fillStyle=co2?`rgba(220,226,230,${0.3+0.4*dens})`:`rgba(150,200,255,${0.15+0.35*dens})`;x.fillRect(wx,wy,ww,gy-wy);
+  for(const d of gasDots){const px=wx+d.x*ww,py=wy+d.y*(gy-wy);if(d.y*(gy-wy)>2){x.beginPath();x.arc(px,py,2.2*s,0,7);x.fillStyle=co2?`rgba(120,130,140,${0.3+0.5*dens})`:`rgba(40,90,200,${0.25+0.6*dens})`;x.fill()}}
   // agente
   x.fillStyle=t.col;x.fillRect(wx,gy,ww,lvl);
+  if(co2&&o&&a>0){x.fillStyle='rgba(255,255,255,.8)';for(let k=0;k<10;k++){x.beginPath();x.arc(wx+Math.random()*ww,gy+Math.random()*lvl,(1+Math.random()*2)*s,0,7);x.fill()}}
+  if(co2&&!inv){x.fillStyle='#34484f';x.font=`700 ${Math.max(9,10*s)}px sans-serif`;x.textAlign='center';if(gy-wy>14*s)x.fillText('vapor',0,wy+12*s);if(lvl>20*s)x.fillText('líquido',0,gy+14*s)}
   if(tipo==='pqs'){x.fillStyle='rgba(160,140,90,.5)';for(const gr of grains){const py=gy+gr.y*lvl;x.fillRect(wx+gr.x*ww,py,1.6*s,1.6*s)}}
   // tubo sifão
   x.strokeStyle='#5b6670';x.lineWidth=5*s;x.beginPath();x.moveTo(0,-ch/2-4*s);x.lineTo(0,wy+wh-8*s);x.stroke();
@@ -262,8 +266,9 @@ function draw(){
   // mangueira até o bico
   const top=inv?cy+ch/2+12*s:cy-ch/2-12*s,nzx=cx+cw/2+60*s,nzy=ground-ch*0.55+(sweep?Math.sin(swPh)*12*s:0)+(aim==='topo'?-28*s:0);
   x.strokeStyle='#1f2326';x.lineWidth=7*s;x.beginPath();x.moveTo(cx+6*s,top);x.bezierCurveTo(cx+cw,top-10*s,nzx-50*s,nzy+60*s,nzx-18*s,nzy);x.stroke();
-  x.fillStyle='#1f2326';x.save();x.translate(nzx-18*s,nzy);x.fillRect(0,-5*s,tipo==='co2'?28*s:18*s,10*s);x.restore();
-  const nozX=nzx+(tipo==='co2'?10:0)*s;
+  x.fillStyle='#1f2326';x.save();x.translate(nzx-18*s,nzy);if(co2){x.fillRect(0,-5*s,12*s,10*s);x.fillStyle=o==='agente'?'#e8f2f7':'#2a2f33';x.beginPath();x.moveTo(12*s,-5*s);x.lineTo(42*s,-14*s);x.lineTo(42*s,14*s);x.lineTo(12*s,5*s);x.fill();if(o==='agente'){x.fillStyle='rgba(255,255,255,.9)';for(let k=0;k<6;k++)x.fillRect(14*s+Math.random()*26*s,(Math.random()-.5)*20*s,2*s,2*s)}}else x.fillRect(0,-5*s,18*s,10*s);x.restore();
+  if(co2){x.fillStyle=getComputedStyle(document.body).color;x.font=`600 ${Math.max(11,12*s)}px Barlow,sans-serif`;x.textAlign='center';x.fillText(o==='agente'?'difusor −78 °C':'difusor',nzx+10*s,nzy-22*s);x.textAlign='left';x.fillText('sem manômetro:',cx+cw/2+10*s,cy-ch/2+14*s);x.fillText('confere-se pelo peso',cx+cw/2+10*s,cy-ch/2+30*s)}
+  const nozX=nzx+(co2?24:0)*s;
   // escala de distância
   const pxm=(W-nozX-30)/8.5;x.fillStyle=getComputedStyle(document.body).getPropertyValue('--mut')||'#888';x.font='12px Barlow,sans-serif';x.textAlign='center';
   for(let m=0;m<=8;m+=W<520?2:1){x.fillRect(nozX+m*pxm,ground,1,6);x.fillText(m+' m',nozX+m*pxm,ground+18)}
