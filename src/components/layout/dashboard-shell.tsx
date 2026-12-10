@@ -26,9 +26,9 @@ import {
   Briefcase,
   CalendarDays,
   UserPlus,
+  UserRound,
 } from "lucide-react";
 import { logout } from "@/app/actions/auth";
-import { BniModal } from "@/components/features/bni-modal";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { AppRole } from "@/lib/auth/roles";
 
@@ -42,6 +42,7 @@ function getNavItems(role: AppRole): NavItem[] {
     return [
       { label: "Treinador", href: "/treinador", icon: BookMarked },
       { label: "Minha agenda", href: "/agenda", icon: CalendarDays },
+      { label: "Meu perfil", href: "/meu-perfil", icon: UserRound },
     ];
   }
 
@@ -83,6 +84,7 @@ function getNavItems(role: AppRole): NavItem[] {
   if (role === "diretor") {
     items.push({ label: "Usuários", href: "/admin/usuarios", icon: ShieldCheck });
   }
+  items.push({ label: "Meu perfil", href: "/meu-perfil", icon: UserRound });
 
   return items;
 }
@@ -178,7 +180,6 @@ export function DashboardShell({
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [isBniOpen, setIsBniOpen] = useState(false);
   const navItems = getNavItems(role);
   const displayName = fullName || email;
   const initial = displayName.trim().charAt(0).toUpperCase() || "?";
@@ -274,29 +275,6 @@ export function DashboardShell({
               );
             })}
 
-            {role !== "professor" && (
-              <>
-                {!collapsed && (
-                  <div className="px-3 pb-1.5 pt-5">
-                    <span className="text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground/80">
-                      Comercial
-                    </span>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsBniOpen(true);
-                    setMobileOpen(false);
-                  }}
-                  title={collapsed ? "Módulo BNI" : undefined}
-                  className={`${itemBase} ${itemIdle} w-full ${collapsed ? "lg:justify-center lg:px-2 px-3 py-2.5" : "px-3 py-2.5"}`}
-                >
-                  <Presentation className="h-[18px] w-[18px] flex-shrink-0" />
-                  {!collapsed && <span className="whitespace-nowrap">Módulo BNI</span>}
-                </button>
-              </>
-            )}
           </nav>
 
           {/* Rodapé do menu */}
@@ -357,12 +335,13 @@ export function DashboardShell({
                 </div>
                 <div className="text-[11px] leading-tight text-muted-foreground">{roleLabel}</div>
               </div>
-              <div
-                className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-orange-500 text-xs font-bold text-white shadow-sm shadow-orange-500/30"
-                title={`${displayName} (${roleLabel})`}
+              <Link
+                href="/meu-perfil"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-red-600 to-orange-500 text-xs font-bold text-white shadow-sm shadow-orange-500/30 transition-all hover:brightness-110"
+                title="Meu perfil"
               >
                 {initial}
-              </div>
+              </Link>
             </div>
           </header>
 
@@ -372,7 +351,6 @@ export function DashboardShell({
         </div>
       </div>
 
-      <BniModal isOpen={isBniOpen} onClose={() => setIsBniOpen(false)} />
     </>
   );
 }

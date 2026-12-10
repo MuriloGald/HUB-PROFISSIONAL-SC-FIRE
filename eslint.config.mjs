@@ -13,7 +13,6 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
     // Reference projects
-    "BNI/**",
     "Gerador de orçamentos/**",
     "IN/**",
     "Laudos_de_Alarme_de_Incendio/**",
