@@ -83,6 +83,29 @@ export async function atualizarPapelUsuario(userId: string, role: AppRole) {
   return { success: true };
 }
 
+/** Cadastra ou corrige o nome exibido de uma conta (o campo que aparece no lugar do e-mail). */
+export async function atualizarNomeUsuario(userId: string, nome: string) {
+  const guard = await requireRole(["diretor"]);
+  if (guard.error) return { error: guard.error };
+
+  const limpo = nome.trim().replace(/\s+/g, " ");
+  if (limpo.length > 120) return { error: "O nome pode ter no máximo 120 caracteres." };
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("profiles")
+    .update({ full_name: limpo || null })
+    .eq("id", userId)
+    .select("id, full_name")
+    .maybeSingle();
+  if (error) return { error: error.message };
+  // Update que não casa nenhuma linha (RLS) não devolve erro: confirma que gravou de verdade.
+  if (!data) return { error: "Não foi possível gravar o nome. Tente de novo." };
+
+  revalidatePath("/", "layout");
+  return { success: true, nome: (data.full_name as string | null) ?? "" };
+}
+
 /** Remove a conta por completo (Auth + perfil, via cascade). */
 export async function excluirUsuario(userId: string) {
   const guard = await requireRole(["diretor"]);

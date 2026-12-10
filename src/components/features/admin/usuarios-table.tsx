@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { Plus, Trash2, UserCog, X } from "lucide-react";
-import { atualizarPapelUsuario, criarUsuario, excluirUsuario, type Usuario } from "@/app/actions/usuarios";
+import { Check, Pencil, Plus, Trash2, UserCog, X } from "lucide-react";
+import { atualizarNomeUsuario, atualizarPapelUsuario, criarUsuario, excluirUsuario, type Usuario } from "@/app/actions/usuarios";
 import type { AppRole } from "@/lib/auth/roles";
 
 const inputClass =
@@ -31,6 +31,18 @@ export function UsuariosTable({ usuariosIniciais }: { usuariosIniciais: Usuario[
     setUsuarios((prev) => prev.map((u) => (u.id === userId ? { ...u, role } : u)));
     startTransition(async () => {
       const res = await atualizarPapelUsuario(userId, role);
+      if (res.error) {
+        setUsuarios(anterior);
+        alert(res.error);
+      }
+    });
+  }
+
+  function salvarNome(userId: string, nome: string) {
+    const anterior = usuarios;
+    setUsuarios((prev) => prev.map((u) => (u.id === userId ? { ...u, full_name: nome.trim() || null } : u)));
+    startTransition(async () => {
+      const res = await atualizarNomeUsuario(userId, nome);
       if (res.error) {
         setUsuarios(anterior);
         alert(res.error);
@@ -74,7 +86,9 @@ export function UsuariosTable({ usuariosIniciais }: { usuariosIniciais: Usuario[
           <tbody className="divide-y divide-border">
             {usuarios.map((u) => (
               <tr key={u.id}>
-                <td className="px-4 py-3 text-foreground font-medium">{u.full_name || "—"}</td>
+                <td className="px-4 py-3 text-foreground font-medium">
+                  <NomeEditavel nome={u.full_name} onSalvar={(n) => salvarNome(u.id, n)} disabled={pending} />
+                </td>
                 <td className="px-4 py-3 text-muted-foreground">{u.email}</td>
                 <td className="px-4 py-3">
                   <select
@@ -114,6 +128,57 @@ export function UsuariosTable({ usuariosIniciais }: { usuariosIniciais: Usuario[
       </div>
 
       {modalAberto && <NovoUsuarioModal onClose={() => setModalAberto(false)} onCriado={(u) => setUsuarios((prev) => [...prev, u])} />}
+    </div>
+  );
+}
+
+function NomeEditavel({ nome, onSalvar, disabled }: { nome: string | null; onSalvar: (nome: string) => void; disabled: boolean }) {
+  const [editando, setEditando] = useState(false);
+  const [valor, setValor] = useState(nome ?? "");
+
+  function confirmar() {
+    setEditando(false);
+    if ((nome ?? "") !== valor.trim()) onSalvar(valor);
+  }
+
+  if (!editando) {
+    return (
+      <button
+        type="button"
+        onClick={() => {
+          setValor(nome ?? "");
+          setEditando(true);
+        }}
+        disabled={disabled}
+        className="group inline-flex items-center gap-2 text-left hover:text-red-600 dark:hover:text-orange-300 transition-colors"
+        title="Editar nome"
+      >
+        <span>{nome || "—"}</span>
+        <Pencil className="w-3.5 h-3.5 opacity-40 group-hover:opacity-100" />
+      </button>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-1.5">
+      <input
+        autoFocus
+        value={valor}
+        maxLength={120}
+        onChange={(e) => setValor(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") confirmar();
+          if (e.key === "Escape") setEditando(false);
+        }}
+        placeholder="Nome completo"
+        className={inputClass}
+      />
+      <button type="button" onClick={confirmar} className="p-1.5 rounded-md text-emerald-600 hover:bg-muted" title="Salvar nome">
+        <Check className="w-4 h-4" />
+      </button>
+      <button type="button" onClick={() => setEditando(false)} className="p-1.5 rounded-md text-muted-foreground hover:bg-muted" title="Cancelar">
+        <X className="w-4 h-4" />
+      </button>
     </div>
   );
 }
