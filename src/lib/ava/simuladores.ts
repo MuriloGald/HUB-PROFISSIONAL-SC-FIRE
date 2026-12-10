@@ -30,6 +30,13 @@ export const SIMULADORES: Simulador[] = [
       "Veja o sangue ganhar embalo a cada compressão e perder tudo nas pausas. Mostra a pressão de perfusão coronariana, a fração de compressão e quantas compressões custa uma pausa de 10 s.",
     tema: "Primeiros socorros",
   },
+  {
+    id: "ritmos-cardiacos",
+    titulo: "Ritmos cardíacos na parada",
+    descricao:
+      "Alterne entre normal, TV, FV, assistolia e AESP e compare o ECG com o pulso e o coração. Inclui o DEA e a chance de sobrevivência a cada minuto sem atendimento.",
+    tema: "Suporte de vida",
+  },
 ];
 
 export function urlSimulador(id: string): string {
