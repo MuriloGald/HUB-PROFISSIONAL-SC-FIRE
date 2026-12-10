@@ -18,7 +18,7 @@ export default async function AgendaPage() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight text-foreground font-display">Minha agenda</h1>
-        <p className="text-sm text-muted-foreground mt-1">Treinamentos lançados para você e os dias em que você está indisponível.</p>
+        <p className="text-sm text-muted-foreground mt-1">Treinamentos lançados para você e os dias em que você fechou a agenda (compromisso pessoal, vistoria SAVE ou de conformidade).</p>
       </div>
 
       {proximas.length > 0 && (

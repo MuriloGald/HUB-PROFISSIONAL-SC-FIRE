@@ -25,7 +25,7 @@ export default async function CalendarioServicosPage() {
           </Link>
           <h1 className="text-3xl font-extrabold tracking-tight text-foreground font-display">Calendário</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Seus serviços em vermelho{diretor ? "; os treinamentos que você lançou para instrutores em azul; os demais logins aparecem só como \"ocupado\"." : "."}
+            Seus serviços em vermelho{diretor ? "; os treinamentos que você lançou para instrutores em azul; os demais logins aparecem só como \"ocupado\". Abaixo do calendário você fecha a agenda para compromissos pessoais e vistorias." : "."}
           </p>
         </div>
         {diretor && (
