@@ -27,7 +27,7 @@ export function AvaliacaoPanel({ classId, studentId, trainingId }: AvaliacaoPane
       setRespostas({});
       const [questoesRes, resultadosRes] = await Promise.all([
         buscarQuestoesAvaliacao(trainingId, studentId, faseAtiva, 10),
-        buscarTodasAvaliacoesDoAluno(classId, studentId),
+        buscarTodasAvaliacoesDoAluno(classId, studentId, trainingId),
       ]);
       setQuestoes(questoesRes.data);
       if (resultadosRes.data) setResultados(resultadosRes.data);
@@ -117,15 +117,7 @@ export function AvaliacaoPanel({ classId, studentId, trainingId }: AvaliacaoPane
           <p className="text-sm text-foreground/80">Não há questões cadastradas para esta fase do curso.</p>
         </div>
       ) : resultadoAtual ? (
-        <div className="flex flex-col items-center gap-3 py-8 text-center bg-card border border-border rounded-2xl p-6">
-          <CheckCircle2 className="w-12 h-12 text-emerald-600 dark:text-emerald-400" />
-          <h3 className="text-base font-bold text-foreground">
-            {faseAtiva === "incendio" ? "Prova de Combate a Incêndio Enviada!" : "Prova de Primeiros Socorros Enviada!"}
-          </h3>
-          <p className="text-sm text-foreground/80">
-            Você acertou <strong className="text-foreground">{resultadoAtual.acertos}</strong> de <strong className="text-foreground">{resultadoAtual.total}</strong> questões.
-          </p>
-        </div>
+        <CorrecaoProva resultado={resultadoAtual} fase={faseAtiva} />
       ) : (
         <div className="space-y-5">
           {questoes.map((q, qi) => (
@@ -165,6 +157,68 @@ export function AvaliacaoPanel({ classId, studentId, trainingId }: AvaliacaoPane
             {enviando ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
             Enviar {faseAtiva === "incendio" ? "Prova de Combate a Incêndio" : "Prova de Primeiros Socorros"}
           </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function CorrecaoProva({ resultado, fase }: { resultado: AvaliacaoResultado; fase: FaseAvaliacao }) {
+  const nota = resultado.total ? (resultado.acertos / resultado.total) * 10 : 0;
+  const notaTexto = nota.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const revisar = resultado.correcao ?? [];
+  const nomeProva = fase === "incendio" ? "Combate a Incêndio" : "Primeiros Socorros";
+
+  return (
+    <div className="space-y-4">
+      <div className="bg-card border border-border rounded-2xl p-5 space-y-3">
+        <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400">
+          <CheckCircle2 className="w-5 h-5" />
+          <span className="text-sm font-bold">Prova de {nomeProva} enviada</span>
+        </div>
+        <p className="text-sm text-foreground/85 leading-relaxed">
+          Parabéns por concluir a avaliação! Você se dedicou ao treinamento e isso já faz diferença: quem treina reage melhor quando
+          a emergência acontece de verdade.
+        </p>
+        <div className="flex items-center gap-4 rounded-xl bg-orange-100/70 dark:bg-orange-500/10 p-4">
+          <div className="text-center shrink-0">
+            <div className="text-4xl font-extrabold text-red-800 dark:text-red-300 leading-none">{notaTexto}</div>
+            <div className="text-[11px] text-muted-foreground mt-1">de 10</div>
+          </div>
+          <p className="text-sm text-foreground/85">
+            Você acertou <strong>{resultado.acertos} de {resultado.total}</strong> questões.
+            {revisar.length > 0
+              ? <> Separamos abaixo {revisar.length === 1 ? "a questão que merece" : `as ${revisar.length} questões que merecem`} uma revisada, com a intenção de cada uma.</>
+              : <> Gabaritou! Nenhuma questão para revisar.</>}
+          </p>
+        </div>
+      </div>
+
+      {revisar.length > 0 && (
+        <div className="space-y-3">
+          <p className="text-xs font-bold tracking-wider text-emerald-800 dark:text-emerald-300">PARA REVISAR</p>
+          {revisar.map((c) => (
+            <div key={c.numero} className="bg-card border border-border rounded-2xl p-4 space-y-2.5">
+              <p className="text-[11px] font-bold tracking-wide text-orange-500">
+                QUESTÃO {c.numero}{c.tema ? ` · ${c.tema.toUpperCase()}` : ""}
+              </p>
+              <p className="text-sm font-semibold text-foreground">{c.pergunta}</p>
+              <div className="rounded-lg bg-red-50 dark:bg-red-500/10 px-3 py-2 text-sm text-red-900 dark:text-red-200">
+                <strong>Sua resposta:</strong> {c.suaResposta ?? "não respondida"}
+              </div>
+              <div className="rounded-lg bg-emerald-50 dark:bg-emerald-500/10 px-3 py-2 text-sm text-emerald-900 dark:text-emerald-200">
+                <strong>Resposta esperada:</strong> {c.respostaEsperada}
+              </div>
+              {c.feedback && (
+                <p className="text-sm text-foreground/85 leading-relaxed">
+                  <strong className="text-emerald-800 dark:text-emerald-300">A intenção desta questão</strong> {c.feedback}
+                </p>
+              )}
+            </div>
+          ))}
+          <p className="text-sm text-foreground/80 leading-relaxed">
+            Errar no treinamento é o melhor lugar para errar. Se ficou alguma dúvida, fale com seu instrutor ou reveja os simuladores na aba Simuladores.
+          </p>
         </div>
       )}
     </div>
