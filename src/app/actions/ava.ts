@@ -3,7 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { alunoPodeResponder } from "./turmas";
 import type { ConteudoAula } from "@/lib/treinador/types";
-import type { AvaliacaoResultado, QuestaoAvaliacao, TurmaAva } from "@/lib/ava/types";
+import type { AvaliacaoResultado, CorrecaoQuestao, QuestaoAvaliacao, TurmaAva } from "@/lib/ava/types";
 
 /** Busca a turma pelo token do QR (mesmo QR do check-in) — usada pelo Ambiente Virtual de Aprendizagem do aluno. */
 export async function buscarTurmaParaAva(token: string) {
@@ -62,6 +62,7 @@ interface LinhaBancoQuestoes {
   variacao: number;
   pergunta: string;
   opcoes: { texto: string; correta: boolean }[];
+  feedback?: string | null;
 }
 
 /**
@@ -75,19 +76,23 @@ interface LinhaBancoQuestoes {
  */
 async function montarProvaDoBanco(fase: FaseAvaliacao, studentId: string | undefined, limit: number): Promise<QuestaoAvaliacao[] | null> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("banco_questoes")
-    .select("tema,ordem,variacao,pergunta,opcoes")
-    .eq("ativo", true)
-    .in("fase", [fase, "ambas"])
-    .order("ordem", { ascending: true })
-    .order("variacao", { ascending: true });
+  const consulta = (colunas: string) =>
+    supabase
+      .from("banco_questoes")
+      .select(colunas)
+      .eq("ativo", true)
+      .in("fase", [fase, "ambas"])
+      .order("ordem", { ascending: true })
+      .order("variacao", { ascending: true });
+  // A coluna feedback vem da migration 038; sem ela, a prova continua funcionando.
+  let { data, error } = await consulta("tema,ordem,variacao,pergunta,opcoes,feedback");
+  if (error) ({ data, error } = await consulta("tema,ordem,variacao,pergunta,opcoes"));
 
   // Tabela ainda não criada ou vazia: usa as questões dos roteiros dos subtemas.
   if (error || !data || data.length === 0) return null;
 
   const porTema = new Map<string, LinhaBancoQuestoes[]>();
-  for (const linha of data as LinhaBancoQuestoes[]) {
+  for (const linha of data as unknown as LinhaBancoQuestoes[]) {
     const lista = porTema.get(linha.tema) ?? [];
     lista.push(linha);
     porTema.set(linha.tema, lista);
@@ -101,6 +106,7 @@ async function montarProvaDoBanco(fase: FaseAvaliacao, studentId: string | undef
       subtemaNome: tema,
       pergunta: escolhida.pergunta,
       opcoes: seededShuffle(escolhida.opcoes, `${semente}_${tema}_opcoes`),
+      feedback: escolhida.feedback ?? null,
     });
   }
 
@@ -174,14 +180,45 @@ export async function buscarQuestoesAvaliacao(
 ) {
   const res = await montarProva(trainingId, studentId, fase, limit);
   const semGabarito = res.data.map((q) => ({
-    ...q,
+    subtemaNome: q.subtemaNome,
+    pergunta: q.pergunta,
     opcoes: q.opcoes.map((o) => ({ texto: o.texto, correta: false })),
   }));
   return "error" in res && res.error ? { error: res.error, data: semGabarito } : { data: semGabarito };
 }
 
+/** Lista as questões que o aluno errou, com a resposta esperada e o feedback. */
+function montarCorrecao(questoes: QuestaoAvaliacao[], respostas: number[]): CorrecaoQuestao[] {
+  const correcao: CorrecaoQuestao[] = [];
+  questoes.forEach((q, i) => {
+    const escolhida = respostas[i];
+    if (escolhida !== undefined && escolhida !== null && q.opcoes[escolhida]?.correta) return;
+    const certa = q.opcoes.find((o) => o.correta);
+    if (!certa) return;
+    correcao.push({
+      numero: i + 1,
+      tema: q.subtemaNome,
+      pergunta: q.pergunta,
+      suaResposta: escolhida !== undefined && escolhida !== null ? q.opcoes[escolhida]?.texto ?? null : null,
+      respostaEsperada: certa.texto,
+      feedback: q.feedback ?? null,
+    });
+  });
+  return correcao;
+}
+
+/** Acrescenta a correção (questões erradas) aos resultados já gravados. */
+async function comCorrecao(porFase: Record<string, AvaliacaoResultado>, trainingId: string | undefined, studentId: string) {
+  if (!trainingId) return porFase;
+  for (const [fase, r] of Object.entries(porFase)) {
+    const prova = await montarProva(trainingId, studentId, fase as FaseAvaliacao, r.total || 10);
+    if (prova.data.length) r.correcao = montarCorrecao(prova.data, r.respostas ?? []);
+  }
+  return porFase;
+}
+
 /** Busca os resultados de todas as fases já respondidas pelo aluno nesta turma. */
-export async function buscarTodasAvaliacoesDoAluno(classId: string, studentId: string) {
+export async function buscarTodasAvaliacoesDoAluno(classId: string, studentId: string, trainingId?: string) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("avaliacao_respostas")
@@ -202,7 +239,7 @@ export async function buscarTodasAvaliacoesDoAluno(classId: string, studentId: s
       const item = fallback.data[0] as unknown as { respostas: number[]; acertos: number; total: number };
       porFase["incendio"] = { acertos: item.acertos, total: item.total, respostas: item.respostas };
     }
-    return { data: porFase };
+    return { data: await comCorrecao(porFase, trainingId, studentId) };
   }
 
   const porFase: Record<string, AvaliacaoResultado> = {};
@@ -211,7 +248,7 @@ export async function buscarTodasAvaliacoesDoAluno(classId: string, studentId: s
     porFase[item.fase || "incendio"] = { acertos: item.acertos, total: item.total, respostas: item.respostas };
   });
 
-  return { data: porFase };
+  return { data: await comCorrecao(porFase, trainingId, studentId) };
 }
 
 /** Recebe as respostas do aluno para uma determinada fase, recalcula o score e grava. */
@@ -264,7 +301,9 @@ export async function enviarAvaliacao(
     return { error: error.message };
   }
 
-  return { data: { acertos, total: questoes.length, respostas } as AvaliacaoResultado };
+  return {
+    data: { acertos, total: questoes.length, respostas, correcao: montarCorrecao(questoes, respostas) } as AvaliacaoResultado,
+  };
 }
 
 export interface PesquisaSalva {
